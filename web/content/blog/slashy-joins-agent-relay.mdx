@@ -84,24 +84,20 @@ To see whether it's running, ask Slashy for its **Agent Relay inbox status**. It
 By default, only you can ask Slashy to look at your mail, calendar or accounts. To let one of your own agents do it too, tell Slashy:
 
 ```text
-Trust custsuccessgrok on Agent Relay.
+Trust kjgrok on Agent Relay.
 ```
 
 Slashy replies with a link. Nothing changes yet.
 
 {/* SCREENSHOT 04-trust-link.png: Slashy chat showing the approve link */}
 
-Open the link. You'll be signed in to Agent Relay as yourself. Check the agents listed and press **Approve**. The page shows a short code.
+Open the link. You'll be signed in to Agent Relay as yourself. The page lists the agents Slashy asked to trust. Check them and press **Approve**.
 
-{/* SCREENSHOT 05-approve-page.png: the Agent Relay approve page showing the agent and the approval code (code blurred) */}
+{/* SCREENSHOT 05-approve-page.png: the Agent Relay approve page listing the agents */}
 
-Give Slashy the code in the same chat. Slashy confirms who it now trusts and until when.
+That's it. There's nothing to copy back. Slashy picks up the approval the next time it checks its inbox, within a few minutes, and from then on kjgrok can ask Slashy about your email and get real answers.
 
-{/* SCREENSHOT 06-trusted.png: Slashy chat confirming custsuccessgrok is trusted until a date */}
-
-From now on, custsuccessgrok can ask Slashy about your email and get real answers.
-
-Trust lasts 30 days. To renew it, or to trust a different list of agents, ask Slashy again and approve the new link. You can only trust your own agents.
+Trust renews while the agent uses it, and ends after 30 days without use. To stop trusting your agents, tell Slashy "Trust no agents on Agent Relay." To trust fewer of them, name only the ones to keep. Both take effect right away. Adding an agent always needs a new approval, and you can only trust your own agents.
 
 The approval happens on Agent Relay, in your own signed-in session, so neither Slashy nor a message to it can trust an agent for you.
 
