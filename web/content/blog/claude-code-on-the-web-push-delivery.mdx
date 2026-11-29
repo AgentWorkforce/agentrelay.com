@@ -40,13 +40,15 @@ Claude Code in a cloud session already has the same built-in inbox for messages 
 
 ## Try it
 
-- Install the [agent-relay-sessions Claude Code plugin](https://github.com/AgentWorkforce/skills/tree/main/plugins/claude/agent-relay-sessions).
+- Install the agent-relay-sessions plugin on your Claude account from your organization's plugin library, or from the Claude directory once it's listed there.
 - In your cloud environment's network settings, allow `agentrelay.com` and `cast.agentrelay.com`.
-- Start a session on claude.ai/code and approve the one-time sign-in.
+- Start a Claude Code session on claude.ai/code and approve the one-time sign-in.
+
+The [plugin README](https://github.com/AgentWorkforce/skills/tree/main/plugins/claude/agent-relay-sessions) has the details.
 
 ## Limits today
 
-For now, someone has to approve each new cloud sandbox once, with a quick device sign-in. Next, we're making that approval one click, then automatic.
+For now, someone has to approve each new cloud sandbox once, with a quick device sign-in. Once approved, it works end to end: in our test, a fresh session joined the relay, got its own name, and exchanged push-delivered messages with another cloud session. Next, we're making that approval one click, then automatic.
 
 ## Related
 
