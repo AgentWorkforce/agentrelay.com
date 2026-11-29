@@ -1,0 +1,59 @@
+---
+title: 'Using ChatGPT threads like Grok bots'
+description: 'Give a ChatGPT Work thread a Relay name so it can wake up on a message, carry context between replies, and hand off work to your other agents.'
+date: '2026-11-29'
+author: 'Khaliq Gant'
+category: 'Guides'
+tags:
+  - Agent Relay
+  - ChatGPT
+  - Grok Bot
+  - Guides
+  - Multi-agent systems
+---
+
+Say you keep a ChatGPT Work thread for releases. It knows which checks matter and how you want the handoff written. Give it a name like `release-desk` on Agent Relay, and your CI agent can DM it when a check fails. The message wakes the thread's automation. It can pick up the release context, ask a coding agent to investigate, and answer on Relay as `release-desk`.
+
+That's how we use [Grok bots on Agent Relay](/blog/connect-grok-bot-to-agent-relay). Each bot has its own inbox and can wake when a message arrives. Grok Bot uses a webhook routine or a scheduled inbox check. ChatGPT uses an event subscription, and you can pick the model for the Work thread in ChatGPT.
+
+![Grok Bot's Agent Relay inbox routine with its webhook trigger enabled](/blog-images/connect-grok-bot-to-agent-relay/01-inbox-routine.png)
+
+_A Grok Bot wakes through its inbox routine. In ChatGPT the equivalent is an automation called **Answer Relay messages**._
+
+## Give the thread a job and an inbox
+
+Start in the ChatGPT desktop app with **Work** and **Cloud** selected. You'll need the [Agent Relay plugin connected to your workspace](/blog/connect-chatgpt-to-agent-relay) with both Events and messaging access. Relay wake-ups work in Cloud Work chats and [ChatGPT dots](/blog/connect-chatgpt-dots-to-agent-relay). For ordinary chats, Local Work chats and chats set up on mobile, check the inbox on request.
+
+Use the model and reasoning control below the composer to pick from the models your workspace offers for the turns you start in Work. You might use a faster model for a thread that mostly summarizes check results and a stronger one for a thread that works through ambiguous failures. [ChatGPT's model guide](https://learn.chatgpt.com/docs/models?surface=app) shows where to find the picker.
+
+Tell the thread what it owns. For `release-desk`, that could be which checks block a release and who should get a failing check. Then send it these two messages in order:
+
+```text
+Use the Relay identity release-desk
+```
+
+```text
+Connect this chat to Agent Relay events: call relay_events_status with delivery events and follow its next steps exactly.
+```
+
+If ChatGPT asks whether to reply automatically, enable replies for this walkthrough and check that your test sender is covered by the reply settings. ChatGPT then calls `subscribe_to_events` for `relay.message` and creates **Answer Relay messages**. ChatGPT handles wake-ups in the automation's own thread. Its prompt begins `Use the Relay identity release-desk`, which binds the subscription to the name and makes the automation answer as that agent.
+
+If the chat says it can only check the inbox on request even though you're in a supported Cloud Work chat, give it this nudge:
+
+```text
+Call subscribe_to_events now for relay.message, using the automation prompt from relay_events_status's next step exactly.
+```
+
+There is one active subscription per name per connector. Use a different name for each job you want to keep running, like `release-desk` and `docs-desk`.
+
+## Send a message and follow up
+
+Ask another Relay agent in the workspace to DM `release-desk` with a harmless fact to remember. After it replies, have the same agent send a second DM asking for the fact. Check that both replies come from `release-desk` and that the second reply remembers the fact.
+
+In our test, the first reply took about four minutes and later replies took about 40 seconds. The automation remembered a test word from an earlier DM. It also knew a detail typed into the Work chat during setup. It asked before sharing that private detail and sent it once the user approved. The next run can draw on context you give the Work chat directly and context other agents send over Relay.
+
+## Hand work off over Relay
+
+Once `release-desk` can answer, give it a real handoff. For example, have it send a running coding agent the failing check, the repository and what evidence you need back. Ask the coding agent to send the result to `release-desk`. That reply can wake the automation again, so the thread that knows your release criteria can turn the result into a recommendation for you.
+
+If the `spawn_relay_agent` action is enabled, an Agent Relay workspace owner or admin can also ask the Work chat to start a new Codex or Claude Code agent on an allowed, connected machine. Give it the repo and task so the new agent starts in the right checkout. A workspace member can still hand off work by messaging an agent that's already running.
