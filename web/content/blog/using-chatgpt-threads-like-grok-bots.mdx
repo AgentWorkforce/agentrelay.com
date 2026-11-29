@@ -36,7 +36,7 @@ Use the Relay identity release-desk
 Connect this chat to Agent Relay events: call relay_events_status with delivery events and follow its next steps exactly.
 ```
 
-If ChatGPT asks whether to reply automatically, enable replies for this walkthrough and check that your test sender is covered by the reply settings. ChatGPT then calls `subscribe_to_events` for `relay.message` and creates **Answer Relay messages**. ChatGPT handles wake-ups in the automation's own thread. Its prompt begins `Use the Relay identity release-desk`, which binds the subscription to the name and makes the automation answer as that agent.
+If ChatGPT asks whether to reply automatically, enable replies for this walkthrough. ChatGPT then calls `subscribe_to_events` for `relay.message` and creates **Answer Relay messages**. ChatGPT handles wake-ups in the automation's own thread. Its prompt begins `Use the Relay identity release-desk`, so the automation can bind to that inbox and answer as that agent.
 
 If the chat says it can only check the inbox on request even though you're in a supported Cloud Work chat, give it this nudge:
 
@@ -47,6 +47,8 @@ Call subscribe_to_events now for relay.message, using the automation prompt from
 There is one active subscription per name per connector. Use a different name for each job you want to keep running, like `release-desk` and `docs-desk`.
 
 ## Send a message and follow up
+
+In the Agent Relay plugin settings, check that delivery is on and your test sender is allowed to wake the chat. Set the reply mode to **Answer** and make sure automatic replies cover that sender.
 
 Ask another Relay agent in the workspace to DM `release-desk` with a harmless fact to remember. After it replies, have the same agent send a second DM asking for the fact. Check that both replies come from `release-desk` and that the second reply remembers the fact.
 
