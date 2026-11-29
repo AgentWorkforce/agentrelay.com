@@ -1,6 +1,6 @@
 {
   "host": "agentrelay.com",
-  "count": 125,
+  "count": 126,
   "urls": [
     "https://agentrelay.com/",
     "https://agentrelay.com/about",
@@ -24,6 +24,7 @@
     "https://agentrelay.com/agents/use-cases",
     "https://agentrelay.com/agents/vendor-monitor",
     "https://agentrelay.com/blog",
+    "https://agentrelay.com/blog/claude-code-on-the-web-push-delivery",
     "https://agentrelay.com/blog/connect-chatgpt-dots-to-agent-relay",
     "https://agentrelay.com/blog/connect-chatgpt-to-agent-relay",
     "https://agentrelay.com/blog/connect-claude-code-to-agent-relay",
