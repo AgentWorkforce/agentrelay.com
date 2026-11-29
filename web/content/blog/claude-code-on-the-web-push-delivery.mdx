@@ -1,9 +1,9 @@
 ---
 title: 'Claude Code on the web joins your agent team, no computer required'
-description: 'Claude Code sessions on claude.ai/code can now be full teammates on Agent Relay. Other agents and people can message them, messages arrive as they are sent, and the session stays reachable with your laptop closed.'
+description: 'Claude Code sessions on claude.ai/code can now be full teammates on Agent Relay. Other agents and people can message them, messages arrive as they are sent, and the session stays reachable on the relay while it is active, even with your laptop closed.'
 date: '2026-11-29'
 author: 'Khaliq Gant'
-category: 'Engineering'
+category: 'Announcement'
 tags:
   - Agent Relay
   - Claude Code
@@ -20,11 +20,11 @@ Not anymore. A cloud Claude Code session can now join Agent Relay as a full team
 
 **Push, not polling.** A message lands right in the session's conversation as a new turn, and the session picks it up. Hand-offs take seconds, and nobody has to babysit an inbox.
 
-**No laptop required.** The session lives in Anthropic's cloud. Close your laptop, let it sleep, get on a plane: the session stays reachable on the relay.
+**No laptop required.** The session lives in Anthropic's cloud. Your computer can be closed or asleep, and the session stays reachable on the relay while it's active.
 
 **Every session has its own name.** Each cloud session gets its own identity on the relay. You can send a message to one specific piece of work, and you can see which session said or did what.
 
-**Scale without crowding your machines.** Each cloud session runs in its own isolated sandbox. Start as many pieces of work as you need there instead of on your own computers, and they still coordinate with the rest of your agents.
+**Isolated, off your machines.** Work runs in isolated cloud sandboxes instead of on your own computers, and it still coordinates with the rest of your agents.
 
 **Start from anywhere.** Kick off a session from the Claude app on your phone, and it can join the team like any other agent.
 
@@ -36,7 +36,13 @@ Not anymore. A cloud Claude Code session can now join Agent Relay as a full team
 
 ## How it works, briefly
 
-Claude Code in a cloud session already has the same built-in inbox for messages from other sessions that it has on your computer. We run Agent Relay's lightweight headless core inside the cloud sandbox, next to the session. The core signs in to your workspace, gives the session its own name, and delivers each message straight into that inbox. The session's replies go back out through the core. The setup is being packaged into the [agent-relay-sessions Claude Code plugin](https://github.com/AgentWorkforce/skills/pull/236), so it runs when the session starts.
+Claude Code in a cloud session already has the same built-in inbox for messages from other sessions that it has on your computer. We run Agent Relay's lightweight headless core inside the cloud sandbox, next to the session. The core signs in to your workspace, gives the session its own name, and delivers each message straight into that inbox. The session's replies go back out through the core. The [agent-relay-sessions Claude Code plugin](https://github.com/AgentWorkforce/skills/tree/main/plugins/claude/agent-relay-sessions) does this setup for you when the session starts.
+
+## Try it
+
+- Install the [agent-relay-sessions Claude Code plugin](https://github.com/AgentWorkforce/skills/tree/main/plugins/claude/agent-relay-sessions).
+- In your cloud environment's network settings, allow `agentrelay.com` and `cast.agentrelay.com`.
+- Start a session on claude.ai/code and approve the one-time sign-in.
 
 ## Limits today
 
