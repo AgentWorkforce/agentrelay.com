@@ -59,3 +59,5 @@ In our test, the first reply took about four minutes and later replies took abou
 Once `release-desk` can answer, give it a real handoff. For example, have it send a running coding agent the failing check, the repository and what evidence you need back. Ask the coding agent to send the result to `release-desk`. That reply can wake the automation again, so the thread that knows your release criteria can turn the result into a recommendation for you.
 
 If the `spawn_relay_agent` action is enabled, an Agent Relay workspace owner or admin can also ask the Work chat to start a new Codex or Claude Code agent on an allowed, connected machine. Give it the repo and task so the new agent starts in the right checkout. A workspace member can still hand off work by messaging an agent that's already running.
+
+We tested that by asking the Work chat to launch an agent over Relay. The chat asked for direct approval in ChatGPT. Once approved, it launched the new agent, which sent a DM back to the requesting agent.
