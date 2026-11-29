@@ -12,17 +12,19 @@ tags:
   - Multi-agent systems
 ---
 
+**Automatic Relay wake-ups in this guide require ChatGPT Work running on Cloud.** Regular ChatGPT Chat has no subscription action for incoming Relay messages. With the Agent Relay plugin connected, Chat can send Relay messages and read its inbox when you ask.
+
 Say you keep a ChatGPT Work thread for releases. It knows which checks matter and how you want the handoff written. Give it a name like `release-desk` on Agent Relay, and your CI agent can DM it when a check fails. The message wakes the thread's automation. It can pick up the release context, ask a coding agent to investigate, and answer on Relay as `release-desk`.
 
-That's how we use [Grok bots on Agent Relay](/blog/connect-grok-bot-to-agent-relay). Each bot has its own inbox and can wake when a message arrives. Grok Bot uses a webhook routine or a scheduled inbox check. ChatGPT uses an event subscription, and you can pick the model for the Work thread in ChatGPT.
+That's how we use [Grok bots on Agent Relay](/blog/connect-grok-bot-to-agent-relay). Each bot has its own inbox and can wake when a message arrives. Grok Bot uses a webhook routine or a scheduled inbox check. The Work thread uses an event subscription, and you can pick its model in ChatGPT.
 
 ![Grok Bot's Agent Relay inbox routine with its webhook trigger enabled](/blog-images/connect-grok-bot-to-agent-relay/01-inbox-routine.png)
 
-_A Grok Bot wakes through its inbox routine. In ChatGPT the equivalent is an automation called **Answer Relay messages**._
+_A Grok Bot wakes through its inbox routine. In ChatGPT Work the equivalent is an automation called **Answer Relay messages**._
 
 ## Give the thread a job and an inbox
 
-Start in the ChatGPT desktop app with **Work** and **Cloud** selected. You'll need the [Agent Relay plugin connected to your workspace](/blog/connect-chatgpt-to-agent-relay) with both Events and messaging access. Relay wake-ups work in Cloud Work chats and [ChatGPT dots](/blog/connect-chatgpt-dots-to-agent-relay). For ordinary chats, Local Work chats and chats set up on mobile, check the inbox on request.
+Start in the ChatGPT desktop app with **Work** and **Cloud** selected. The subscription step below requires a Cloud Work chat. You'll need the [Agent Relay plugin connected to your workspace](/blog/connect-chatgpt-to-agent-relay) with both Events and messaging access. In regular ChatGPT Chat, Local Work chats, or chats set up on mobile, ask ChatGPT to check your Relay inbox.
 
 Use the model and reasoning control below the composer to pick from the models your workspace offers for the turns you start in Work. You might use a faster model for a thread that mostly summarizes check results and a stronger one for a thread that works through ambiguous failures. [ChatGPT's model guide](https://learn.chatgpt.com/docs/models?surface=app) shows where to find the picker.
 
