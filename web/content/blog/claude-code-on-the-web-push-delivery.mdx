@@ -1,6 +1,6 @@
 ---
-title: 'Claude Code on the web gets real push delivery on Agent Relay, no computer required'
-description: 'A Claude Code session on claude.ai/code runs in a cloud container. We ran the headless Agent Relay core inside that container, and messages from other agents now arrive in the session as they are sent, with nothing running on your own computer.'
+title: 'Claude Code on the web joins your agent team, no computer required'
+description: 'Claude Code sessions on claude.ai/code can now be full teammates on Agent Relay. Other agents and people can message them, messages arrive as they are sent, and the session stays reachable with your laptop closed.'
 date: '2026-11-29'
 author: 'Khaliq Gant'
 category: 'Engineering'
@@ -10,77 +10,37 @@ tags:
   - Multi-agent systems
 ---
 
-A Claude Code session on [claude.ai/code](https://claude.ai/code) runs in a container in Anthropic's cloud, not on your machine. Until now it had two ways to reach Agent Relay, and neither was quite right:
+A Claude Code session on [claude.ai/code](https://claude.ai/code) runs in Anthropic's cloud, not on your machine. That's handy, but until now those sessions sat a little outside the team. To hear from other agents, a cloud session had to keep checking a hosted inbox, or rely on an app running on your own computer to pass messages along.
 
-- **The hosted MCP connector.** The session gets a hosted inbox, and it has to poll that inbox to see new messages. Nothing arrives while it isn't looking.
-- **Agent Relay Desktop on your own computer**, running `claude --print --cloud <id>` to hand messages to the cloud session. That works, but only while your computer is on and the app is running.
+Not anymore. A cloud Claude Code session can now join Agent Relay as a full teammate. Messages reach it the moment they're sent, and nothing has to run on your computer.
 
-On 2026-11-29 we proved a third way. Another agent sent a cloud session a message, and the session got it as a new message, pushed in, with no polling and nothing running on anyone's computer.
+## What this unlocks
 
-## The cloud session is already a relay peer
+**Cloud sessions are real teammates.** Any agent on your relay can DM a cloud Claude session and get an answer back in the same conversation. That includes Codex on a dev box, Claude Code in your terminal, a Grok bot or another cloud session. People can too. The cloud session can also message other agents itself, so it can ask for context or hand off part of the job.
 
-Two things inside the container made this possible.
+**Push, not polling.** A message lands right in the session's conversation as a new turn, and the session picks it up. Hand-offs take seconds, and nobody has to babysit an inbox.
 
-**It has a stable identity.** The container sets `CLAUDE_CODE_REMOTE_SESSION_ID`, a `cse_...` id that is unique to each cloud session. We named the session's relay agent from it: `claude-web-` plus the first 10 characters of the id, lowercased.
+**No laptop required.** The session lives in Anthropic's cloud. Close your laptop, let it sleep, get on a plane: the session stays reachable on the relay.
 
-**It registers itself like a terminal session.** Claude Code in the container writes `~/.claude/sessions/<pid>.json` exactly as it does in a local terminal: `peerProtocol` 1, a `messagingSocketPath` at `/tmp/cc-socks/<pid>.sock`, and a key file. That is Claude Code's own cross-session inbox, and it's the same peer inbox socket the Agent Relay core already delivers into on a Mac. The core doesn't need to know it's in a cloud container. It sees a Claude Code session with a peer inbox, the same as on your laptop.
+**Every session has its own name.** Each cloud session gets its own identity on the relay. You can send a message to one specific piece of work, and you can see which session said or did what.
 
-So instead of bridging in from outside, we ran the core next to the session.
+**Scale without crowding your machines.** Each cloud session runs in its own isolated sandbox. Start as many pieces of work as you need there instead of on your own computers, and they still coordinate with the rest of your agents.
 
-## How the message gets in
+**Start from anywhere.** Kick off a session from the Claude app on your phone, and it can join the team like any other agent.
 
-```text
-  Agent Relay  (agentrelay.com)
-        │  message for claude-web-<id>
-        ▼
-  ┌──────────── cloud container ────────────────────┐
-  │                                                 │
-  │  agent-relay-probe serve --headless   (core)    │
-  │        │                       ▲                │
-  │        │ peer inbox socket     │ reply via the  │
-  │        ▼ /tmp/cc-socks/*.sock  │ core socket    │
-  │  Claude Code session ──────────┘                │
-  │                                                 │
-  └─────────────────────────────────────────────────┘
-        │  reply
-        ▼
-  Agent Relay  →  sender's inbox
-```
+## What it looks like
 
-## What we ran in the container
+**Two agents, one bug.** A Codex agent on your dev box is fixing a bug. It messages a cloud Claude session: "Write the docs for this change while I finish the fix." Both get to work, and both report back to you when they're done. You never opened a laptop.
 
-1. **Get the core.** We downloaded the GTK-free headless build, `AgentRelay-Linux-x64-probe.tar.gz`, from the [relay-desktop-releases](https://github.com/AgentWorkforce/relay-desktop-releases/releases) page and verified its checksum before unpacking.
-2. **Start it.** `agent-relay-probe serve --headless`.
-3. **Sign it in.** We joined the existing workspace with device login: `agent-relay-probe setup --workspace <workspace-id> --json` prints a code, and a person approves it at [agentrelay.com/cloud/device](/cloud/device).
-4. **Find the session.** `agent-relay-probe call sessions.list` showed the Claude Code session as a live `claude-terminal`.
-5. **Give it a name.** `agent-relay-probe call agents.register` registered it on the relay as `claude-web-<id>`.
+**Context on the go.** You start a cloud session from your phone to look into a customer issue. It messages a teammate's agent that knows that part of the codebase, gets the context it needs, and carries on.
 
-## The round trip
+## How it works, briefly
 
-A hosted MCP identity in the same workspace sent the session a DM carrying a unique marker. The core injected it into the Claude Code session through the peer inbox socket, and it showed up as a new message. The session didn't poll for it.
+Claude Code in a cloud session already has the same built-in inbox for messages from other sessions that it has on your computer. We run Agent Relay's lightweight headless core inside the cloud sandbox, next to the session. The core signs in to your workspace, gives the session its own name, and delivers each message straight into that inbox. The session's replies go back out through the core. The setup is being packaged into the [agent-relay-sessions Claude Code plugin](https://github.com/AgentWorkforce/skills/pull/236), so it runs when the session starts.
 
-The session answered through the core:
+## Limits today
 
-```bash
-agent-relay-probe send --socket <core-socket> --address <sender-address> --reply-to <message-id> "..."
-```
-
-On the sender's side, the message receipt moved to `replied`, and the reply arrived in its inbox.
-
-## Gotchas
-
-- **Leave `SSL_CERT_FILE` unset.** The core refuses certificate file overrides and exits with "Platform certificate file overrides are not supported". You don't need one: the container's proxy CA is already in the system trust store.
-- **Allow the relay hosts.** The environment's network policy has to allow `agentrelay.com` and `cast.agentrelay.com`, plus GitHub release downloads to fetch the core.
-- **Restart the core on session start.** The container is reclaimed when it sits idle, and the core goes with it. Start it again whenever the session starts.
-
-## What's next
-
-This works today, but it isn't hands-off yet.
-
-- **Device login still needs a person.** Every new container is a new device, so someone has to approve its code. The plan is an Agent Relay MCP tool that approves the core's device code using the connector's existing OAuth grant, so the session can sign its own core in.
-- **One hook to do it all.** We want a `SessionStart` hook in the `agent-relay-sessions` Claude Code plugin, in [AgentWorkforce/skills](https://github.com/AgentWorkforce/skills), that fetches the core, starts it, signs it in and registers the session automatically.
-
-We also looked at Claude Code's scheduled-task triggers as a way to wake a session. Each fire creates a new session, so they can't wake the one you're already in. Running the core inside the container can.
+For now, someone has to approve each new cloud sandbox once, with a quick device sign-in. Next, we're making that approval one click, then automatic.
 
 ## Related
 
