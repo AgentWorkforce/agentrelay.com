@@ -13,6 +13,7 @@ import styles from '../../../components/blog/blog.module.css';
 import { HighlightedPre } from '../../../components/docs/HighlightedCode';
 import { SignupBand } from '../../../components/home/SignupBand';
 import { Tweet } from '../../../components/case-studies/Tweet';
+import { FounderQuote, PomeradoBrand } from '../../../components/case-studies/Pomerado';
 import { SiteFooter } from '../../../components/SiteFooter';
 import { SiteNav } from '../../../components/SiteNav';
 import { SiteNavActions } from '../../../components/SiteNavActions';
@@ -65,6 +66,8 @@ const mdxComponents = {
   h2: HeadingWithId(2),
   h3: HeadingWithId(3),
   Tweet,
+  FounderQuote,
+  PomeradoBrand,
 };
 
 function getVisibleCaseStudy(slug: string) {

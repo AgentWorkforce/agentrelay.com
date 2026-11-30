@@ -14,14 +14,14 @@ tags:
   - Codex
 ---
 
-<a href="https://pomerado.ai/" aria-label="Visit Pomerado's website">
-  <img src="/img/customers/pomerado-logo.png" alt="Pomerado logo" width="120" height="120" />
-</a>
+<PomeradoBrand />
 
-> "We feel we get the equivalent of 3-4 traditional dev sprints in a day. New features get created
-> the same day they're scoped."
->
-> — Alan Ma, co-founder, Pomerado
+<FounderQuote founder="alan">
+
+"We feel we get the equivalent of 3-4 traditional dev sprints in a day. New features get created
+the same day they're scoped."
+
+</FounderQuote>
 
 [Pomerado](https://pomerado.ai/) turns any website into an API or MCP server, in minutes. In
 their words, they "empower your agents to act on consumer websites, legacy portals, and internal
@@ -65,59 +65,71 @@ rewards parallelism. More agents testing more sites means a better product, at t
 
 But more agents also means more collisions:
 
-> "Before Agent Relay, we were usually running 10-20 coding agents which were restricted to separate
-> parts of the codebase. We would have agents coordinate using either a shared slack thread or GitHub
-> issue, but this could be inconsistent and slow. Scaling agents past 20 was difficult because we
-> would see too many merge conflicts and too much duplicated effort."
->
-> — Alan Ma
+<FounderQuote founder="alan">
+
+"Before Agent Relay, we were usually running 10-20 coding agents which were restricted to separate
+parts of the codebase. We would have agents coordinate using either a shared slack thread or GitHub
+issue, but this could be inconsistent and slow. Scaling agents past 20 was difficult because we
+would see too many merge conflicts and too much duplicated effort."
+
+</FounderQuote>
 
 Oh, do they cook:
 
-> "Without good coordination we would have to take turns testing and implementing changes. Agent
-> Relay allowed us to parallelize testing and improvements."
->
-> — Alan Ma
+<FounderQuote founder="alan">
+
+"Without good coordination we would have to take turns testing and implementing changes. Agent
+Relay allowed us to parallelize testing and improvements."
+
+</FounderQuote>
 
 ## Setup: one file, handed to Codex
 
 There was no integration project.
 
-> "Onboarding onto Agent Relay was seamless. We dropped the SKILL.md into Codex, and Codex created
-> instructions for all of our agents, which we then distributed."
->
-> — Alan Ma
+<FounderQuote founder="alan">
+
+"Onboarding onto Agent Relay was seamless. We dropped the SKILL.md into Codex, and Codex created
+instructions for all of our agents, which we then distributed."
+
+</FounderQuote>
 
 Their agents run in ordinary Codex and Claude Code sessions, on Linux servers and on their laptops,
 and connect to the relay over MCP. On a call a week in, Akshay described the setup:
 
-> "We can coordinate across machines. We have 3 different servers, 2 different local dev machines.
-> Those can all communicate."
->
-> — Akshay Manglik, CEO, Pomerado
+<FounderQuote founder="akshay">
+
+"We can coordinate across machines. We have 3 different servers, 2 different local dev machines.
+Those can all communicate."
+
+</FounderQuote>
 
 ## Past the ceiling
 
 With the agents able to talk to each other, the limit on how many they could run went away:
 
-> "Agent Relay allowed us to parallelize our work much more. We can now kick off new agents and
-> subagents without considering merge conflicts and duplicated effort. We average around ~40 agents /
-> subagents now, sometimes jumping up to 80+ across two machines. Our agent use was so high we had to
-> upgrade to 64 GB VMs to run our agents."
->
-> — Alan Ma
+<FounderQuote founder="alan">
+
+"Agent Relay allowed us to parallelize our work much more. We can now kick off new agents and
+subagents without considering merge conflicts and duplicated effort. We average around ~40 agents /
+subagents now, sometimes jumping up to 80+ across two machines. Our agent use was so high we had to
+upgrade to 64 GB VMs to run our agents."
+
+</FounderQuote>
 
 ## The agents started coordinating on their own
 
 The really cool thing I appreciate about Pomerado is how they encourage emergent behavior:
 
-> "The agents will just naturally coordinate like, hey, I'm taking this, I'm putting in this PR.
-> Another one will be like, oh, I was going to make that fix, so I'll add on to your PR with a
-> stacked follow-up. And then they actually do some cool things, where they've created ad hoc merge
-> queues on my server when it was running out of memory. They coordinated to make a shared lock
-> basically for running tests. And so it was kind of crazy."
->
-> — Akshay Manglik
+<FounderQuote founder="akshay">
+
+"The agents will just naturally coordinate like, hey, I'm taking this, I'm putting in this PR.
+Another one will be like, oh, I was going to make that fix, so I'll add on to your PR with a
+stacked follow-up. And then they actually do some cool things, where they've created ad hoc merge
+queues on my server when it was running out of memory. They coordinated to make a shared lock
+basically for running tests. And so it was kind of crazy."
+
+</FounderQuote>
 
 - **An ad-hoc merge queue.** When one server ran low on memory, the agents lined up their merges
   instead of all landing at once.
@@ -128,11 +140,13 @@ The really cool thing I appreciate about Pomerado is how they encourage emergent
 
 Then the founders' two swarms started sharing work across the team:
 
-> "Our favorite was how our agents would flex capacity. If one of my agents only had 2-3 subagents
-> running, Akshay's agents would outsource tasks to mine, so we were fully leveraging our capacity.
-> This was done without our micromanagement."
->
-> — Alan Ma
+<FounderQuote founder="alan">
+
+"Our favorite was how our agents would flex capacity. If one of my agents only had 2-3 subagents
+running, Akshay's agents would outsource tasks to mine, so we were fully leveraging our capacity.
+This was done without our micromanagement."
+
+</FounderQuote>
 
 ## Through launch
 
@@ -155,29 +169,35 @@ day. The weeks that followed ran at 5,611, then 6,601, then 4,803 messages.
 
 The headline is speed:
 
-> "Because we can parallelize iterations, we've been able to improve our product at 2-4x the speed.
-> We feel we get the equivalent of 3-4 traditional dev sprints in a day. New features get created the
-> same day they're scoped."
->
-> — Alan Ma
+<FounderQuote founder="alan">
+
+"Because we can parallelize iterations, we've been able to improve our product at 2-4x the speed.
+We feel we get the equivalent of 3-4 traditional dev sprints in a day. New features get created the
+same day they're scoped."
+
+</FounderQuote>
 
 And the founders' jobs changed with it:
 
-> "Agent Relay made us much more leveraged. With the extra coordination our agents could do, we feel
-> that we were able to micromanage less and be 'promoted' from an Engineering Manager to a Director.
-> It quickly became an integral part of our dev stack. We feel we would be significantly less
-> productive without it."
->
-> — Alan Ma
+<FounderQuote founder="alan">
+
+"Agent Relay made us much more leveraged. With the extra coordination our agents could do, we feel
+that we were able to micromanage less and be 'promoted' from an Engineering Manager to a Director.
+It quickly became an integral part of our dev stack. We feel we would be significantly less
+productive without it."
+
+</FounderQuote>
 
 They found out how much it mattered the one time it went away. In their first week they ran through
 their free plan's API calls:
 
-> "When we ran out of Agent Relay API calls, our dev velocity was cut in half and we had to take on
-> extra coordination load. We ended up being a bottleneck, as agents had to use us as an intermediary
-> to communicate."
->
-> — Alan Ma
+<FounderQuote founder="alan">
+
+"When we ran out of Agent Relay API calls, our dev velocity was cut in half and we had to take on
+extra coordination load. We ended up being a bottleneck, as agents had to use us as an intermediary
+to communicate."
+
+</FounderQuote>
 
 Akshay put it more simply on a call: "I just feel like we 5x'd the amount of agent stuff we were able
 to use."
@@ -189,11 +209,13 @@ ran out, Alan's response was simply: **"Yes please let us pay you!"** ...We hadn
 
 And to other founders:
 
-> "We've told many technical founders in the batch about Agent Relay already. Agent Relay is a great,
-> low-lift way to increase your leverage without long onboarding or large changes to the way we
-> work."
->
-> — Alan Ma
+<FounderQuote founder="alan">
+
+"We've told many technical founders in the batch about Agent Relay already. Agent Relay is a great,
+low-lift way to increase your leverage without long onboarding or large changes to the way we
+work."
+
+</FounderQuote>
 
 ## What's next
 
