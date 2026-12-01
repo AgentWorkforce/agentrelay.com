@@ -44,8 +44,10 @@ The script:
 - uses your Okta org as the issuer (see [Issuer](#issuer) below);
 - creates an OIDC web app with the redirect `https://<domain>/login/oidc/callback`;
 - assigns the group;
-- stores the client secret in the cluster (`agent-relay-secrets`, key
-  `oidc-client-secret`) and in `~/.agent-relay-install`;
+- stores the client secret in the cluster as one key, `oidc-client-secret`,
+  in `agent-relay-secrets` (a merge patch: the Secret's other keys stay as
+  they are, and it stops before creating anything in Okta if they wouldn't),
+  with a backup copy in `~/.agent-relay-install`;
 - prints the lines for step 2.
 
 It never prints the token or the client secret. Run it once: it stops if an
@@ -57,14 +59,22 @@ step 2.
 
 **Prefer the Okta console?** Create an OIDC **Web Application** with the
 Authorization Code grant, sign-in redirect `https://<domain>/login/oidc/callback`,
-and assign the group. Then store the secret:
+and assign the group. Then add the secret to the cluster as one key. This
+merge patch sets only `oidc-client-secret`; every other key in
+`agent-relay-secrets` stays as it is:
 
 ```sh
 read -rs -p 'Okta client secret: ' X; echo
-printf '%s' "$X" > ~/.agent-relay-install/secret-files/agent-relay-secrets/oidc-client-secret; unset X
-kubectl -n agent-relay create secret generic agent-relay-secrets \
-  --from-file=$HOME/.agent-relay-install/secret-files/agent-relay-secrets --dry-run=client -o yaml | kubectl replace -f -
+( umask 077; printf '%s' "$X" > ~/.agent-relay-install/secret-files/agent-relay-secrets/oidc-client-secret )
+P="$(mktemp)"; chmod 600 "$P"
+jq -n --arg s "$X" '{data: {"oidc-client-secret": ($s | @base64)}}' > "$P"; unset X
+kubectl -n agent-relay patch secret agent-relay-secrets --type merge --patch-file "$P"
+rm -f "$P"
+kubectl -n agent-relay get secret agent-relay-secrets -o json | jq '.data | keys'
 ```
+
+The last line lists the Secret's keys (not their values): the keys it had
+before, plus `oidc-client-secret`.
 
 <a id="issuer"></a>**Issuer.** Use your org's issuer, `https://<org>.okta.com`. It needs no
 extra Okta setup, and it's what `okta-setup.sh` uses. A custom authorization
@@ -75,10 +85,11 @@ this app" (`no_matching_policy` in Okta's System Log). To have the script use a
 custom server, also set `OKTA_ISSUER=https://<org>.okta.com/oauth2/<id>`; it
 stops before creating anything if that server has no access policy.
 
-The `kubectl replace` rebuilds the whole `agent-relay-secrets` Secret from that
-folder, so run it only with the complete folder from the install. Don't use
-`kubectl apply` for Secrets: it copies every value into a
-`last-applied-configuration` annotation.
+Don't rebuild `agent-relay-secrets` from the files folder (`kubectl create
+secret --from-file … | kubectl replace`): the Secret can hold keys that exist
+only in the cluster, and a rebuild drops them. Don't use `kubectl apply` for
+Secrets either: it copies every value into a `last-applied-configuration`
+annotation.
 
 **Using helm-secrets or vals** ([Secrets](/docs/self-hosting/secrets))? After
 this step, rerun your secrets commands. They pick up the new
@@ -153,8 +164,16 @@ then run the `helm upgrade` again. Password sign-in keeps working throughout.
 If that leaves `auth:` or `secretKeys:` with nothing under it, delete that line
 too: an empty key removes the chart's defaults, and Helm refuses the upgrade.
 
-To remove the stored secret as well, delete
-`~/.agent-relay-install/secret-files/agent-relay-secrets/oidc-client-secret` and
-rerun the `kubectl replace` from step 1. Then deactivate and delete the Agent
+To remove the stored secret as well, after that upgrade, remove just that one
+key from the Secret (a JSON patch `remove`; the other keys stay), and delete the
+backup copy:
+
+```sh
+kubectl -n agent-relay patch secret agent-relay-secrets --type json \
+  -p '[{"op":"remove","path":"/data/oidc-client-secret"}]'
+rm -f ~/.agent-relay-install/secret-files/agent-relay-secrets/oidc-client-secret
+```
+
+If you use helm-secrets or vals, rerun your secrets commands too. Then deactivate and delete the Agent
 Relay app in Okta. People who joined through Okta stay members until an owner
 removes them in **Settings → Members**.
