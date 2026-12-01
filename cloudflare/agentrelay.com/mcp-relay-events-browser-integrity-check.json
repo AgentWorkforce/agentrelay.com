@@ -1,0 +1,10 @@
+{
+  "ref": "mcp_relay_events_browser_integrity_check",
+  "description": "Turn off Browser Integrity Check for Relay Events MCP POST requests",
+  "expression": "(http.host eq \"agentrelay.com\" and http.request.method eq \"POST\" and http.request.uri.path eq \"/cloud/api/v1/mcp/relay-events\")",
+  "action": "set_config",
+  "action_parameters": {
+    "bic": false
+  },
+  "enabled": true
+}
