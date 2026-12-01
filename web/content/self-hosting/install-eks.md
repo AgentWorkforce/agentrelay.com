@@ -495,37 +495,42 @@ client that names its own ConfigMap or Secret keeps it even with
 ## 10. Create the secrets
 
 This generates the remaining keys and creates the five Kubernetes Secrets.
-Nothing is printed.
+It prints the context line and one line per Secret, never a value.
 
 ```sh
-S=~/.agent-relay-install/secret-files
-( umask 077
-for k in selfhost-bootstrap-token selfhost-setup-key relaycast-internal-secret \
-         relaycast-workspace-bootstrap-secret relaycontrol-introspect-secret session-read-api-secret; do
-  [ -s "$S/agent-relay-secrets/$k" ] || openssl rand -hex 32 | tr -d '\n' > "$S/agent-relay-secrets/$k"
-done
-[ -s "$S/agent-relay-secrets/selfhost-encryption-key" ] || openssl rand -hex 32 | tr -d '\n' > "$S/agent-relay-secrets/selfhost-encryption-key"
-[ -s "$S/agent-relay-secrets/SUMMARY_MASTER_KEYS" ] || printf 'k1:%s' "$(openssl rand -hex 32)" > "$S/agent-relay-secrets/SUMMARY_MASTER_KEYS"
-cp "$S/agent-relay-secrets/relaycontrol-introspect-secret" "$S/agent-relay-ingest-edge-runtime/introspect-secret" )
-put_secret() { # create the Secret, or replace it in place; never kubectl apply, which copies
-               # every value into a last-applied annotation (replace also drops an old one)
-  if kubectl -n agent-relay get secret "$1" >/dev/null 2>&1; then
-    kubectl -n agent-relay create secret generic "$@" --dry-run=client -o yaml | kubectl replace -f -
-  else
-    kubectl -n agent-relay create secret generic "$@"
-  fi
-}
-for name in agent-relay-secrets agent-relay-read-api agent-relay-ingest-edge-runtime \
-            search-indexer-runtime search-indexer-owner; do
-  put_secret "$name" --from-file="$S/$name"
-done
+bash create-secrets.sh
 ```
+
+It first prints the kubectl context and namespace it uses: check they are
+this install's.
 
 **Done when:** five lines end in `created`.
 
 Copy `~/.agent-relay-install` to your secret store again: it now holds the
 encryption keys. Data encrypted with `selfhost-encryption-key` and
 `SUMMARY_MASTER_KEYS` can't be recovered without them.
+
+**Running it again** (another admin, another machine, or after a change)
+never changes or removes a key that is already in the cluster. It prints
+`unchanged` for each Secret, or adds a key that only your local folder has.
+Keys that exist only in the cluster, such as `oidc-client-secret`, stay. Once
+any of the five Secrets exists it generates nothing. It stops, changing
+nothing, if the local folder lacks a generated key (for example
+`selfhost-encryption-key`), or if a local value differs from the cluster's.
+Then restore `~/.agent-relay-install` from your secret store and run it again.
+It never makes a new `selfhost-encryption-key` or `SUMMARY_MASTER_KEYS`: data
+encrypted with the old one couldn't be read. If it says `patch refused` or
+`create refused`, the Secret changed while it ran: run it again. Any other
+kubectl error is printed as kubectl reports it. **Done when** on a rerun: each
+of the five lines ends in `created`, `unchanged` or `existing keys unchanged`.
+
+<!-- agent
+create-secrets.sh creates or patches the five Secrets: show the human the
+command and ASK THE HUMAN first. It prints no values. On exit 3 (local folder
+incomplete or different from the cluster), STOP: ask the human to restore
+~/.agent-relay-install from their secret store. Never delete, edit or generate
+key files to make it pass.
+-->
 
 **Keep your secrets in SOPS, SSM Parameter Store or another store?** Use one of
 the options in [Secrets](/docs/self-hosting/secrets) instead of this block.
