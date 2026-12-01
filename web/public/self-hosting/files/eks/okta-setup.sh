@@ -16,17 +16,60 @@
 # stops before creating anything if that server has no access policy).
 # Run it once: it refuses if an active app labelled "Agent Relay" already exists.
 #
+# The client secret goes into the existing Secret agent-relay-secrets as ONE
+# key, oidc-client-secret, with a merge patch. Every other key in that Secret
+# is left exactly as it is: the script never rebuilds the Secret from local
+# files (an installer may keep keys such as selfhost-encryption-key only in the
+# cluster), and it stops before creating anything in Okta if the update would
+# change or remove any other key. NAMESPACE selects the namespace (default
+# agent-relay).
+#
 # It asks for an Okta API token (Okta Admin > Security > API > Tokens) without
 # echoing it. The token and the client secret are never printed. Needs curl,
 # jq and kubectl.
 set -euo pipefail
 : "${OKTA_ORG:?set OKTA_ORG}" "${APP_DOMAIN:?set APP_DOMAIN}" "${OKTA_GROUP:?set OKTA_GROUP}" "${ALLOWED_DOMAIN:?set ALLOWED_DOMAIN}"
+for t in curl jq kubectl; do command -v "$t" >/dev/null || { echo "$t is not installed" >&2; exit 1; }; done
 OKTA_ORG="${OKTA_ORG%/}"
-NS=agent-relay
-DIR="$HOME/.agent-relay-install/secret-files/agent-relay-secrets"
-[ -d "$DIR" ] || { echo "no $DIR: run the install's step 8 first" >&2; exit 1; }
+NS="${NAMESPACE:-agent-relay}"
+SECRET=agent-relay-secrets
+KEY=oidc-client-secret
+DIR="$HOME/.agent-relay-install/secret-files/$SECRET"
+WORK="$(mktemp -d)"; chmod 700 "$WORK"; trap 'rm -rf "$WORK"' EXIT
+
+# Every key except oidc-client-secret, as a digest (values are never printed).
+others() { jq -S --arg k "$KEY" '.data // {} | del(.[$k])' "$1"; }
+patch_file() { # value file -> merge patch that sets only oidc-client-secret
+  jq -n --rawfile s "$1" --arg k "$KEY" '{data: {($k): ($s | @base64)}}' > "$WORK/patch.json"
+}
+check_kept() { # before.json after.json what
+  local lost
+  lost="$(jq -r -n --slurpfile b "$1" --slurpfile a "$2" '($b[0].data // {} | keys) - ($a[0].data // {} | keys) | join(" ")')"
+  if [ -n "$lost" ] || [ "$(others "$1")" != "$(others "$2")" ]; then
+    echo "REFUSED: $3 would remove or change other keys in Secret $SECRET${lost:+ (missing: $lost)}." >&2
+    echo "Nothing was changed by this step. Check the Secret with: kubectl -n $NS get secret $SECRET -o json | jq '.data | keys'" >&2
+    exit 1
+  fi
+}
+
+# 0. The cluster first, before anything is created in Okta: the Secret must
+# exist (it is created by the install), and a server-side dry run of the patch
+# must keep every key it already has.
+echo "kubectl context: $(kubectl config current-context 2>/dev/null || echo unknown), namespace $NS"
+kubectl -n "$NS" get secret "$SECRET" -o json > "$WORK/before.json" 2>/dev/null ||
+  { echo "no Secret $SECRET in namespace $NS: finish the install first (it creates that Secret)" >&2; exit 1; }
+echo "Secret $SECRET has $(jq '.data // {} | length' "$WORK/before.json") keys; only $KEY will be set"
+printf 'dry-run' > "$WORK/placeholder"; patch_file "$WORK/placeholder"
+kubectl -n "$NS" patch secret "$SECRET" --type merge --patch-file "$WORK/patch.json" \
+  --dry-run=server -o json > "$WORK/dry.json" ||
+  { echo "kubectl can't update Secret $SECRET (dry run failed): check your access" >&2; exit 1; }
+check_kept "$WORK/before.json" "$WORK/dry.json" "the update"
+if jq -e --arg k "$KEY" '.data[$k]' "$WORK/before.json" >/dev/null; then
+  echo "note: $SECRET already has $KEY; it will be replaced by the new app's secret"
+fi
+
 read -rs -p 'Okta API token: ' OKTA_TOKEN; [ -t 0 ] && echo
-CFG="$(mktemp)"; chmod 600 "$CFG"; trap 'rm -f "$CFG"' EXIT
+CFG="$WORK/curl.cfg"
 printf 'header = "Authorization: SSWS %s"\n' "$OKTA_TOKEN" > "$CFG"; unset OKTA_TOKEN
 okta() { curl -fsS -K "$CFG" -H 'Accept: application/json' -H 'Content-Type: application/json' "$@"; }
 
@@ -76,19 +119,28 @@ echo "app created: $APP_ID (client id $CLIENT_ID)"
 okta -X PUT "$OKTA_ORG/api/v1/apps/$APP_ID/groups/$GROUP_ID" --data-binary '{}' >/dev/null
 echo "group assigned: $OKTA_GROUP"
 
-# 5. Store the client secret with the other install secrets, and in the cluster.
-( umask 077; jq -jr .credentials.oauthClient.client_secret <<<"$APP" > "$DIR/oidc-client-secret" )
+# 5. Store the client secret: one key, merge patch. A merge patch only sets the
+# keys it names, so the Secret's other keys stay as they are (checked below).
+# Never rebuild this Secret with "kubectl create secret --from-file | kubectl
+# replace": it holds keys that may exist only in the cluster.
+( umask 077; jq -jr .credentials.oauthClient.client_secret <<<"$APP" > "$WORK/client-secret" )
 unset APP
-# Replace, never apply: apply would copy every value into a last-applied annotation.
-kubectl -n "$NS" create secret generic agent-relay-secrets --from-file="$DIR" \
-  --dry-run=client -o yaml | kubectl replace -f - >/dev/null
-echo "client secret stored in Secret agent-relay-secrets (key oidc-client-secret)"
+patch_file "$WORK/client-secret"
+kubectl -n "$NS" get secret "$SECRET" -o json > "$WORK/before.json"
+kubectl -n "$NS" patch secret "$SECRET" --type merge --patch-file "$WORK/patch.json" >/dev/null
+kubectl -n "$NS" get secret "$SECRET" -o json > "$WORK/after.json"
+check_kept "$WORK/before.json" "$WORK/after.json" "storing the client secret"
+cmp -s <(jq -jr --arg k "$KEY" '.data[$k] | @base64d' "$WORK/after.json") "$WORK/client-secret" ||
+  { echo "Secret $SECRET does not hold the new $KEY; store it by hand (see the Okta guide, console steps)" >&2; exit 1; }
+# A backup copy beside the install's other credential files.
+( umask 077; mkdir -p "$DIR"; cp "$WORK/client-secret" "$DIR/$KEY" )
+echo "client secret stored in Secret $SECRET (key $KEY; its other $(jq '.data | length - 1' "$WORK/after.json") keys unchanged)"
 
 cat <<EOF
 
 Next, in values.yaml under relay-control:
   in secretKeys:, add
-    oidcClientSecret: oidc-client-secret
+    oidcClientSecret: $KEY
   in auth:, add
     oidc:
       issuer: $ISSUER
@@ -98,5 +150,5 @@ Next, in values.yaml under relay-control:
     autoJoinDomains: [$ALLOWED_DOMAIN]   # beside oidc:, lets these users join without an invite
 
 Then run the helm upgrade from step 11 of the install guide (agentrelay.com/docs/self-hosting).
-Back up ~/.agent-relay-install again: it now holds the Okta client secret.
+Back up ~/.agent-relay-install again: it now holds the Okta client secret ($DIR/$KEY).
 EOF
