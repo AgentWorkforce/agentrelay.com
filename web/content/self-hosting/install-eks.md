@@ -501,6 +501,9 @@ Nothing is printed but the Secret names.
 bash create-secrets.sh
 ```
 
+It first prints the kubectl context and namespace it uses: check they are
+this install's.
+
 **Done when:** five lines end in `created`.
 
 Copy `~/.agent-relay-install` to your secret store again: it now holds the
@@ -519,7 +522,7 @@ It never makes a new `selfhost-encryption-key` or `SUMMARY_MASTER_KEYS`: data
 encrypted with the old one couldn't be read. If it says `patch refused` or
 `create refused`, the Secret changed while it ran: run it again. Any other
 kubectl error is printed as kubectl reports it. **Done when** on a rerun: each
-of the five lines ends in `unchanged` or `existing keys unchanged`.
+of the five lines ends in `created`, `unchanged` or `existing keys unchanged`.
 
 <!-- agent
 create-secrets.sh creates or patches the five Secrets: show the human the

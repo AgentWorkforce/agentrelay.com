@@ -16,7 +16,8 @@
 # Needs python3 (standard library only) and openssl.
 set -euo pipefail
 SRC="${SECRET_FILES:-$HOME/.agent-relay-install/secret-files}"
-for n in agent-relay-secrets agent-relay-read-api agent-relay-ingest-edge-runtime search-indexer-runtime search-indexer-owner; do
+NAMES="agent-relay-secrets agent-relay-read-api agent-relay-ingest-edge-runtime search-indexer-runtime search-indexer-owner"
+for n in $NAMES; do
   [ -d "$SRC/$n" ] || { echo "no $SRC/$n: run rds-setup.sh pre first" >&2; exit 1; }
 done
 
@@ -78,7 +79,6 @@ data:
 {{- end }}
 EOF
 
-NAMES="agent-relay-secrets agent-relay-read-api agent-relay-ingest-edge-runtime search-indexer-runtime search-indexer-owner"
 
 if [ -n "${VALS_SSM:-}" ]; then
   : "${AWS_REGION:?set AWS_REGION for SSM}"
