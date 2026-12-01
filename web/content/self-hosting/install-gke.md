@@ -440,7 +440,7 @@ fill in their placeholders. For a branded desktop app,
 ## 10. Create the secrets
 
 This generates the remaining keys and creates the five Kubernetes Secrets.
-Nothing is printed but the Secret names.
+It prints the context line and one line per Secret, never a value.
 
 ```sh
 bash create-secrets.sh
