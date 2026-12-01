@@ -64,16 +64,19 @@ merge patch sets only `oidc-client-secret`; every other key in
 `agent-relay-secrets` stays as it is:
 
 ```sh
+NS="${NAMESPACE:-agent-relay}"
+F=~/.agent-relay-install/secret-files/agent-relay-secrets/oidc-client-secret
 read -rs -p 'Okta client secret: ' X; echo
-( umask 077; printf '%s' "$X" > ~/.agent-relay-install/secret-files/agent-relay-secrets/oidc-client-secret )
-P="$(mktemp)"; chmod 600 "$P"
-jq -n --arg s "$X" '{data: {"oidc-client-secret": ($s | @base64)}}' > "$P"; unset X
-kubectl -n agent-relay patch secret agent-relay-secrets --type merge --patch-file "$P"
-rm -f "$P"
-kubectl -n agent-relay get secret agent-relay-secrets -o json | jq '.data | keys'
+( umask 077; printf '%s' "$X" > "$F" ); unset X
+( umask 077; P="$(mktemp)"; trap 'rm -f "$P"' EXIT
+  jq -n --rawfile s "$F" '{data: {"oidc-client-secret": ($s | @base64)}}' > "$P"
+  kubectl -n "$NS" patch secret agent-relay-secrets --type merge --patch-file "$P" )
+kubectl -n "$NS" get secret agent-relay-secrets -o json | jq '.data | keys'
 ```
 
-The last line lists the Secret's keys (not their values): the keys it had
+The secret never appears on a command line: `printf` is a shell builtin, and
+`jq` reads it from the private file. The patch file is removed even if a
+command fails. The last line lists the Secret's keys (not their values): the keys it had
 before, plus `oidc-client-secret`.
 
 <a id="issuer"></a>**Issuer.** Use your org's issuer, `https://<org>.okta.com`. It needs no
@@ -169,10 +172,13 @@ key from the Secret (a JSON patch `remove`; the other keys stay), and delete the
 backup copy:
 
 ```sh
-kubectl -n agent-relay patch secret agent-relay-secrets --type json \
-  -p '[{"op":"remove","path":"/data/oidc-client-secret"}]'
-rm -f ~/.agent-relay-install/secret-files/agent-relay-secrets/oidc-client-secret
+source settings.sh   # sets NAMESPACE if your install uses one
+kubectl -n "${NAMESPACE:-agent-relay}" patch secret agent-relay-secrets --type json \
+  -p '[{"op":"remove","path":"/data/oidc-client-secret"}]' &&
+  rm -f ~/.agent-relay-install/secret-files/agent-relay-secrets/oidc-client-secret
 ```
+
+The backup copy is deleted only once the key is gone from the cluster.
 
 If you use helm-secrets or vals, rerun your secrets commands too. Then deactivate and delete the Agent
 Relay app in Okta. People who joined through Okta stay members until an owner

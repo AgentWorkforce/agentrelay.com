@@ -130,7 +130,7 @@ kubectl -n "$NS" get secret "$SECRET" -o json > "$WORK/before.json"
 kubectl -n "$NS" patch secret "$SECRET" --type merge --patch-file "$WORK/patch.json" >/dev/null
 kubectl -n "$NS" get secret "$SECRET" -o json > "$WORK/after.json"
 check_kept "$WORK/before.json" "$WORK/after.json" "storing the client secret"
-cmp -s <(jq -r --arg k "$KEY" '.data[$k] | @base64d' "$WORK/after.json") "$WORK/client-secret" ||
+cmp -s <(jq -jr --arg k "$KEY" '.data[$k] | @base64d' "$WORK/after.json") "$WORK/client-secret" ||
   { echo "Secret $SECRET does not hold the new $KEY; store it by hand (see the Okta guide, console steps)" >&2; exit 1; }
 # A backup copy beside the install's other credential files.
 ( umask 077; mkdir -p "$DIR"; cp "$WORK/client-secret" "$DIR/$KEY" )
