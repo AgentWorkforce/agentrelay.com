@@ -24,8 +24,8 @@ Used by [this guide](/docs/self-hosting/install-eks). Checksums: [`SHA256SUMS`](
 |---|---|
 | [`add-user.sh`](https://agentrelay.com/self-hosting/files/eks/add-user.sh) | `fe4e879e558c0a2c5f7d52a0a1cfd7a48f5df7b4c7a1ace36b8197576e65967e` |
 | [`create-iam.sh`](https://agentrelay.com/self-hosting/files/eks/create-iam.sh) | `bbf3283ad181d7d9245f33b4cdf1e2a961d9eb87462b78945bd112909424acd1` |
-| [`create-secrets.sh`](https://agentrelay.com/self-hosting/files/eks/create-secrets.sh) | `11725409d449122e918051ddc03e3084889501ef9eec7ea288e25c3ceec286ea` |
-| [`helm-secrets-prepare.sh`](https://agentrelay.com/self-hosting/files/eks/helm-secrets-prepare.sh) | `d8a08a3176128aa264361cab53abb061d11ed336366f11a5e2d83991f82c6b68` |
+| [`create-secrets.sh`](https://agentrelay.com/self-hosting/files/eks/create-secrets.sh) | `3a5615ddbc04ff7846934ec212d2dd0412f303b382db5681c3be61f707709b3b` |
+| [`helm-secrets-prepare.sh`](https://agentrelay.com/self-hosting/files/eks/helm-secrets-prepare.sh) | `be62d1ae760470e82ee2b580a668868208dc559e9e40327b624a5979094a6853` |
 | [`okta-setup.sh`](https://agentrelay.com/self-hosting/files/eks/okta-setup.sh) | `6638cba1f85c20912e841aa257fb1efb49fa0eecba1f5ff5f8ca9b012b71ab14` |
 | [`opensearch-roles-via-cluster.sh`](https://agentrelay.com/self-hosting/files/eks/opensearch-roles-via-cluster.sh) | `9ca8edea19dc486b91bb72913d0a2e81c243229b44bd0aa3b62051573bfd7930` |
 | [`rds-session-erase-search.sql`](https://agentrelay.com/self-hosting/files/eks/rds-session-erase-search.sql) | `fcfbca110103573d9f6b168c15f2526c23bf678c18e3b48b21c47ea3b80e3933` |
@@ -40,10 +40,10 @@ Used by [this guide](/docs/self-hosting/install-gke). Checksums: [`SHA256SUMS`](
 |---|---|
 | [`add-user.sh`](https://agentrelay.com/self-hosting/files/gke/add-user.sh) | `64656f743f1c04b69044f5403bb70914d824179edfb3de596f84e559e7105303` |
 | [`cloud-sql-setup.sh`](https://agentrelay.com/self-hosting/files/gke/cloud-sql-setup.sh) | `044f4227a119438cf4bf42b5eb32a2bcac112dcc223dbd4a5bb99df290639a0b` |
-| [`create-secrets.sh`](https://agentrelay.com/self-hosting/files/gke/create-secrets.sh) | `5d86d174eb8431614ed1ff2eb63fccf5c7d20bbc1d8d0708334ec6790c67e3ca` |
+| [`create-secrets.sh`](https://agentrelay.com/self-hosting/files/gke/create-secrets.sh) | `53576fedca0c07db7fb89855222c1c845e0b2fa4628e2208fab4d3e15f978a53` |
 | [`create-workload-identity.sh`](https://agentrelay.com/self-hosting/files/gke/create-workload-identity.sh) | `b474bf2ddd9e01ca67c905a1d9652ccaf80b74eb47a56ddffb46071b2fafff7e` |
 | [`first-admin.sh`](https://agentrelay.com/self-hosting/files/gke/first-admin.sh) | `7991981ce1bab75fd4385f851f7a1e67bdc9733a51ad3ab9951ca3fbd7c3e2a0` |
-| [`helm-secrets-prepare.sh`](https://agentrelay.com/self-hosting/files/gke/helm-secrets-prepare.sh) | `b0f4ed384f8302cd1d7020a8d7afe7925c2a5796bdd1ab1b79a88cc9fe9ff2f0` |
+| [`helm-secrets-prepare.sh`](https://agentrelay.com/self-hosting/files/gke/helm-secrets-prepare.sh) | `f322d9a1bb04f170c94ec66ea0398f453c2190b7693ffebd27f8a6bf912cde76` |
 | [`managed-values-byo.sh`](https://agentrelay.com/self-hosting/files/gke/managed-values-byo.sh) | `9fa8e76b98949612855498795c36a77557717a905b18d7cfe34dca78aeac56ea` |
 | [`okta-setup.sh`](https://agentrelay.com/self-hosting/files/gke/okta-setup.sh) | `6638cba1f85c20912e841aa257fb1efb49fa0eecba1f5ff5f8ca9b012b71ab14` |
 | [`values.yaml`](https://agentrelay.com/self-hosting/files/gke/values.yaml) | `5bc10c1e43428ad2a5b1c6ad30883899d5ea3727da33a76e8c69b59c407aad55` |

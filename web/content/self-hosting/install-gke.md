@@ -452,14 +452,16 @@ your secret store again (step 8 shows how): it now holds the encryption keys.
 **Running it again** (another admin, another machine, or after a change)
 never changes or removes a key that is already in the cluster. It prints
 `unchanged` for each Secret, or adds a key that only your local folder has.
-Keys that exist only in the cluster, such as `oidc-client-secret`, stay. On
-an existing install it generates nothing. It stops, changing nothing, if the
-local folder lacks a generated key the cluster has (for example
+Keys that exist only in the cluster, such as `oidc-client-secret`, stay. Once
+any of the five Secrets exists it generates nothing. It stops, changing
+nothing, if the local folder lacks a generated key (for example
 `selfhost-encryption-key`), or if a local value differs from the cluster's.
 Then restore `~/.agent-relay-install` from your secret store and run it again.
 It never makes a new `selfhost-encryption-key` or `SUMMARY_MASTER_KEYS`: data
 encrypted with the old one couldn't be read. If it says `patch refused` or
-`create refused`, the Secret changed while it ran: run it again.
+`create refused`, the Secret changed while it ran: run it again. Any other
+kubectl error is printed as kubectl reports it. **Done when** on a rerun: each
+of the five lines ends in `unchanged` or `existing keys unchanged`.
 
 <!-- agent
 create-secrets.sh creates or patches the five Secrets: show the human the
