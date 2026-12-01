@@ -6,8 +6,9 @@ Browser Integrity Check can return Cloudflare 1010 to a machine client before th
 request reaches the OAuth-protected MCP handler. The
 [reviewed rule definition](mcp-relay-events-browser-integrity-check.json) turns
 off that check only for `POST /cloud/api/v1/mcp/relay-events` on
-`agentrelay.com`. MCP bearer validation, scopes, and rate limiting continue to
-apply.
+`agentrelay.com`. Use this exact URL in Muse to keep the exception limited to
+the documented endpoint. MCP bearer validation, scopes, and rate limiting
+continue to apply.
 
 ### Apply
 
@@ -22,10 +23,11 @@ Worker separately from the zone's Configuration Rules.
    Check** to **Off**. Place the rule after any broader matching Configuration
    Rule that sets Browser Integrity Check so the endpoint-specific setting
    takes effect.
-3. If applying through the Rulesets API, use the JSON as the
-   [single-rule payload](https://developers.cloudflare.com/ruleset-engine/rulesets-api/add-rule/)
-   for the zone's `http_config_settings` entry point. If that entry point does
-   not exist, create it with this rule using the
+3. For the Rulesets API, append the JSON as one rule to the existing
+   `http_config_settings` ruleset with
+   [`POST /zones/{zone_id}/rulesets/{ruleset_id}/rules`](https://developers.cloudflare.com/ruleset-engine/rulesets-api/add-rule/).
+   This preserves every existing rule. If the entry point is absent, create it
+   with this rule using the
    [Configuration Rules API procedure](https://developers.cloudflare.com/rules/configuration-rules/create-api/).
 
 ### Verify and roll back
@@ -37,7 +39,8 @@ Worker separately from the zone's Configuration Rules.
   handler returns `401` with a `WWW-Authenticate` challenge.
 - Use [Cloudflare Rules simulator](https://developers.cloudflare.com/rules/simulator/)
   to verify rule matching. Check the exact POST, a GET on the same path, a POST
-  to `/cloud/api/v1/mcp/shared-sessions`, and the same POST on another host in
-  the zone. The rule should match only the exact POST on `agentrelay.com`.
+  with a trailing slash, a POST to `/cloud/api/v1/mcp/shared-sessions`, and the
+  same POST on another host in the zone. The rule should match only the exact
+  POST on `agentrelay.com`.
 - To roll back, disable this Configuration Rule in the zone and leave the
   existing OAuth connection in place.
