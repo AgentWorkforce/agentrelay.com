@@ -182,7 +182,7 @@ roles is server-wide. Use a separate instance.
   request failed":** the certificate covers `<domain>` but not `api.`, `cast.`
   or `history.`. This happens with a wildcard for the parent domain:
   `*.example.com` covers `ar.example.com` but not `api.ar.example.com`. Check
-  each host without `-k`; a certificate error names the uncovered host:
+  each host without `-k`:
 
   ```sh
   for h in <domain> api.<domain> cast.<domain> history.<domain>; do
@@ -190,10 +190,14 @@ roles is server-wide. Use a separate instance.
   done
   ```
 
-  Request a certificate for `<domain>` and `*.<domain>`
+  A hostname-mismatch error ("no alternative certificate subject name
+  matches") on a host means the certificate doesn't cover it. Request one for
+  `<domain>` and `*.<domain>`
   ([the certificate](/docs/self-hosting/bring-your-own-aws#5-the-certificate)),
   put its ARN on the Ingress, then quit and reopen the desktop app. Waiting
-  uploads resume on their own.
+  uploads resume on their own. If every host answers with an HTTP status, TLS
+  is fine: a `502` or `503` means the service behind that host isn't healthy,
+  so check its pods instead.
 - **Requests to `//internal` reach the API:** the Ingress was edited by hand.
   Regenerate it with `eks-alb-ingress.sh` (step 14) rather than editing rules.
 - **`CreateRule` AccessDenied on EKS Auto Mode:** custom tags on the load
@@ -262,9 +266,11 @@ its first item writes `managed-values.json` again with the storage settings.
 ## The desktop app
 
 - **"Agent Relay could not be reached" or uploads stuck on "Waiting to retry",
-  while the dashboard works:** the certificate doesn't cover `api.`, `cast.` or
-  `history.`; see [EKS: load balancer, certificate and Pod
-  Identity](#eks-load-balancer-certificate-and-pod-identity).
+  while the dashboard works:** often the certificate doesn't cover `api.`,
+  `cast.` or `history.`. On EKS see [EKS: load balancer, certificate and Pod
+  Identity](#eks-load-balancer-certificate-and-pod-identity); on GKE see
+  [GKE: certificate, sockets and private
+  clusters](#gke-certificate-sockets-and-private-clusters).
 - **Sessions don't appear:** check that the app is signed in to your domain,
   that the upload policy (**Settings › Policies**) allows them, and give it a
   minute or two.
