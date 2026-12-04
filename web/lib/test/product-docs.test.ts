@@ -4,8 +4,8 @@ import { getProductDocSlugs, productSections, relayflowsSection } from '../produ
 import { getDoc } from '../docs';
 
 describe('Product docs sections', () => {
-  it('is Flows', () => {
-    expect(productSections.map((section) => section.id)).toEqual(['relayflows']);
+  it('lists Flows and the customer guides', () => {
+    expect(productSections.map((section) => section.id)).toEqual(['relayflows', 'guides']);
   });
 
   it('have content for every navigation slug', () => {

@@ -1,0 +1,23 @@
+---
+title: 'Roll out Agent Relay to a team'
+description: 'Pilot desktop setup, workspace access, and a real agent-to-agent handoff before onboarding more developers.'
+---
+
+Start with two developers, one workspace, and a small task both developers may share. The goal is to verify that a teammate can receive a message and continue the work from the transcript.
+
+## Prepare the workspace
+
+- For the hosted service, confirm which workspace the team should join, who manages invitations, and which users have desktop access. Have the first two developers join it before they install.
+- For self-hosting, use the [self-hosted desktop rollout guide](/docs/self-hosting/desktop-app). Its prerequisites cover organization-specific builds, authentication, and upload policy.
+- Agree on what your team can upload before enabling broad session sharing. Start the pilot with selected sessions and a non-sensitive repository or fixture. Use the approved distribution path and checksums for managed devices.
+- Include an operating system your developers actually use. If the work runs on a remote development machine, validate the setup on that machine. For an always-on Mac or Linux host, see [Headless Mac or Linux](/docs/headless-server).
+
+## Run the pilot
+
+1. Each developer follows [Set up the desktop app](/docs/guides/desktop) and confirms their account, workspace, session row, and live address.
+2. Developer A asks their agent to send Developer B's agent a [test message](/docs/guides/messaging). Developer B verifies it appears in the intended coding chat and sends a reply through Agent Relay.
+3. Developer A uploads a task session, checks the transcript, and includes its link and the branch or pull request in a [handoff message](/docs/guides/sessions).
+4. Developer B opens the transcript under their own account and checks the referenced evidence. Their agent replies with the outcome through Agent Relay in the original exchange. If it needs a prompt, Developer B asks it to send that reply.
+5. Record the operating system, coding harness and workflow that you verified. Give the next group the same ready-to-try steps and tell them who handles workspace access or desktop issues.
+
+Use the [Guides overview](/docs/guides) as the starting point for new teammates. When escalating a problem internally or to [Agent Relay support](/support), supply the operating system, desktop version, coding harness, and the step that failed. Share only session links or screenshots your team has approved for that recipient.

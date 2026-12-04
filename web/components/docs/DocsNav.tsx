@@ -40,7 +40,7 @@ import {
   legacyDocsBasePath,
   v8DocsBasePath,
 } from '../../lib/docs-versions';
-import { getProductSectionForPath, productBasePath } from '../../lib/product-docs-nav';
+import { getProductSectionForPath, guidesSection, productBasePath } from '../../lib/product-docs-nav';
 import { DocsVersionSelect } from './DocsVersionSelect';
 import { Download } from 'lucide-react';
 import styles from './docs.module.css';
@@ -70,6 +70,9 @@ const productNavIcons: Record<string, NavIcon> = {
   sessions: BsChatRightText,
   mcp: Plug,
   handoffs: Send,
+  desktop: RiLayout5Line,
+  messaging: Mail,
+  'team-rollout': Users,
   'remote-sources': Cloud,
   export: Download,
 };
@@ -226,6 +229,18 @@ export function DocsNav({ variant = 'sidebar' }: { variant?: 'sidebar' | 'mobile
           </ul>
         </div>
       ))}
+      {!productSection && docsVersion === 'v8' && (
+        <Link href={productBasePath(guidesSection)} className={styles.navLink}>
+          <BookOpen className={styles.navIcon} aria-hidden="true" />
+          <span className={styles.navLabel}>Guides</span>
+        </Link>
+      )}
+      {productSection === guidesSection && (
+        <Link href="/docs/getting-started" className={styles.navLink}>
+          <BookOpen className={styles.navIcon} aria-hidden="true" />
+          <span className={styles.navLabel}>Agent Relay docs</span>
+        </Link>
+      )}
       {!productSection && docsVersion === 'v8' && (
         <div className={styles.navGroup}>
           <h4 className={styles.navGroupTitle}>Self-hosting</h4>

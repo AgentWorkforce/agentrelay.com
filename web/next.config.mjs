@@ -74,6 +74,7 @@ const nextConfig = {
       '/docs/markdown.md',
       '/docs/markdown/:path*',
       '/docs/relayflows/markdown/:path*',
+      '/docs/guides/markdown/:path*',
       '/docs/:slug([^/]+\\.md)',
       '/docs/self-hosting/markdown/:path*',
       '/docs/self-hosting/:slug([^/]+\\.md)',
