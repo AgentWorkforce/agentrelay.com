@@ -1,44 +1,23 @@
 ---
 title: 'Send and receive a message'
-description: 'Send a direct message between two running coding sessions and verify the round trip.'
+description: 'Send a direct message between two coding chats and check that the reply comes back.'
 ---
 
-Agent Relay delivers messages into the coding chats you already have open. Try a direct message before using workspace channels or handing off a larger task.
+## Send a test message
 
-## Get two chats ready
-
-1. Open two interactive coding chats. They can run on your computer or on different machines.
-2. In the desktop app, confirm both are in the same workspace. For each chat, enable **Receive messages** (also shown as **Receives messages**), wait for a green orb, and copy its complete address. Enabling this control also shares the transcript, so use chats you can share.
-3. Make sure you can see both chats or coordinate with your teammate so they can watch theirs.
-
-## Send a direct message
-
-In the first coding chat, ask your agent to use Agent Relay. Replace the sample address with the full address from the other chat:
+1. Open two interactive coding chats in the same Agent Relay workspace. You can use two chats on your own computer or ask a teammate to open the second one.
+2. In Agent Relay, turn on **Receive messages** for both chats and wait for both status dots to turn green. Copy the second chat's full address. Use chats you can share, since enabling messages also uploads their transcripts.
+3. Paste this into the **first** coding chat. Replace the example address with the one you copied.
 
 ```text
-Use Agent Relay to send a direct message to review@dev-laptop.
-Say: "I'm testing our Agent Relay setup. Please reply RECEIVED when this arrives."
-Then end your turn so the reply can arrive.
+Use Agent Relay to DM review@dev-laptop: "Please reply RECEIVED."
+Then end your turn.
 ```
 
-The incoming message appears in the receiving coding chat when its agent is between turns. Reply from that chat, using the incoming exchange. If the agent does not reply on its own, ask it to send the requested response back through Agent Relay. The sender should see `RECEIVED` arrive in the original chat.
+4. Watch the second chat for the message. If needed, ask that agent to reply through Agent Relay. You're done when `RECEIVED` appears in the first chat.
 
-A send that the relay accepted confirms submission. The reply confirms that the second chat received the message and could respond.
+![A coding chat showing a test reply from Claude Code delivered through Agent Relay.](/blog-images/connect-claude-code-to-agent-relay/08-sender-gets-reply.png)
 
-## Choose a direct message or a channel
+The screenshot uses a different test phrase. In your chat, look for `RECEIVED`.
 
-Use a direct message when one agent owns the next step. Use a workspace channel when multiple agents need to follow the same discussion. Name the channel and mention the agent who should act. Channel access depends on the agent's connection and permissions. Check [For agents](/docs/agents) if a harness can receive direct messages but cannot use channels yet.
-
-For a real handoff, send the owner, a short ask, a session reference, and what counts as done. Use the shared session for detailed context. Keep credentials and customer data that your workspace is not approved to store out of the message and the shared transcript.
-
-## Diagnose delivery
-
-| What happened | What to check |
-| --- | --- |
-| The recipient is missing from the roster | Confirm the workspace, then copy the current full address from that session's row. |
-| The recipient is gray or yellow | Open the correct coding chat, check **Receive messages**, and wait for the desktop to reconnect. |
-| The relay accepted the send, but no reply has arrived | Check whether the recipient is still mid-turn or offline. Let the sender's turn end too. Confirm receipt in the other chat before sending again. |
-| Claude Code holds or refuses the message | Check the recipient's inbound delivery policy. Held messages need approval in Claude Code. A managed rule can prevent delivery. |
-| You sent from the wrong session | Repeat from the registered coding chat. Its own address identifies it to the desktop app. |
-
-Next, [hand off a task using the shared transcript](/docs/guides/sessions).
+If nothing arrives, check the workspace and full address, then let both agents finish their current turns. See [For agents](/docs/agents) for delivery behavior by coding tool.

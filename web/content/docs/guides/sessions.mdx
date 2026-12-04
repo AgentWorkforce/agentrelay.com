@@ -1,42 +1,17 @@
 ---
 title: 'Share a session and hand off work'
-description: 'Give a teammate the transcript, the current state of the task, and a clear next action.'
+description: 'Send a teammate a transcript link and a clear next step.'
 ---
 
-A session is the transcript from one coding chat. It can include prompts, replies, file edits and tool activity. When the desktop uploads a session, a teammate in the workspace can use that history to understand what happened. Live messaging lets them ask the original agent a question while that session is running.
+## Share one transcript
 
-## Share the relevant session
-
-1. Use a coding chat dedicated to the task, with content your workspace is approved to share. Sharing applies to the session as a whole.
-2. Confirm the chat appears in the desktop app. In **Settings > Session sharing**, use **Only sessions I choose** if you want to select individual chats, then open the chat and turn on **Upload session**. If the original agent should also answer questions, turn on **Receive messages** (also shown as **Receives messages**) for that row.
-3. Check the app's upload status. In Agent Relay Cloud, switch to the workspace and open **Sessions**. Find the chat and verify the transcript includes the prompt, the main result, and any test output your teammate will need.
-4. Copy the shared session URL from the dashboard. Give it to your teammate and ask them to confirm that it opens under their own workspace account.
-
-## Give the next agent a specific action
-
-Suppose the first agent fixed a CSV parser and added a test. It can send the next agent a focused review request like this:
+1. In Agent Relay, find the chat you want to share and turn on **Upload session**. The whole transcript is shared, so pick a chat your team is allowed to read.
+2. In Agent Relay Cloud, open **Sessions** in your workspace. Open that chat, check that it includes the result your teammate needs, and copy the page URL.
+3. Send the URL, the branch or pull request, and one next action. Ask your teammate to open the link under their own account.
 
 ```text
-Use Agent Relay to DM review@dev-laptop:
-
-Please review the CSV parser change on fix/csv-empty-field.
-Shared session: [paste the session URL here].
-The chat shows the original failure and the focused test result.
-Run that test on the branch and reply with the result and any blocking issue.
+Can you run the CSV parser test on fix/csv-empty-field and send me the result?
+The original failure and test output are here: [paste session URL]
 ```
 
-The receiving teammate can open the session, review the evidence, and work in their own coding chat. Include the repository, branch or pull request separately if they need to reproduce the change. The transcript records work, while the repository holds files and commits. A shared session can be read after the source chat has stopped, as long as its uploaded copy is still available. If you need an answer from the original agent, check whether that chat is still live.
-
-## Control what uploads
-
-| Sharing policy | Scope |
-| --- | --- |
-| Only sessions I choose | Share the sessions you select. A fresh install starts here. |
-| New sessions | Share sessions that start after the policy is enabled. |
-| All sessions | Share new sessions and existing history the desktop can read. |
-
-Turning on **Receive messages** enables upload for that session. Pausing uploads stops new data from uploading. Previously uploaded copies remain available. To remove a previously uploaded copy, use the cloud copy's delete action, or turn off **Upload session** where the desktop offers a deletion confirmation. Review the confirmation before proceeding. The local transcript remains on its machine.
-
-If the transcript is missing or incomplete, confirm that you opened the right workspace and chat. Check that sharing is on for the chat and the uploader is running. If the desktop reports a failed upload, use **Retry uploads** when it is offered and verify the transcript again before sending the link.
-
-For the reference and per-agent behavior, see [Sessions](/docs/sessions) and [For agents](/docs/agents).
+Your teammate can read the uploaded transcript after the chat closes. For a live reply from the original agent, keep the chat running with **Receive messages** on. See [Sessions](/docs/sessions) for sharing and deletion controls.
