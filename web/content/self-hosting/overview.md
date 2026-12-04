@@ -43,7 +43,7 @@ One Helm chart, `agent-relay`, installs every service into one namespace,
 | Object storage | Session files | S3 on AWS, Cloud Storage on Google Cloud |
 | Search | Transcript search | OpenSearch on AWS, PostgreSQL on Google Cloud |
 | Pub/Sub and Memorystore | The session pipeline's queue and cache | Google Cloud only |
-| TLS certificate | HTTPS for the four hostnames | ACM on AWS, a Google-managed certificate on Google Cloud |
+| TLS certificate | HTTPS for the four hostnames (a wildcard for the parent domain doesn't cover them: see [the certificate](/docs/self-hosting/bring-your-own-aws#5-the-certificate)) | ACM on AWS, a Google-managed certificate on Google Cloud |
 
 Pods reach your cloud with workload identity (EKS Pod Identity or GKE Workload
 Identity). There are no cloud access keys anywhere in the install.
