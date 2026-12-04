@@ -69,6 +69,18 @@ aws acm describe-certificate --region $R --certificate-arn <cert arn> \
 
 The DNS owner adds those CNAME records.
 
+**Using a wildcard certificate you already have?** A wildcard covers exactly
+one level. If `<domain>` is itself a subdomain, such as `ar.example.com`, a
+certificate for `*.example.com` covers the dashboard but not
+`api.ar.example.com`, `cast.ar.example.com` or `history.ar.example.com`. Request
+a certificate for `<domain>` and `*.<domain>` instead:
+
+```sh
+aws acm request-certificate --region $R --domain-name <domain> \
+  --subject-alternative-names '*.<domain>' \
+  --validation-method DNS --query CertificateArn --output text
+```
+
 **Done when:** `aws acm describe-certificate --region $R --certificate-arn <cert arn> --query Certificate.Status --output text`
 prints `ISSUED`.
 
