@@ -11,7 +11,15 @@ import { mdxComponents } from './mdx-components';
 import { TableOfContents } from './TableOfContents';
 import styles from './docs.module.css';
 
-export async function ProductDocPage({ sectionId, slug }: { sectionId: string; slug: string }) {
+export async function ProductDocPage({
+  sectionId,
+  slug,
+  showLanguage,
+}: {
+  sectionId: string;
+  slug: string;
+  showLanguage?: boolean;
+}) {
   const doc = getProductDoc(sectionId, slug);
 
   if (!doc) {
@@ -51,7 +59,7 @@ export async function ProductDocPage({ sectionId, slug }: { sectionId: string; s
         </div>
       </article>
       <aside className={styles.tocSidebar}>
-        <TableOfContents items={doc.toc} />
+        <TableOfContents items={doc.toc} showLanguage={showLanguage} />
       </aside>
     </div>
   );

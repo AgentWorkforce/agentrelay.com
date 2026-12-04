@@ -9,7 +9,7 @@ import { SiteNav } from '../../components/SiteNav';
 import { NavDownloadButton } from '../../components/SiteNavActions';
 import styles from '../../components/docs/docs.module.css';
 import { getSearchIndex } from '../../lib/docs';
-import { productBasePath, productSections, getProductSearchIndex } from '../../lib/product-docs';
+import { guidesSection, productBasePath, productSections, getProductSearchIndex } from '../../lib/product-docs';
 
 // Docs are deployed as pre-rendered assets. The Cloudflare incremental cache
 // configured for this site is intentionally read-only, so allowing Next's
@@ -17,13 +17,17 @@ import { productBasePath, productSections, getProductSearchIndex } from '../../l
 // a regeneration path that cannot be persisted.
 export const revalidate = false;
 
-const searchIndex = getSearchIndex();
 const productScopes = productSections.map((section) => ({
   id: section.id,
   label: section.label,
   basePath: productBasePath(section),
   index: getProductSearchIndex(section),
 }));
+const guideIndex = productScopes.find((scope) => scope.id === guidesSection.id)?.index ?? [];
+const searchIndex = [
+  ...getSearchIndex(),
+  ...guideIndex.map((entry) => ({ ...entry, slug: `${guidesSection.id}/${entry.slug}` })),
+];
 
 export default function DocsLayout({ children }: { children: ReactNode }) {
   return (
