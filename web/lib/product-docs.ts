@@ -58,6 +58,26 @@ export function getProductDocMarkdown(
   return { title, description, markdown: `${header}\n${renderMarkdownBody(content)}\n` };
 }
 
+export function getProductDocMarkdownParams(section: ProductDocSection): { slug: string }[] {
+  return getProductDocSlugs(section).map((slug) => ({ slug: `${slug}.md` }));
+}
+
+export function productDocMarkdownResponse(section: ProductDocSection, rawSlug: string): Response {
+  const slug = rawSlug.replace(/\.md$/, '');
+  const doc = getProductDocMarkdown(section.id, slug);
+
+  if (!doc) {
+    return new Response('Not found', { status: 404 });
+  }
+
+  return new Response(doc.markdown, {
+    headers: {
+      'Content-Type': 'text/markdown; charset=utf-8',
+      'Cache-Control': 'public, max-age=86400',
+    },
+  });
+}
+
 /** Per-section search index, scoped to that product's pages. */
 export function getProductSearchIndex(section: ProductDocSection): SearchEntry[] {
   return getProductDocSlugs(section).flatMap((slug) => {
