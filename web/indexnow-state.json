@@ -1,6 +1,6 @@
 {
   "host": "agentrelay.com",
-  "count": 126,
+  "count": 131,
   "urls": [
     "https://agentrelay.com/",
     "https://agentrelay.com/about",
@@ -66,6 +66,11 @@
     "https://agentrelay.com/docs/flows",
     "https://agentrelay.com/docs/forward-deployed-agents",
     "https://agentrelay.com/docs/getting-started",
+    "https://agentrelay.com/docs/guides/desktop",
+    "https://agentrelay.com/docs/guides/introduction",
+    "https://agentrelay.com/docs/guides/messaging",
+    "https://agentrelay.com/docs/guides/sessions",
+    "https://agentrelay.com/docs/guides/team-rollout",
     "https://agentrelay.com/docs/headless-server",
     "https://agentrelay.com/docs/quickstart",
     "https://agentrelay.com/docs/relay-connect",
