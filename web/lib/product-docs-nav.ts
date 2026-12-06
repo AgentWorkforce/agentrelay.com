@@ -1,5 +1,5 @@
 // Pure, dependency-free section + nav definitions for the standalone product
-// docs (Flows). This module is safe to import from client
+// docs and guides. This module is safe to import from client
 // components — it must NOT import anything that touches `node:fs` (e.g.
 // content-store), so the sidebar can use it without dragging server-only code
 // into the browser bundle. Content loaders live in `./product-docs`.
@@ -79,7 +79,26 @@ export const relayflowsSection: ProductDocSection = {
   ],
 };
 
-export const productSections: ProductDocSection[] = [relayflowsSection];
+export const guidesSection: ProductDocSection = {
+  id: 'guides',
+  label: 'Guides',
+  tagline: 'Set up Agent Relay and hand off work with your team.',
+  repo: 'AgentWorkforce/agentrelay.com',
+  nav: [
+    {
+      title: 'Guides',
+      items: [
+        { title: 'Overview', slug: 'introduction' },
+        { title: 'Desktop setup', slug: 'desktop' },
+        { title: 'Messaging', slug: 'messaging' },
+        { title: 'Sessions and handoffs', slug: 'sessions' },
+        { title: 'Team rollout', slug: 'team-rollout' },
+      ],
+    },
+  ],
+};
+
+export const productSections: ProductDocSection[] = [relayflowsSection, guidesSection];
 
 export function getProductSection(id: string): ProductDocSection | null {
   return productSections.find((section) => section.id === id) ?? null;

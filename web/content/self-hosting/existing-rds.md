@@ -1,6 +1,6 @@
 ---
 title: Use an existing or shared RDS
-description: Put Agent Relay's databases on an RDS PostgreSQL 17 instance you already run, including a shared one, instead of letting Terraform create one.
+description: Put Agent Relay's databases on an RDS PostgreSQL 16+ instance (17 or 18 recommended) you already run, including a shared one, instead of letting Terraform create one.
 ---
 
 Do these steps in place of step 3 of [Install on EKS](/docs/self-hosting/install-eks),
@@ -9,7 +9,7 @@ already-populated RDS instance, and the existing data was untouched.
 
 **The instance must be:**
 
-- RDS for PostgreSQL **17**;
+- RDS for PostgreSQL **16 or later**; 17 or 18 is recommended;
 - reachable from the EKS cluster's pods on TCP 5432;
 - free of databases named `relaycontrol`, `hoopdb` or `relaycast`, and not
   already used by another Agent Relay install (one install per instance).
@@ -41,10 +41,21 @@ answer.
 Run this on the cluster VPN:
 
 ```sh
-kubectl run pgcheck --rm -i --restart=Never \
+P=pgcheck-$RANDOM
+kubectl run "$P" --restart=Never \
   --image=ghcr.io/cloudnative-pg/postgresql:17-standard-trixie@sha256:ed6923f9ba2399cf9070379a353c710c29ced8a294be73986a2c3dae7e599ce3 \
-  -- pg_isready -h <rds endpoint> -p 5432 -t 10
+  -- sleep 3600
+kubectl wait --for=condition=Ready "pod/$P" --timeout=5m
+for i in $(seq 30); do kubectl exec "$P" -- true 2>/dev/null && break; sleep 5; done
+kubectl exec "$P" -- pg_isready -h <rds endpoint> -p 5432 -t 10; rc=$?
+kubectl delete pod "$P" --wait=false; (exit $rc)
 ```
+
+The pod starts detached instead of with `kubectl run --rm -i`: on a node that
+was just created, attaching (or `exec`) fails with `tls: internal error` until
+the node's kubelet certificate is issued, so the loop retries `exec` for up to
+two and a half minutes. The block exits with `pg_isready`'s status, and deletes
+only the pod it created.
 
 If you mirrored the images to your own registry, use your mirror's PostgreSQL
 image instead.
@@ -80,7 +91,7 @@ unset PW
 
 **Done when:**
 
-- the version starts with `17`;
+- the version is 16 or later (`16.x`, `17.x` or `18.x`);
 - all three extensions are listed;
 - the `pg_database` query returns no rows;
 - the last command prints a secret ARN. Keep it: it becomes
@@ -98,7 +109,7 @@ This step needs the DBA's master credentials: ASK THE HUMAN (DBA) to run it in
 their own terminal. Never ask for, accept or type the master password.
 Ask them to paste back only: the version line, the extension names, whether the
 pg_database query returned rows, and the secret ARN.
-STOP if the version is not 17, an extension is missing, or any of the three
+STOP if the major version is below 16, an extension is missing, or any of the three
 databases already exists.
 -->
 

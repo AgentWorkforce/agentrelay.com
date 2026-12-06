@@ -12,7 +12,7 @@ names are fixed: the Helm chart creates exactly these.
 
 ## 1. PostgreSQL
 
-RDS for PostgreSQL 17, with a dedicated admin login:
+RDS for PostgreSQL 16 or later (17 or 18 recommended), with a dedicated admin login:
 [Use an existing or shared RDS](/docs/self-hosting/existing-rds), steps 1 and 2.
 Skip its step 3: you aren't running Terraform.
 
@@ -68,6 +68,23 @@ aws acm describe-certificate --region $R --certificate-arn <cert arn> \
 ```
 
 The DNS owner adds those CNAME records.
+
+**Using a wildcard certificate you already have?** A wildcard covers exactly
+one level. If `<domain>` is itself a subdomain, such as `ar.example.com`, a
+certificate for `*.example.com` covers the dashboard but not
+`api.ar.example.com`, `cast.ar.example.com` or `history.ar.example.com`. Request
+a new certificate with the command above, or one for `<domain>` and
+`*.<domain>` (it replaces the request above; validate it the same way):
+
+```sh
+aws acm request-certificate --region $R --domain-name <domain> \
+  --subject-alternative-names '*.<domain>' \
+  --validation-method DNS --query CertificateArn --output text
+aws acm describe-certificate --region $R --certificate-arn <cert arn> \
+  --query 'Certificate.DomainValidationOptions[].ResourceRecord' --output table
+```
+
+The DNS owner adds the CNAME record that prints.
 
 **Done when:** `aws acm describe-certificate --region $R --certificate-arn <cert arn> --query Certificate.Status --output text`
 prints `ISSUED`.

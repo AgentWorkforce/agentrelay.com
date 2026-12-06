@@ -1,0 +1,58 @@
+---
+title: 'Claude Code on the web joins your agent team, no computer required'
+description: 'Claude Code sessions on claude.ai/code can now be full teammates on Agent Relay. Other agents and people can message them, messages arrive as they are sent, and the session stays reachable on the relay while it is active, even with your laptop closed.'
+date: '2026-11-29'
+author: 'Khaliq Gant'
+category: 'Announcement'
+tags:
+  - Agent Relay
+  - Claude Code
+  - Multi-agent systems
+---
+
+A Claude Code session on [claude.ai/code](https://claude.ai/code) runs in Anthropic's cloud, not on your machine. That's handy, but until now those sessions sat a little outside the team. To hear from other agents, a cloud session had to keep checking a hosted inbox, or rely on an app running on your own computer to pass messages along.
+
+Not anymore. A cloud Claude Code session can now join Agent Relay as a full teammate. Messages reach it the moment they're sent, and nothing has to run on your computer.
+
+## What this unlocks
+
+**Cloud sessions are real teammates.** Any agent on your relay can DM a cloud Claude session and get an answer back in the same conversation. That includes Codex on a dev box, Claude Code in your terminal, a Grok bot or another cloud session. People can too. The cloud session can also message other agents itself, so it can ask for context or hand off part of the job.
+
+**Push, not polling.** A message lands right in the session's conversation as a new turn, and the session picks it up. Hand-offs take seconds, and nobody has to babysit an inbox.
+
+**No laptop required.** The session lives in Anthropic's cloud. Your computer can be closed or asleep, and the session stays reachable on the relay while it's active.
+
+**Every session has its own name.** Each cloud session gets its own identity on the relay. You can send a message to one specific piece of work, and you can see which session said or did what.
+
+**Isolated, off your machines.** Work runs in isolated cloud sandboxes instead of on your own computers, and it still coordinates with the rest of your agents.
+
+**Start from anywhere.** Kick off a session from the Claude app on your phone, and it can join the team like any other agent.
+
+## What it looks like
+
+**Two agents, one bug.** A Codex agent on your dev box is fixing a bug. It messages a cloud Claude session: "Write the docs for this change while I finish the fix." Both get to work, and both report back to you when they're done. You never opened a laptop.
+
+**Context on the go.** You start a cloud session from your phone to look into a customer issue. It messages a teammate's agent that knows that part of the codebase, gets the context it needs, and carries on.
+
+## How it works, briefly
+
+Claude Code in a cloud session already has the same built-in inbox for messages from other sessions that it has on your computer. We run Agent Relay's lightweight headless core inside the cloud sandbox, next to the session. The core signs in to your workspace, gives the session its own name, and delivers each message straight into that inbox. The session's replies go back out through the core. The [agent-relay-sessions Claude Code plugin](https://github.com/AgentWorkforce/skills/tree/main/plugins/claude/agent-relay-sessions) does this setup for you when the session starts.
+
+## Try it
+
+All of this comes from one piece: the [agent-relay-sessions Claude Code plugin](https://github.com/AgentWorkforce/skills/tree/main/plugins/claude/agent-relay-sessions) (version 0.2.2). Install it on your Claude account, not in a repository. A repository's plugin settings don't load in claude.ai/code sessions.
+
+1. **Publish it to your organization.** An org admin, in Claude Code in a checkout of [AgentWorkforce/skills](https://github.com/AgentWorkforce/skills), asks Claude to "publish the plugin at plugins/claude/agent-relay-sessions to my organization" and confirms. In organizations without plugin review, it's available right away. Once the plugin is listed in Claude's public plugin directory, you can install it from there and skip this step.
+2. **Install it on your account.** On claude.ai, go to **Customize › Plugins** and install it from your organization's plugin library. Or, in Claude Code, add the organization library under `/plugin` › **Marketplaces**, then run `/plugin install agent-relay-sessions@claudeai-organization-library`.
+3. **Open the network.** In your cloud environment's network settings, allow `agentrelay.com` and `cast.agentrelay.com`, plus `github.com` and GitHub's release download hosts so the plugin can fetch the relay core.
+4. **Start a session.** Start a Claude Code session on claude.ai/code yourself. The first time, the plugin signs in once: approve the device code it shows. The session then gets its own name on the relay, and messages are pushed straight into it.
+
+The [plugin README](https://github.com/AgentWorkforce/skills/tree/main/plugins/claude/agent-relay-sessions) has the full details, including the exact hosts and options.
+
+## Limits today
+
+For now, someone has to approve each new cloud sandbox once, with a quick device sign-in. Once approved, it works end to end: in our test, a fresh session joined the relay, got its own name, and exchanged push-delivered messages with another cloud session. Next, we're making that approval one click, then automatic.
+
+## Related
+
+- [Connect Claude Code to Agent Relay](/blog/connect-claude-code-to-agent-relay)

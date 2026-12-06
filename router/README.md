@@ -11,6 +11,38 @@ Route precedence:
   `www.arelay.to`. The Worker owns registry lookup and its 404/410 decisions.
 - everything else falls back to the legacy proxy target.
 
+`public.agentrelay.com` (production router) and `public-staging.agentrelay.com`
+(staging router, `wrangler deploy --env staging`) are additional hosts
+(`src/hosts.ts`). They route like `agentrelay.com`, plus `X-Robots-Tag:
+noindex` on every response; the OpenAI apps challenge stays apex-only. Existing
+hosts are unchanged: `scripts/no-disruption.sh` replays a request matrix
+through the base and current router and diffs the production wrangler config.
+
+On both aliases, sign-in (`/login`), the dashboard (`/dashboard*`) and every
+Cloud path (`/cloud*`, `/connect/<id>`, `/mcp`, the OAuth `/.well-known`
+documents) redirect to the new EKS stack's dashboard host instead of the old
+Cloud: `https://app.public.agentrelay.com` for `public.*` and
+`https://app.public-staging.agentrelay.com` for `public-staging.*`
+(`PUBLIC_APP_ORIGIN`, set per environment; `src/public-app.ts` holds the path
+mapping). GET/HEAD get a 302 and other methods a 307, all `no-store`. They are
+redirects, not proxied, because the new Control accepts browser sign-in only
+from its own origin. `agentrelay.com` and arelay.to are unaffected. Two
+Cloud APIs the site itself calls same-origin with a bearer token are not
+redirected (fetch drops `Authorization` on a cross-origin redirect):
+`/cloud/api/v1/events-shim/**` (the webhook inbox) and
+`/cloud/api/v1/signup/agent/**` (the Flows/agent signup journey). On
+`public.*` they keep their previous routing (the Cloud dispatch).
+`public-staging.*` has no Cloud upstream, so there they still redirect.
+
+Staging routing applies on the staging Worker (`ROUTER_ENV=staging`) and to any
+`public-staging.agentrelay.com` request. It falls back to the staging web
+Worker (`WEB_ORIGIN`), and its `/cloud*` never reaches production Cloud (no
+cloud-web Worker, webhook Worker, facade or `CLOUD_APP_ORIGIN`): it answers
+503, or proxies to `CLOUD_PROXY_ORIGIN` when that names a staging Cloud
+(Control) origin. `ROUTER_ENV`, `WEB_ORIGIN` and `CLOUD_PROXY_ORIGIN` are
+staging-only and ignored on production hosts. Staging deploys only through the
+manual `deploy-staging.yml` workflow and has no analytics.
+
 RelayFile observer deployment is wired from the production job in
 `.github/workflows/deploy.yml`. The job runs
 `scripts/deploy-file-observer-pages.sh`, which packs
@@ -113,8 +145,8 @@ Matching decodes the request path once. Encoded separators/dots/percent signs,
 duplicate slashes, dot segments, malformed encoding and control/backslash
 characters retain legacy routing instead of risking a different backend parse.
 Forwarding preserves the caller's original escaped path and query, including
-repeated query keys. This feature applies only to the `agentrelay.com` host,
-after the router's existing special routes and Cloud aliases are resolved.
+repeated query keys. This feature applies only to the `agentrelay.com` host (and its
+`public.*` aliases, see below), after the router's existing special routes and Cloud aliases are resolved.
 It does not change arelay.to behavior.
 
 `shadow` returns the existing response. Eligibility is the intersection of a
@@ -224,3 +256,23 @@ Offline router validation:
 ~/.local/bin/aw-heavy -- npm --workspace router run typecheck
 npm run lint
 ```
+
+## Hosted MCP gateway failures
+
+On `agentrelay.com`, POST failures on the Shared Sessions (`/mcp` included), Events and Replica MCP
+facades receive a safe JSON-RPC error when an upstream 5xx has no application
+correlation header, including a blank response from a killed application Worker.
+The gateway returns the original HTTP status, a generated `X-Correlation-Id`,
+and the same ID in the error message and `error.data.correlation_id`. A thrown
+dispatch failure becomes a correlated 503. Calls are forwarded once.
+
+The `hosted_mcp_gateway_failure` log joins that ID to a validated platform
+CF-Ray and a fixed failure category. Request bodies, headers, URLs, upstream
+bodies and exception messages are excluded from the log. Successful streams and
+already-correlated application failures pass through unread. Database cutover
+and target-unavailable responses retain their status, body, retry and maintenance
+headers, with an added correlation header. Dispatch configuration is unchanged.
+
+This fallback works outside the application isolate; it diagnoses a platform
+kill without claiming to fix its memory allocation. Production changes retain
+the repository's reviewed CI and human release gates.

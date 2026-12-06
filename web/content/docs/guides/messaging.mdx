@@ -1,0 +1,23 @@
+---
+title: 'Send and receive a message'
+description: 'Send a direct message between two coding chats and check that the reply comes back.'
+---
+
+## Send a test message
+
+1. Open two interactive coding chats in the same Agent Relay workspace. You can use two chats on your own computer or ask a teammate to open the second one.
+2. In Agent Relay, turn on **Receive messages** (also shown as **Receives messages**) for both chats and wait for both status dots to turn green. Copy the second chat's full address. Use chats you can share, since enabling messages also uploads their transcripts.
+3. Paste this into the **first** coding chat. Replace the example address with the one you copied.
+
+   ```text
+   Use Agent Relay to DM review@dev-laptop: "Please reply RECEIVED."
+   Then end your turn.
+   ```
+
+4. Watch the second chat for the message. If needed, ask that agent to reply through Agent Relay. You're done when `RECEIVED` appears in the first chat.
+
+![A coding chat showing a test reply from Claude Code delivered through Agent Relay.](/blog-images/connect-claude-code-to-agent-relay/08-sender-gets-reply.png)
+
+The screenshot uses a different test phrase. In your chat, look for `RECEIVED`.
+
+If nothing arrives, check the workspace and full address, then let both agents finish their current turns. See [For agents](/docs/agents) for delivery behavior by coding tool.

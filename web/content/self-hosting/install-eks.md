@@ -7,11 +7,11 @@ Run the steps in order. Copy each block, replace every `<...>`, and check the
 **Done when** line before you move on. Expect about two hours, most of it
 waiting on AWS.
 
-**Release:** `agent-relay-2026.11.16` (infra commit `ece71b9d`, chart 0.7.54).
+**Release:** `agent-relay-2026.11.22` (infra commit `95e810db`, chart 0.7.87).
 These steps were run end to end on an existing EKS cluster on 2026-11-14:
 installed with `agent-relay-2026.11.3`, then upgraded to `agent-relay-2026.11.5`
 with [Upgrades](/docs/self-hosting/upgrades). `values.yaml` renders against
-`agent-relay-2026.11.16` but was not installed from it. To run a newer release,
+`agent-relay-2026.11.22` but was not installed from it. To run a newer release,
 install this one and then follow Upgrades.
 
 **You need:**
@@ -50,9 +50,12 @@ curl -fsSLO "$base/SHA256SUMS"
 for f in $(awk '{print $2}' SHA256SUMS); do curl -fsSLO "$base/$f"; done
 shasum -a 256 -c SHA256SUMS
 git clone https://github.com/AgentWorkforce/infra.git
-git -C infra checkout agent-relay-2026.11.16
-test "$(git -C infra rev-parse HEAD)" = ece71b9df93df64cb63676d2a0ca2767eccc6599 && echo "release ok"
+git -C infra checkout agent-relay-2026.11.22
+test "$(git -C infra rev-parse HEAD)" = 95e810db28083d0c831972d570da628a395bd360 && echo "release ok"
 ```
+
+The `infra` checkout is only for the Terraform in step 4 and the load balancer
+script in step 14. Helm installs the published chart instead (below).
 
 Tools: `terraform` 1.11 or later, `helm` 3.10 or later (Helm 3, not Helm 4),
 `kubectl`, `aws` (CLI v2), `jq`, `yq`, `openssl`, `python3`, `curl` 7.75 or
@@ -71,11 +74,29 @@ helm version --short
 `rds-setup.sh` uses `sha256sum`, which macOS has from version 14. On older
 macOS, also run `brew install coreutils`.
 
-**Done when:** every `shasum` line ends in `OK`, and `release ok` prints.
+Then get the release's chart, and check it against the release's own checksums:
+
+```sh
+helm pull oci://ghcr.io/agentworkforce/charts/agent-relay --version 0.7.87
+curl -fsSL https://github.com/AgentWorkforce/infra/releases/download/agent-relay-2026.11.22/SHA256SUMS |
+  grep ' agent-relay-0.7.87.tgz$' | shasum -a 256 -c
+mkdir -p chart-0.7.87 && tar -xzf agent-relay-0.7.87.tgz -C chart-0.7.87
+```
+
+It's public, so no `helm registry login` is needed. The chart already contains
+every subchart and the EKS profiles (`values-eks.yaml`, `values-eks-native.yaml`),
+so there's nothing to build. A release's chart version is `.chart.version` in
+its `release-manifest.json`, on the
+[release page](https://github.com/AgentWorkforce/infra/releases/tag/agent-relay-2026.11.22).
+
+**Done when:** every `shasum` line ends in `OK` (including
+`agent-relay-0.7.87.tgz: OK`), `chart-0.7.87/agent-relay/Chart.yaml` exists, and
+`release ok` prints.
 
 <!-- agent
 STOP if any checksum line is not OK or "release ok" does not print. Do not edit
-the downloaded files to make a check pass.
+the downloaded files to make a check pass. Never install from a chart that
+failed its checksum.
 -->
 
 ## 2. Connect to AWS and the cluster
@@ -253,11 +274,12 @@ export AWS_REGION=<region>
 export ALB_SUBNET_CIDR_A=<CIDR of load balancer subnet 1>
 export ALB_SUBNET_CIDR_B=<CIDR of load balancer subnet 2>
 export IMAGE_REPO_PREFIX=ghcr.io/agentworkforce
-export SERVICES_IMAGE=ghcr.io/agentworkforce/sessions-pipeline@sha256:fd2efd61dca4761dfb55256aa4797cb7f61c3434cc8af4833287e0e7bb7b59a9
+export SERVICES_IMAGE=ghcr.io/agentworkforce/sessions-pipeline@sha256:84495b4d90c6b0a605ba545a7f4b01b42cb6f1cbd2db21a535ab05b21f49b57f
 export PSQL_IMAGE=ghcr.io/cloudnative-pg/postgresql:17-standard-trixie@sha256:ed6923f9ba2399cf9070379a353c710c29ced8a294be73986a2c3dae7e599ce3
 export NAMESPACE=agent-relay
 export INSTALL_DIR="$PWD"   # run "source settings.sh" from the agent-relay-install folder
-export INFRA="$INSTALL_DIR/infra"
+export INFRA="$INSTALL_DIR/infra"   # Terraform (step 4) and the load balancer script (step 14)
+export CHART="$INSTALL_DIR/chart-0.7.87/agent-relay"   # the published chart from step 1
 TF="$INFRA/terraform/examples/aws-existing-cluster"
 export RDS_HOST="$(terraform -chdir="$TF" output -raw database_host)"
 export RDS_ADMIN_SECRET_ARN="$(terraform -chdir="$TF" output -raw database_admin_secret_arn)"
@@ -301,10 +323,47 @@ aws acm describe-certificate --certificate-arn "$CERT_ARN" --query Certificate.S
 **Done when:** only `settings checked` prints, and the certificate status is
 `ISSUED`.
 
+Then check that every ServiceAccount with AWS access has its Pod Identity
+association. The Terraform in step 4 creates all of them; if your team created
+the roles itself, this is where a missing one shows up:
+
+| ServiceAccount (namespace `agent-relay`) | Needs | Role |
+|---|---|---|
+| `agent-relay-worker` | S3 read/write | sessions |
+| `agent-relay-session-ingest-api` | S3 read/write | sessions |
+| `agent-relay-search-indexer` | S3 read, OpenSearch write | search indexer (`INDEXER_ROLE_ARN`) |
+| `agent-relay-session-read` | S3 read, OpenSearch read | search reader (`READER_ROLE_ARN`) |
+
+```sh
+for sa in agent-relay-worker agent-relay-session-ingest-api agent-relay-search-indexer agent-relay-session-read; do
+  id="$(aws eks list-pod-identity-associations --cluster-name <cluster name> --region "$AWS_REGION" \
+    --namespace agent-relay --service-account "$sa" --query 'associations[0].associationId' --output text)"
+  case "$id" in a-*) echo "ok $sa" ;; *) echo "MISSING $sa" ;; esac
+done
+```
+
+**Done when:** four lines start with `ok`.
+
+**`MISSING agent-relay-worker`** (or another)? Create it with the role from the
+table (the sessions role is the one `agent-relay-session-ingest-api` uses):
+
+```sh
+aws eks create-pod-identity-association --cluster-name <cluster name> --region "$AWS_REGION" \
+  --namespace agent-relay --service-account <ServiceAccount> --role-arn <role ARN>
+```
+
+Without it the pods get no AWS credentials. For the worker, that shows up only
+later, when the session summary worker logs `no Locker credentials`.
+[IAM and Pod Identity](/docs/self-hosting/iam-pod-identity) has each role's
+exact policy. `agent-relay-alleyoop` isn't used by this install: its
+association is harmless.
+
 **In every new terminal,** first run `cd agent-relay-install && source settings.sh`.
 
 <!-- agent
 Fill DOMAIN, ORG_ID, ORG_NAME and ADMIN_EMAIL only with the human's answers.
+If any ServiceAccount prints MISSING, show the human the create command with
+the role ARN filled in and ASK THE HUMAN before running it: it changes IAM.
 If more than two load balancer subnets are listed, ASK THE HUMAN which ones the
 load balancer uses (by default, all of them). Put two in settings.sh and add a
 third with step 9's "third load balancer subnet" block.
@@ -337,11 +396,24 @@ bash rds-setup.sh pre
 ```
 
 It creates the `relaycontrol`, `hoopdb` and `relaycast` databases and their
-roles in short-lived Jobs inside the cluster, plus the `rds-ca` ConfigMap that
-verified TLS needs. It writes every credential to `~/.agent-relay-install`,
+roles in short-lived Jobs inside the cluster, plus the `rds-ca` ConfigMap those
+Jobs verify TLS with. It writes every credential to `~/.agent-relay-install`,
 which only you can read, and prints none of them.
 
-**Done when:** it ends with `pre done`.
+The chart creates its own `rds-ca` in step 11: it ships AWS's RDS CA bundles,
+fills `rds-ca` from the one for your region and pins its hash in every
+service, so you never download the bundle or copy a hash. Delete the copy
+`pre` made for its Jobs so the chart can create it:
+
+```sh
+kubectl -n agent-relay delete configmap rds-ca
+```
+
+**Done when:** `pre` ended with `pre done`, and `kubectl` printed
+`configmap "rds-ca" deleted`.
+
+**Skipped the delete?** Step 11 stops with `ConfigMap rds-ca already exists`.
+Run the delete, then step 11 again.
 
 Copy `~/.agent-relay-install` to your secret store now: it holds the database
 passwords. Never commit it.
@@ -359,11 +431,10 @@ store; do not do it yourself unless they name the exact destination.
 ## 9. Fill in values.yaml
 
 ```sh
-export RDS_CA_SHA256="$(cat ~/.agent-relay-install/rds-ca.sha256)"
 sed -i.orig -e "s|__IMAGE_REPO_PREFIX__|$IMAGE_REPO_PREFIX|g" -e "s|__ORG_ID__|$ORG_ID|g" \
   -e "s|__ORG_NAME__|$ORG_NAME|g" -e "s|__ADMIN_EMAIL__|$ADMIN_EMAIL|g" -e "s|__DOMAIN__|$DOMAIN|g" \
   -e "s|__REGION__|$AWS_REGION|g" -e "s|__SESSIONS_BUCKET__|$SESSIONS_BUCKET|g" \
-  -e "s|__OPENSEARCH_URL__|$OPENSEARCH_URL|g" -e "s|__RDS_CA_SHA256__|$RDS_CA_SHA256|g" \
+  -e "s|__OPENSEARCH_URL__|$OPENSEARCH_URL|g" \
   -e "s|__ALB_SUBNET_CIDR_A__|$ALB_SUBNET_CIDR_A|g" -e "s|__ALB_SUBNET_CIDR_B__|$ALB_SUBNET_CIDR_B|g" \
   values.yaml
 grep -n '__[A-Z_]*__' values.yaml
@@ -371,6 +442,22 @@ grep -n '__[A-Z_]*__' values.yaml
 
 **Done when:** the only line printed is `__LLM_MODEL__`. You set that one later,
 when you [turn on titles and summaries](/docs/self-hosting/after-install).
+
+The domain, region, bucket, OpenSearch URL, org and admin each appear once, in
+the `site:` block at the top of `values.yaml`; the chart fills every other
+place that needs them. Check the file before you install. This needs no
+cluster, and it lists every problem at once (an example value left in, a
+domain the chart refuses such as a `.internal` name, an OpenSearch URL without
+`https://`), each with where it is and the fix:
+
+```sh
+"$INFRA/scripts/selfhost/check-values.sh" --chart "$CHART" \
+  -f "$CHART/values-eks.yaml" -f "$CHART/values-eks-native.yaml" -f values.yaml
+```
+
+**Done when:** it prints `check-values: no problems found`. It needs Helm 3.13 or later:
+an older Helm renders for Kubernetes 1.25 when there is no cluster, and the
+chart requires 1.28, so the check stops at `chart requires kubeVersion`.
 
 **A third load balancer subnet?** Add it to every network policy, or requests
 through that subnet answer 504:
@@ -392,34 +479,30 @@ EOF
 `values.yaml` holds no secret values, only the names of Secrets and keys, so it
 is safe to keep in version control.
 
+`site.rds: true` makes the chart manage the RDS CA for `site.region`
+(`$AWS_REGION`, the region `rds-setup.sh pre` verified the database with). To
+trust every region's bundle instead, add `global: { rdsCa: { bundle: global } }`.
+
+**Bring your own CA?** This guide's database setup (step 8) verifies RDS with
+AWS's bundle, so a private CA or a proxy in front of RDS needs its own
+database bootstrap. For the services: set `site.rds: false` (otherwise the
+chart creates its own `rds-ca`), create your CA ConfigMap, and set it on each
+Postgres client (`postgresCa.enabled: true`
+with `configMap` and `sha256`, or `postgres.caConfigMap` and `caSha256`). A
+client that names its own ConfigMap or Secret keeps it even with
+`global.rdsCa.bundle` set.
+
 ## 10. Create the secrets
 
 This generates the remaining keys and creates the five Kubernetes Secrets.
-Nothing is printed.
+It prints the context line and one line per Secret, never a value.
 
 ```sh
-S=~/.agent-relay-install/secret-files
-( umask 077
-for k in selfhost-bootstrap-token selfhost-setup-key relaycast-internal-secret \
-         relaycast-workspace-bootstrap-secret relaycontrol-introspect-secret session-read-api-secret; do
-  [ -s "$S/agent-relay-secrets/$k" ] || openssl rand -hex 32 | tr -d '\n' > "$S/agent-relay-secrets/$k"
-done
-[ -s "$S/agent-relay-secrets/selfhost-encryption-key" ] || openssl rand -hex 32 | tr -d '\n' > "$S/agent-relay-secrets/selfhost-encryption-key"
-[ -s "$S/agent-relay-secrets/SUMMARY_MASTER_KEYS" ] || printf 'k1:%s' "$(openssl rand -hex 32)" > "$S/agent-relay-secrets/SUMMARY_MASTER_KEYS"
-cp "$S/agent-relay-secrets/relaycontrol-introspect-secret" "$S/agent-relay-ingest-edge-runtime/introspect-secret" )
-put_secret() { # create the Secret, or replace it in place; never kubectl apply, which copies
-               # every value into a last-applied annotation (replace also drops an old one)
-  if kubectl -n agent-relay get secret "$1" >/dev/null 2>&1; then
-    kubectl -n agent-relay create secret generic "$@" --dry-run=client -o yaml | kubectl replace -f -
-  else
-    kubectl -n agent-relay create secret generic "$@"
-  fi
-}
-for name in agent-relay-secrets agent-relay-read-api agent-relay-ingest-edge-runtime \
-            search-indexer-runtime search-indexer-owner; do
-  put_secret "$name" --from-file="$S/$name"
-done
+bash create-secrets.sh
 ```
+
+It first prints the kubectl context and namespace it uses: check they are
+this install's.
 
 **Done when:** five lines end in `created`.
 
@@ -427,21 +510,47 @@ Copy `~/.agent-relay-install` to your secret store again: it now holds the
 encryption keys. Data encrypted with `selfhost-encryption-key` and
 `SUMMARY_MASTER_KEYS` can't be recovered without them.
 
+**Running it again** (another admin, another machine, or after a change)
+never changes or removes a key that is already in the cluster. It prints
+`unchanged` for each Secret, or adds a key that only your local folder has.
+Keys that exist only in the cluster, such as `oidc-client-secret`, stay. Once
+any of the five Secrets exists it generates nothing. It stops, changing
+nothing, if the local folder lacks a generated key (for example
+`selfhost-encryption-key`), or if a local value differs from the cluster's.
+Then restore `~/.agent-relay-install` from your secret store and run it again.
+It never makes a new `selfhost-encryption-key` or `SUMMARY_MASTER_KEYS`: data
+encrypted with the old one couldn't be read. If it says `patch refused` or
+`create refused`, the Secret changed while it ran: run it again. Any other
+kubectl error is printed as kubectl reports it. **Done when** on a rerun: each
+of the five lines ends in `created`, `unchanged` or `existing keys unchanged`.
+
+<!-- agent
+create-secrets.sh creates or patches the five Secrets: show the human the
+command and ASK THE HUMAN first. It prints no values. On exit 3 (local folder
+incomplete or different from the cluster), STOP: ask the human to restore
+~/.agent-relay-install from their secret store. Never delete, edit or generate
+key files to make it pass.
+-->
+
 **Keep your secrets in SOPS, SSM Parameter Store or another store?** Use one of
 the options in [Secrets](/docs/self-hosting/secrets) instead of this block.
 
 ## 11. Install with Helm
 
 ```sh
-cd "$INFRA"
-helm dependency build charts/sessions-pipeline && helm dependency build charts/agent-relay
-helm upgrade --install agent-relay charts/agent-relay --namespace agent-relay \
-  -f charts/agent-relay/values-eks.yaml -f charts/agent-relay/values-eks-native.yaml \
+helm upgrade --install agent-relay "$CHART" --namespace agent-relay \
+  -f "$CHART/values-eks.yaml" -f "$CHART/values-eks-native.yaml" \
   -f "$INSTALL_DIR/values.yaml" --timeout 25m
-cd "$INSTALL_DIR"
 ```
 
+`$CHART` is the published chart from step 1. It has every subchart inside, so
+there's no `helm dependency build` and no `helm repo add`.
+
 **Done when:** it prints `STATUS: deployed`.
+
+**`AR_DB_LOGIN` instead?** A database URL in step 10's Secrets uses the wrong
+login, for example the RDS master user. Nothing was installed. See
+[Database logins](/docs/self-hosting/troubleshooting#database-logins).
 
 Don't add `--wait`: the read API, ingest edge and search indexer can't become
 ready until step 13, so `--wait` would stall, and it wouldn't report a failed
@@ -485,11 +594,9 @@ echo "$MIGRATION_JOB"   # exactly one name, agent-relay-worker-migrate-<hash>
 bash rds-setup.sh post
 kubectl -n agent-relay rollout restart deploy/agent-relay-read-api deploy/agent-relay-ingest-edge deploy/agent-relay-search-indexer
 for j in $(kubectl -n agent-relay get jobs -o name | grep search-indexer-bootstrap); do kubectl -n agent-relay delete "$j"; done
-cd "$INFRA"
-helm upgrade --install agent-relay charts/agent-relay --namespace agent-relay \
-  -f charts/agent-relay/values-eks.yaml -f charts/agent-relay/values-eks-native.yaml \
+helm upgrade --install agent-relay "$CHART" --namespace agent-relay \
+  -f "$CHART/values-eks.yaml" -f "$CHART/values-eks-native.yaml" \
   -f "$INSTALL_DIR/values.yaml" --timeout 25m
-cd "$INSTALL_DIR"
 kubectl -n agent-relay wait --for=condition=complete "$(kubectl -n agent-relay get jobs -o name | grep search-indexer-bootstrap)" --timeout=10m
 kubectl -n agent-relay rollout status deploy --timeout=10m
 kubectl -n agent-relay get pods
@@ -592,6 +699,50 @@ curl -fsS -X POST -H "Authorization: Bearer $BOOTSTRAP_TOKEN" \
 Do NOT run the setup-key command, the bootstrap-token command or add-user.sh
 yourself: each prints a credential. ASK THE HUMAN (the first admin) to run them
 in their own terminal and to tell you only "signed in" when done.
+-->
+
+### Verify agent messaging
+
+Check that agents can message each other through Relaycast. In the browser
+where you are signed in, open
+`https://<domain>/cloud/api/v1/workspaces/<workspaceId>/resolve`. The response
+contains `relaycastApiKey`, the workspace's Relaycast key, and
+`urls.relaycastUrl`, its public Relaycast URL. Treat the key as a password.
+
+Run this on its own, then paste the key and press Enter (nothing is shown):
+
+```sh
+read -rs RK
+```
+
+Register two agents, send a direct message from one to the other, and read it
+back as the recipient:
+
+```sh
+CAST="<urls.relaycastUrl>"
+A="verify-a-$(date +%s)"; B="verify-b-$(date +%s)"
+reg() { curl -fsS -X POST "$CAST/v1/agents" -H "authorization: Bearer $RK" \
+  -H 'content-type: application/json' -d "{\"name\":\"$1\"}" | jq -r .data.token; }
+TA="$(reg "$A")"; TB="$(reg "$B")"
+curl -fsS -X POST "$CAST/v1/dm" -H "authorization: Bearer $TA" \
+  -H 'content-type: application/json' -d "{\"to\":\"$B\",\"text\":\"hello\"}" >/dev/null
+CONV="$(curl -fsS "$CAST/v1/dm/conversations" -H "authorization: Bearer $TB" | jq -r '.data[0].id')"
+curl -fsS "$CAST/v1/dm/$CONV/messages" -H "authorization: Bearer $TB" | jq -r '.data[].text'
+unset RK TA TB
+```
+
+**Done when:** it prints `hello`.
+
+This checks the REST path only. Agents receive messages live over the node
+transport (`/v1/node/ws`), not `/v1/ws`, which accepts only observer tokens.
+For that protocol, see
+[Connecting clients](https://github.com/AgentWorkforce/relaycast/blob/main/docs/self-hosting.md#5-connecting-clients)
+in the Relaycast self-hosting guide.
+
+<!-- agent
+The resolve response and the pasted key are credentials. ASK THE HUMAN to open
+the resolve URL and run this block in their own terminal, and to tell you only
+whether it printed hello.
 -->
 
 ## Next
@@ -726,10 +877,10 @@ first four; `rds-setup.sh` runs the services image and the PostgreSQL client.
 
 | Image | Version | `image@digest` |
 |---|---|---|
-| Control API | 0.5.34 (`2258889a`) | `ghcr.io/agentworkforce/relay-control@sha256:377bc2b9477d0bbd966cccd61380dd9d7f6e022a76ff0f7ad80e391d56ec0a83` |
+| Control API | `707fe5cd` | `ghcr.io/agentworkforce/relay-control@sha256:0e50e62e64880c0798411f792003568be17407959403d9a07f055bf96790b260` |
 | Dashboard | `be770cac` | `ghcr.io/agentworkforce/relay-webapp@sha256:da0cc80476eac734299c0c6ceb94e2bca7dae7913cce56a8ca8592cf086dd02e` |
 | Relaycast | 12.10.0 | `ghcr.io/agentworkforce/relaycast-self-host@sha256:ec062ef901af15cf575b53a71d7eb09f2e6ab6e7c0d5be2da35339a275a5c6cc` |
-| Sessions services | `b96e1e1e` | `ghcr.io/agentworkforce/sessions-pipeline@sha256:fd2efd61dca4761dfb55256aa4797cb7f61c3434cc8af4833287e0e7bb7b59a9` |
+| Sessions services | `fefbc87c` | `ghcr.io/agentworkforce/sessions-pipeline@sha256:84495b4d90c6b0a605ba545a7f4b01b42cb6f1cbd2db21a535ab05b21f49b57f` |
 | PostgreSQL client | 17-standard-trixie | `ghcr.io/cloudnative-pg/postgresql:17-standard-trixie@sha256:ed6923f9ba2399cf9070379a353c710c29ced8a294be73986a2c3dae7e599ce3` |
 
 Each image line in `values.yaml` sits under `x-pins`. Don't swap an image on
@@ -750,10 +901,10 @@ export ECR=<account>.dkr.ecr.<region>.amazonaws.com
 aws ecr get-login-password --region "$AWS_REGION" | crane auth login "$ECR" -u AWS --password-stdin
 copied=0
 for src in \
-  ghcr.io/agentworkforce/relay-control@sha256:377bc2b9477d0bbd966cccd61380dd9d7f6e022a76ff0f7ad80e391d56ec0a83 \
+  ghcr.io/agentworkforce/relay-control@sha256:0e50e62e64880c0798411f792003568be17407959403d9a07f055bf96790b260 \
   ghcr.io/agentworkforce/relay-webapp@sha256:da0cc80476eac734299c0c6ceb94e2bca7dae7913cce56a8ca8592cf086dd02e \
   ghcr.io/agentworkforce/relaycast-self-host@sha256:ec062ef901af15cf575b53a71d7eb09f2e6ab6e7c0d5be2da35339a275a5c6cc \
-  ghcr.io/agentworkforce/sessions-pipeline@sha256:fd2efd61dca4761dfb55256aa4797cb7f61c3434cc8af4833287e0e7bb7b59a9 \
+  ghcr.io/agentworkforce/sessions-pipeline@sha256:84495b4d90c6b0a605ba545a7f4b01b42cb6f1cbd2db21a535ab05b21f49b57f \
   ghcr.io/cloudnative-pg/postgresql@sha256:ed6923f9ba2399cf9070379a353c710c29ced8a294be73986a2c3dae7e599ce3
 do
   repo="agent-relay/${src%@*}"; digest="${src#*@}"
@@ -774,6 +925,6 @@ whole block again; images already copied are quick.
 Then, in `settings.sh` (step 6):
 
 - `IMAGE_REPO_PREFIX=$ECR/agent-relay/ghcr.io/agentworkforce`;
-- `SERVICES_IMAGE=$ECR/agent-relay/ghcr.io/agentworkforce/sessions-pipeline@sha256:fd2efd61…`
+- `SERVICES_IMAGE=$ECR/agent-relay/ghcr.io/agentworkforce/sessions-pipeline@sha256:84495b4d…`
   and `PSQL_IMAGE=$ECR/agent-relay/ghcr.io/cloudnative-pg/postgresql@sha256:ed6923f9…`,
   with the full digests from the loop.

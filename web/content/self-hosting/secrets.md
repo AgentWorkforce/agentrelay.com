@@ -32,9 +32,15 @@ Manager: that writes to their cloud account.
 
 - Run the database setup first (`rds-setup.sh pre` on EKS, `cloud-sql-setup.sh pre`
   on GKE): it writes the database credentials these Secrets carry.
-- `helm-secrets-prepare.sh` came with step 1's files. It generates any missing
-  keys, writes a tiny chart (`agent-relay-secrets-chart/`) that creates exactly
-  the five Secrets, and a values file for it. It needs `python3` and `openssl`.
+- `helm-secrets-prepare.sh` came with step 1's files. It writes a tiny chart
+  (`agent-relay-secrets-chart/`) that creates exactly the five Secrets, and a
+  values file for it. It needs `python3` and `openssl`. It works offline, so it
+  can't see the cluster: it generates the keys only when the local folder has
+  none of them (a first install), and stops, changing nothing, when it has
+  only some. On an existing install, restore the whole `~/.agent-relay-install`
+  from your secret store before running it: a folder with none of the
+  generated keys looks like a first install, and new keys would replace the
+  cluster's.
 - Install the [helm-secrets plugin](https://github.com/jkroepke/helm-secrets)
   and, for vals, [vals](https://github.com/helmfile/vals).
 - **Already created the Secrets with `kubectl`?** Delete those five first, so
@@ -149,8 +155,10 @@ Otherwise a later `helm upgrade` of `agent-relay-secrets` would drop the new key
 | `search-indexer-owner` | `RELAYHISTORY_PIPELINE_CONSUMER_SECRET` | JSON with the database admin URL |
 | `agent-relay-llm` (optional) | `OPENAI_API_KEY` | Your model endpoint's API key |
 
-Every database URL uses `sslmode=verify-full`, against the CA ConfigMap the
-database setup created (`rds-ca` on EKS, `cloud-sql-ca` on GKE).
+Every database URL uses `sslmode=verify-full`, against the database CA
+ConfigMap: `rds-ca` on EKS, which the chart fills from the AWS RDS CA bundle
+for `global.rdsCa.bundle`, and `cloud-sql-ca` on GKE, which the database
+setup creates.
 
 **Back up** `selfhost-encryption-key` and `SUMMARY_MASTER_KEYS`: data encrypted
 with them can't be recovered without them.

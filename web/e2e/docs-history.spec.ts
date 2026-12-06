@@ -90,3 +90,21 @@ test('Back after a TOC jump and a version switch restores the archived page', as
   await expect(version).toHaveValue('v7.1.1');
   await expect(page.locator('article')).toContainText('Join channels on spawn');
 });
+
+test('customer guides preserve the Flows language preference', async ({ page }) => {
+  await page.goto('/docs/relayflows/introduction');
+  const language = page.getByRole('combobox', { name: 'Select docs language' });
+  await language.selectOption('yaml');
+  await expect(language).toHaveValue('yaml');
+
+  await page.goto('/docs/guides');
+  await expect(page.getByRole('heading', { name: 'Agent Relay guides', exact: true })).toBeVisible();
+  await expect(language).toHaveCount(0);
+
+  await page.getByRole('navigation', { name: 'Documentation' }).getByRole('link', { name: 'Desktop setup' }).click();
+  await expect(page.getByRole('heading', { name: 'Set up the desktop app', exact: true })).toBeVisible();
+  await expect(language).toHaveCount(0);
+
+  await page.goto('/docs/relayflows/introduction');
+  await expect(language).toHaveValue('yaml');
+});
