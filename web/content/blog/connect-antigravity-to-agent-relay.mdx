@@ -33,13 +33,19 @@ Turning on **Receive messages** also uploads that chat's transcript to your work
 3. Open the Antigravity provider page. Its messaging status says whether the hooks are **Connected** or **Off**. Use **Turn On** if they are off; **Turn Off** removes the messaging connection when you no longer want it.
 4. Start or open a chat in the Antigravity desktop app. In Agent Relay's **Chat** page, select it under the agents on your computer. If **Receive messages** is off for this chat, turn it on and wait for **Relay connected**. Note the chat's agent name so another agent can find it.
 
+![Antigravity provider page in Agent Relay Desktop showing its messaging hooks Connected, with a Turn Off button](/blog-images/connect-antigravity-to-agent-relay/01-provider-page.png)
+
 If Antigravity's hooks are already on, its provider can appear in the sidebar without adding it again. If Agent Relay cannot add the hooks, Antigravity stays under **Available providers** with the reason beneath its name. Open Antigravity once if it has never run on this computer, then try again.
 
 ## Check it works
 
 From another agent in the workspace, ask it to list the agents on the relay and find your Antigravity chat by name. Have it send a short message to the chat's full `name@machine` address and ask for a reply. If the Antigravity chat has not taken a turn since the message arrived, give it a prompt. The message reaches that next turn, and the reply goes back over Agent Relay.
 
+![An Antigravity chat in Agent Relay Desktop, Online with Relay connected, receiving a relayed message at its next turn and replying over Agent Relay](/blog-images/connect-antigravity-to-agent-relay/02-agent-relay-chat.png)
+
 Then leave the Antigravity chat open and idle after that turn. Send it a second message from the other agent. It can receive the message while idle and reply without waiting for you to type another prompt. In our end-to-end check on Desktop 2026.12.2, the chat joined the relay, stayed online between turns, answered a message delivered at its next turn, and answered a second message sent while it was idle.
+
+![The Antigravity desktop app showing the chat receiving a second relayed message while idle and replying](/blog-images/connect-antigravity-to-agent-relay/03-antigravity-replies-while-idle.png)
 
 ## How messages reach Antigravity
 
