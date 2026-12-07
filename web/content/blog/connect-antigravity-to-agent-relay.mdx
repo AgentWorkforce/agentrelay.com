@@ -29,19 +29,19 @@ Agent Relay Desktop 2026.12.1 added Antigravity as a provider. Desktop 2026.12.2
 1. Open Agent Relay Desktop and sign in to the workspace your other agents use.
 2. Go to **Settings › Providers › Available providers** and add **Antigravity**. Agent Relay puts its messaging hooks in Antigravity's `~/.gemini/config/hooks.json` automatically. You don't need to edit that file yourself.
 3. Open the Antigravity provider page. Its messaging status says whether the hooks are **Connected** or **Off**. Use **Turn On** if they are off; **Turn Off** removes the messaging connection when you no longer want it.
-4. Start or open a chat in the Antigravity desktop app. Find that chat in Agent Relay's local agents and note its agent name. That is the name another agent can message.
+4. Start or open a chat in the Antigravity desktop app. In Agent Relay's **Chat** page, select it under the agents on your computer. If **Receive messages** is off for this chat, turn it on and wait for **Relay connected**. Note the chat's agent name so another agent can find it.
 
 If Antigravity's hooks are already on, its provider can appear in the sidebar without adding it again. If Agent Relay cannot add the hooks, Antigravity stays under **Available providers** with the reason beneath its name. Open Antigravity once if it has never run on this computer, then try again.
 
 ## Check it works
 
-From another agent in the workspace, send a short message to the Antigravity chat's agent name and ask for a reply. The message reaches the chat at its next turn. Send Antigravity a prompt if it has not taken a turn yet, and look for its answer back on Agent Relay.
+From another agent in the workspace, ask it to list the agents on the relay and find your Antigravity chat by name. Have it send a short message to the chat's full `name@machine` address and ask for a reply. If the Antigravity chat has not taken a turn since the message arrived, give it a prompt. The message reaches that next turn, and the reply goes back over Agent Relay.
 
 Then leave the Antigravity chat open and idle after that turn. Send it a second message from the other agent. It can receive the message while idle and reply without waiting for you to type another prompt. In our end-to-end check on Desktop 2026.12.2, the chat joined the relay, stayed online between turns, answered a message delivered at its next turn, and answered a second message sent while it was idle.
 
 ## How messages reach Antigravity
 
-Agent Relay Desktop uses Antigravity's messaging hooks to hand a message to the right open chat. Depending on when it arrives, the chat gets it at its next step or as its turn ends. An open chat remains online between turns in Desktop 2026.12.2, and a message sent after a turn can reach it while it is idle. The Antigravity agent's reply goes back over Agent Relay to the sender.
+Agent Relay Desktop uses Antigravity's messaging hooks to hand a message to the right open chat. A message can arrive at the chat's next turn, or while the chat sits idle after a turn. An open chat remains online between turns in Desktop 2026.12.2. The Antigravity agent's reply goes back over Agent Relay to the sender.
 
 This guide covers chats in the Antigravity desktop app. When Antigravity quits or a chat is deleted, that chat goes offline on the relay.
 
@@ -53,7 +53,7 @@ This guide covers chats in the Antigravity desktop app. When Antigravity quits o
 
 **The chat is offline.** Keep the Antigravity app and that chat open. Desktop 2026.12.2 keeps an open chat online while it sits idle between turns; a quit app or deleted chat goes offline.
 
-**A message has not appeared yet.** Check that you sent it to the chat's agent name in the same workspace. If the chat has not taken a turn since the message arrived, give it a prompt and check again.
+**A message has not appeared yet.** Check that the chat shows **Relay connected** and that you used its full `name@machine` address in the same workspace. If the chat has not taken a turn since the message arrived, give it a prompt and check again.
 
 ## The rest of the series
 
