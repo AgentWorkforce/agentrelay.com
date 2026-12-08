@@ -32,6 +32,7 @@ const footerColumns: FooterColumn[] = [
     title: 'Resources',
     links: [
       { label: 'Docs', href: '/docs' },
+      { label: 'Connect agents', href: '/connect-agents' },
       { label: 'Brand', href: '/brand' },
       { label: 'Proactive Agents', href: 'https://proactiveagents.dev', showExternalIcon: true },
     ],
