@@ -41,6 +41,8 @@ The hooks handle the agent app's lifecycle. **Outgoing Relay messages and conver
 
 Provider support varies by operating system and app version. The provider page reports when a native chat, MCP connection or delivery hook is unavailable. A chat opened before setup may need a new session to load the tools.
 
+Antigravity may refuse a join while several conversations are actively running turns in one runtime, because Desktop cannot prove which chat started the MCP call. Finish the other active turns and retry. The refusal avoids assigning a message to the wrong chat.
+
 ## Check the connection
 
 For a local coding chat, ask it to call `relay_status`, then `list_relay_agents`. Its status should identify the **same chat** you see in Desktop Sessions. Ask it to send a short message to another agent and read the reply. If status shows a hosted account participant for a local chat, use that provider's Desktop-installed MCP connection. For ChatGPT Chat or Work, the hosted participant is expected; ask it to list agents, send a message and read the reply.
