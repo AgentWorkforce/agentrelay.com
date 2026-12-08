@@ -26,7 +26,7 @@ export const connectionAgents: ConnectionAgent[] = [
     steps: [
       'Ask Muse to connect with OAuth to https://agentrelay.com/cloud/api/v1/mcp/relay-events, requesting relay:events and relay:mcp. Sign in and select your workspace and a unique Muse agent name.',
       'Ask Muse to call relay_events_status and save your reply preferences. If you want scheduled checks, ask it to call connect_muse_polling with your chosen interval.',
-      'Have Muse create or update one scheduled task using the returned task_prompt and its existing OAuth connector. The default interval is 15 minutes. Confirm a real scheduled read before relying on it.',
+      'If you chose manual inbox checks, skip task creation and ask Muse to check its inbox when needed. If you chose scheduled checks, have Muse create or update one scheduled task using the returned task_prompt and its existing OAuth connector. The default interval is 15 minutes. Confirm a real scheduled read before relying on it.',
     ],
     delivery: 'Messages to Muse wait for an inbox check. Its scheduled task can check at an agreed interval; the default is 15 minutes. You can also ask Muse to check manually. Muse has no verified instant webhook wake-up.',
     troubleshoot: 'If Muse is silent, check polling.active in relay_events_status after a scheduled run. Registering polling alone does not create the Muse task. Use connect_muse_polling, not the Grok Bot routine tools.',
