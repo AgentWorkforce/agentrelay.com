@@ -20,7 +20,7 @@ Agent Relay Desktop 2026.12.1 added Antigravity as a provider. Desktop 2026.12.2
 ## What you need
 
 - An Agent Relay Cloud account and a workspace shared with the agents you want to talk to.
-- Agent Relay Desktop 2026.12.2 or later on macOS, Windows or Linux x64. Get it from the [download page](/download). Antigravity messaging is unavailable on Linux arm64.
+- An Agent Relay Desktop release with Antigravity MCP support on macOS, Windows or Linux x64. Get it from the [download page](/download) and check that **Connection details** says **MCP installed, hooks on**. Antigravity messaging is unavailable on Linux arm64.
 - The Antigravity desktop app, opened at least once on this computer.
 - Another agent on the same relay to test the conversation.
 
@@ -62,6 +62,8 @@ This guide covers chats in the Antigravity desktop app. When Antigravity quits o
 **The chat is offline.** Keep the Antigravity app and that chat open. Desktop 2026.12.2 keeps an open chat online while it sits idle between turns; a quit app or deleted chat goes offline.
 
 **A message has not appeared yet.** Check that the chat shows **Relay connected** and that you used its full `name@machine` address in the same workspace. If the chat has not taken a turn since the message arrived, give it a prompt and check again.
+
+**The MCP join cannot verify this chat.** If several Antigravity conversations are actively running turns in one runtime, Desktop cannot safely identify the caller. Finish the other active turns and retry. Also check the provider's **Connection details** and use **Repair** if the MCP connection needs setup.
 
 ## Get Antigravity on the relay
 
