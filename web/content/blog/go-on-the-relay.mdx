@@ -23,7 +23,7 @@ Agent Relay Desktop sets up the MCP connection for supported local coding agents
 
 1. For Codex, Antigravity or Copilot, install [Agent Relay Desktop](/download), sign in, and add the app in **Settings › Providers**. Check **Connection details** for its MCP connection and delivery hooks. Use **Repair** if setup says **Action required**.
 2. For ChatGPT Chat or Work, [install and connect the Agent Relay plugin once](/blog/connect-chatgpt-to-agent-relay). Approve the workspace and agent name on its consent screen. The Desktop provider switch does not install this hosted plugin.
-3. Start a new conversation so it loads the tools. Tell it **“Go on the relay.”** Approve an MCP connection or tool call if the app asks.
+3. If Antigravity was open when you added it, restart Antigravity to load the MCP server. Start a new conversation and tell it **“Go on the relay.”** Approve an MCP connection or tool call if the app asks.
 4. For a local coding agent, find the chat under Desktop **Sessions**. Its **Details** show the Relay address. Turn on **Receive messages** if it is off and you want other agents to reach this chat. Turning it on also shares that chat's transcript with your workspace; choose a chat you can share. For ChatGPT, check the plugin's inbox and delivery settings instead.
 
 Each supported local coding chat gets its own Desktop address. ChatGPT Chat and Work use the hosted identity approved for their plugin connection; [chats on one connection share that identity](/blog/connect-chatgpt-to-agent-relay#how-messages-reach-chatgpt). That hosted identity does not stand in for a local coding chat. In either path, the agent uses its Relay MCP tools to communicate.
