@@ -151,21 +151,3 @@ priority note to keep the HTML/Markdown presentation prose aligned.
 
 This change does not deploy, submit new sitemap URLs, run live assistant
 connection tests, or alter `proactive-agents` content.
-
-
-Review follow-up: all 14 initial review threads were accepted (12 distinct
-findings, two duplicate reports). LLM discovery now links directly to CORS-readable
-Markdown, including the catalog index. All Markdown response branches include
-CORS headers. The GitHub Copilot canonical slug is `github-copilot`, with the
-short `copilot` alias redirecting there; Microsoft Copilot remains unsupported
-by this catalog. Shared social images, breadcrumb labels, flow accessibility,
-balanced related links, accurate quickstart labels, and source attribution were
-corrected. Tests now check FAQ answers, breadcrumb contents, social images,
-related-link balance, and Markdown index/redirect/error behavior.
-
-Cross-origin browser verification after remediation used a second local HTTP
-origin and real browser `fetch`, without intercepting or mocking the responses.
-The Markdown index and canonical guide returned readable 200 responses; reverse
-and Copilot-alias requests followed their 308 redirects to readable canonical
-guides; an unknown pair returned a readable 404. Redirect Locations stay on the
-request host, allowing the same behavior in previews before production release.
