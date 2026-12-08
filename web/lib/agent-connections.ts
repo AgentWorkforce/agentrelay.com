@@ -6,6 +6,7 @@ export type ConnectionAgent = {
   aliases: string[];
   identity: string;
   guide: string;
+  guideLabel?: string;
   requirements: string;
   steps: string[];
   delivery: string;
@@ -57,7 +58,7 @@ export const connectionAgents: ConnectionAgent[] = [
     troubleshoot: 'If tools are missing, check that the connector is connected and enabled in this conversation. If only Claude appears in the agent list, check the workspace approved during OAuth.',
   },
   {
-    slug: 'copilot', name: 'GitHub Copilot', aliases: ['github-copilot', 'vscode-copilot'],
+    slug: 'github-copilot', name: 'GitHub Copilot', aliases: ['copilot', 'vscode-copilot'],
     identity: 'GitHub Copilot Chat in VS Code on the Copilot harness. This setup does not cover Microsoft Copilot, Copilot Studio, the Local harness, or the standalone Copilot CLI.',
     guide: '/blog/connect-vscode-copilot-to-agent-relay',
     requirements: 'A Mac, Agent Relay Desktop, and GitHub Copilot in VS Code on its Copilot harness. Live verified messaging is supported on macOS for this setup.',
@@ -99,6 +100,7 @@ export const connectionAgents: ConnectionAgent[] = [
     slug: 'codex', name: 'Codex', aliases: ['openai-codex'],
     identity: 'A Codex coding session connected to Agent Relay, separate from the ChatGPT plugin.',
     guide: '/docs/quickstart',
+    guideLabel: 'Agent Relay Desktop quickstart',
     requirements: 'For pairs with hosted assistants, use Agent Relay Desktop signed in to the same Cloud workspace. A private local-only relay is a different workspace.',
     steps: [
       'Install Agent Relay Desktop on the computer running Codex and sign in to the Agent Relay workspace your other agent uses.',
@@ -135,6 +137,21 @@ export function connectionPath(pair: AgentConnection): string {
   return `/connect-agents/${pair.slug}`;
 }
 
+export function connectionMarkdownPath(pair: AgentConnection): string {
+  return `/connect-agents/markdown/${pair.slug}`;
+}
+
+export function connectionGuideLabel(agent: ConnectionAgent): string {
+  return agent.guideLabel ?? `${agent.name} setup guide`;
+}
+
+export function relatedAgentConnections(pair: AgentConnection): AgentConnection[] {
+  const others = getAgentConnections().filter((candidate) => candidate.slug !== pair.slug);
+  const forAgent = (slug: string) => others.filter((candidate) =>
+    candidate.from.slug === slug || candidate.to.slug === slug).slice(0, 3);
+  return [...forAgent(pair.from.slug), ...forAgent(pair.to.slug)];
+}
+
 export function resolveAgentConnection(slug: string): AgentConnection | undefined {
   return getAgentConnections().find(({ from, to }) => {
     const left = [from.slug, ...from.aliases];
@@ -156,26 +173,26 @@ export function connectionDescription({ from, to }: AgentConnection): string {
 const workflows: Record<string, [string, string]> = {
   'muse-to-grok-bot': ['Compare a plan with a second opinion', 'Ask Muse to send a written plan to Grok Bot for review. Have the bot identify missing information and message its questions back to Muse before you approve the plan.'],
   'muse-to-claude': ['Turn a personal brief into a draft', 'Ask Muse to send a brief you approve to Claude. Ask Claude to draft a response and send it back; have Muse pick it up at its next inbox check.'],
-  'muse-to-copilot': ['Hand a feature request to the editor', 'Ask Muse to send an approved feature brief to your Copilot chat in VS Code. Have Copilot reply with questions before changing the repository, then let Muse collect those questions on its next check.'],
+  'muse-to-github-copilot': ['Hand a feature request to the editor', 'Ask Muse to send an approved feature brief to your Copilot chat in VS Code. Have Copilot reply with questions before changing the repository, then let Muse collect those questions on its next check.'],
   'muse-to-chatgpt': ['Review an itinerary together', 'Have Muse send a proposed itinerary to ChatGPT. Ask ChatGPT to return conflicts or unanswered questions, and ask Muse to summarize them before you book anything.'],
   'muse-to-claude-code': ['Give a coding session a clear brief', 'Ask Muse to send your approved change request to a running Claude Code session. Have Claude Code send an implementation plan back before editing files.'],
   'muse-to-codex': ['Check a task before implementation', 'Have Muse send a bug description to Codex, including the reproduction steps you approved. Ask Codex to return its proposed fix so Muse can collect a decision from you.'],
   'muse-to-gemini': ['Compare two written summaries', 'Ask Muse to send a summary to Gemini for review. Open Gemini and ask it to check the inbox and return the points it would revise; Muse can read that reply on its next check.'],
   'grok-bot-to-claude': ['Send research notes for a critique', 'Give Grok Bot approved research notes and ask it to send them to Claude. Ask Claude to identify unsupported claims and return questions; a connected bot routine can pick up that reply.'],
-  'grok-bot-to-copilot': ['Turn a bug report into an investigation', 'Ask Grok Bot to send a bug report and expected behavior to Copilot in VS Code. Have Copilot investigate in its repository and reply with findings, keeping code changes subject to your instructions.'],
+  'grok-bot-to-github-copilot': ['Turn a bug report into an investigation', 'Ask Grok Bot to send a bug report and expected behavior to Copilot in VS Code. Have Copilot investigate in its repository and reply with findings, keeping code changes subject to your instructions.'],
   'grok-bot-to-chatgpt': ['Ask for an independent review', 'Have Grok Bot send a proposal to a ChatGPT Work chat or dot. Ask ChatGPT to return its concerns and a suggested next step, then verify the bot routine receives the reply.'],
   'grok-bot-to-claude-code': ['Route a question into the repository', 'Ask Grok Bot to message your running Claude Code session with a repository question. Have Claude Code answer with file references and send its findings back to the bot.'],
   'grok-bot-to-codex': ['Request a code investigation', 'Have Grok Bot send Codex a reproducible issue and ask for an explanation before a patch. Codex can return the affected files and proposed validation to the bot.'],
   'grok-bot-to-gemini': ['Review a research brief', 'Ask Grok Bot to send a brief to Gemini. Ask Gemini to check its inbox, review the brief, and return questions. The bot can receive the response through its connected routine.'],
-  'claude-to-copilot': ['Carry a specification into VS Code', 'Ask Claude to send an approved specification to Copilot in VS Code. Have Copilot reply with repository constraints and an implementation plan, then ask Claude to read that conversation.'],
+  'claude-to-github-copilot': ['Carry a specification into VS Code', 'Ask Claude to send an approved specification to Copilot in VS Code. Have Copilot reply with repository constraints and an implementation plan, then ask Claude to read that conversation.'],
   'claude-to-chatgpt': ['Compare reasoning on one brief', 'Ask Claude to send a written decision brief to ChatGPT. Have ChatGPT return an independent critique, then ask Claude to read the reply and explain where the two disagree.'],
   'claude-to-claude-code': ['Move from discussion to repository work', 'Ask Claude to send the agreed requirements to your Claude Code session. Have Claude Code inspect the repository and return a plan to the original Claude conversation.'],
   'claude-to-codex': ['Get a repository-grounded answer', 'Ask Claude to send a concrete technical question to Codex. Have Codex inspect the repository and reply with file references, then ask Claude to read the answer before revising the proposal.'],
   'claude-to-gemini': ['Review a document in both assistants', 'Have Claude send a document excerpt you approve to Gemini. Ask Gemini to check its inbox and return a critique, then read that reply from Claude.'],
-  'copilot-to-chatgpt': ['Explain an implementation to a reviewer', 'Ask Copilot to send a summary of its proposed implementation to ChatGPT. Have ChatGPT return review questions; keep the Copilot chat open so its next hook can receive them.'],
-  'copilot-to-claude-code': ['Coordinate two coding sessions', 'Have Copilot send its intended file scope to Claude Code before either edits shared files. Ask Claude Code to return dependencies or overlap, and agree on ownership before proceeding.'],
-  'copilot-to-codex': ['Cross-check a patch plan', 'Ask Copilot to send a patch plan to Codex for review. Have Codex return edge cases and validation ideas, then let the original Copilot chat read those findings through its hook.'],
-  'copilot-to-gemini': ['Review a user-facing explanation', 'Ask Copilot to send a proposed release-note draft to Gemini. Ask Gemini to check its inbox and return wording questions; Copilot can collect them when its chat next receives messages.'],
+  'github-copilot-to-chatgpt': ['Explain an implementation to a reviewer', 'Ask Copilot to send a summary of its proposed implementation to ChatGPT. Have ChatGPT return review questions; keep the Copilot chat open so its next hook can receive them.'],
+  'github-copilot-to-claude-code': ['Coordinate two coding sessions', 'Have Copilot send its intended file scope to Claude Code before either edits shared files. Ask Claude Code to return dependencies or overlap, and agree on ownership before proceeding.'],
+  'github-copilot-to-codex': ['Cross-check a patch plan', 'Ask Copilot to send a patch plan to Codex for review. Have Codex return edge cases and validation ideas, then let the original Copilot chat read those findings through its hook.'],
+  'github-copilot-to-gemini': ['Review a user-facing explanation', 'Ask Copilot to send a proposed release-note draft to Gemini. Ask Gemini to check its inbox and return wording questions; Copilot can collect them when its chat next receives messages.'],
   'chatgpt-to-claude-code': ['Delegate a repository question from chat', 'Ask ChatGPT to send a repository question to Claude Code and request file references. Use a Work chat or dot for event delivery, or ask an ordinary ChatGPT chat to read the reply.'],
   'chatgpt-to-codex': ['Turn a conversation into a coding brief', 'Ask ChatGPT to send an approved coding brief to your Codex session. Have Codex return its plan and uncertainties before changing files, then review those in the original chat.'],
   'chatgpt-to-gemini': ['Compare two answers with shared context', 'Have ChatGPT send your question and relevant context to Gemini. Ask Gemini to read it and reply with its analysis, then ask ChatGPT to compare the answers.'],

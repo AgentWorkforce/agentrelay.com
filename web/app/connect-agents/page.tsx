@@ -3,7 +3,8 @@ import Link from 'next/link';
 
 import { SiteNav } from '../../components/SiteNav';
 import { SiteFooter } from '../../components/SiteFooter';
-import { connectionAgents, connectionPath, connectionTitle, getAgentConnections } from '../../lib/agent-connections';
+import { connectionAgents, connectionGuideLabel, connectionPath, connectionTitle, getAgentConnections } from '../../lib/agent-connections';
+import { defaultOgImage } from '../../lib/og-meta';
 import { absoluteUrl } from '../../lib/site';
 import s from './connections.module.css';
 
@@ -12,8 +13,9 @@ const description = 'Connect Muse, Grok Bot, Claude, GitHub Copilot, ChatGPT, Cl
 
 export const metadata: Metadata = {
   title, description,
-  alternates: { canonical: absoluteUrl('/connect-agents') },
-  openGraph: { title, description, url: absoluteUrl('/connect-agents') },
+  alternates: { canonical: absoluteUrl('/connect-agents'), types: { 'text/markdown': absoluteUrl('/connect-agents/markdown') } },
+  openGraph: { title, description, url: absoluteUrl('/connect-agents'), images: [defaultOgImage()] },
+  twitter: { card: 'summary_large_image', title, description, images: [defaultOgImage().url] },
 };
 
 export default function ConnectAgentsPage() {
@@ -45,7 +47,7 @@ export default function ConnectAgentsPage() {
           return <section key={agent.slug}>
             <h2>Connect {agent.name}</h2>
             <p>{agent.identity}</p>
-            <p><Link href={agent.guide}>{agent.name} setup guide</Link></p>
+            <p><Link href={agent.guide}>{connectionGuideLabel(agent)}</Link></p>
             <ul>{related.map((pair) => <li key={pair.slug}>
               <Link href={connectionPath(pair)}>Connect {agent.name} to {pair.from.slug === agent.slug ? pair.to.name : pair.from.name}</Link>
             </li>)}</ul>

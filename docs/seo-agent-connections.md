@@ -67,7 +67,7 @@ Examples:
 | --- | --- |
 | connect Muse to Grok Bot; connect Grok Bot to Muse; make Muse and Grok Bot talk | `/connect-agents/muse-to-grok-bot` |
 | connect Claude to Muse; connect Muse to Claude | `/connect-agents/muse-to-claude` |
-| connect Copilot to Grok Bot; connect Grok Bot to GitHub Copilot | `/connect-agents/grok-bot-to-copilot` |
+| connect GitHub Copilot in VS Code to Grok Bot; connect Grok Bot to GitHub Copilot | `/connect-agents/grok-bot-to-github-copilot` |
 
 One page serves both directions. Reverse and alias paths redirect permanently
 to its canonical URL. The catalog hub links each pair from both clients, with
@@ -102,7 +102,9 @@ Next candidates already have individual guides: ChatGPT dots, Claude Duet,
 Grok CLI, Muse Code, Antigravity, and Replicas. Conductor and Paseo wrap multiple
 underlying agents and need a separate intent decision. Replicas must preserve
 its exact-chat binding, pull-only environment identity, and limited native tool
-surface; the owning docs agent confirmed these boundaries during this audit.
+surface. See the [Replicas guide](../web/content/docs/replicas.mdx) and
+[connection walkthrough](../web/content/blog/connect-replicas-to-agent-relay.mdx)
+for those requirements.
 
 Use one canonical page for equivalent intent. Add separate pages only when
 the product, setup, or task is meaningfully different. Google explicitly warns
@@ -129,9 +131,9 @@ instructions are accurate. A normal web search does not prove AI citation
 coverage, and publishing a guide does not establish its rank.
 
 Local results: lint passed with four existing warnings; typecheck passed;
-all 644 web tests passed; the focused connection/sitemap tests passed after
+all 646 web tests passed; the focused connection/sitemap tests passed after
 final content edits. The production build passed and generated all 28 HTML
-pages and 28 Markdown mirrors. Next.js reported a security advisory for the
+pages, 28 Markdown mirrors, and a Markdown catalog index. Next.js reported a security advisory for the
 installed version; the existing upgrade is tracked by
 [PR #324](https://github.com/AgentWorkforce/agentrelay.com/pull/324).
 
@@ -149,3 +151,21 @@ priority note to keep the HTML/Markdown presentation prose aligned.
 
 This change does not deploy, submit new sitemap URLs, run live assistant
 connection tests, or alter `proactive-agents` content.
+
+
+Review follow-up: all 14 initial review threads were accepted (12 distinct
+findings, two duplicate reports). LLM discovery now links directly to CORS-readable
+Markdown, including the catalog index. All Markdown response branches include
+CORS headers. The GitHub Copilot canonical slug is `github-copilot`, with the
+short `copilot` alias redirecting there; Microsoft Copilot remains unsupported
+by this catalog. Shared social images, breadcrumb labels, flow accessibility,
+balanced related links, accurate quickstart labels, and source attribution were
+corrected. Tests now check FAQ answers, breadcrumb contents, social images,
+related-link balance, and Markdown index/redirect/error behavior.
+
+Cross-origin browser verification after remediation used a second local HTTP
+origin and real browser `fetch`, without intercepting or mocking the responses.
+The Markdown index and canonical guide returned readable 200 responses; reverse
+and Copilot-alias requests followed their 308 redirects to readable canonical
+guides; an unknown pair returned a readable 404. Redirect Locations stay on the
+request host, allowing the same behavior in previews before production release.

@@ -5,9 +5,10 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { SiteNav } from '../../../components/SiteNav';
 import { SiteFooter } from '../../../components/SiteFooter';
 import {
-  connectionDescription, connectionFaqs, connectionPath, connectionTitle,
-  connectionWorkflow, getAgentConnections, resolveAgentConnection,
+  connectionDescription, connectionFaqs, connectionGuideLabel, connectionMarkdownPath, connectionPath, connectionTitle,
+  connectionWorkflow, getAgentConnections, relatedAgentConnections, resolveAgentConnection,
 } from '../../../lib/agent-connections';
+import { defaultOgImage } from '../../../lib/og-meta';
 import { absoluteUrl } from '../../../lib/site';
 import s from '../connections.module.css';
 
@@ -26,10 +27,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title, description,
     alternates: {
       canonical: absoluteUrl(connectionPath(pair)),
-      types: { 'text/markdown': absoluteUrl(`/connect-agents/markdown/${pair.slug}`) },
+      types: { 'text/markdown': absoluteUrl(connectionMarkdownPath(pair)) },
     },
-    openGraph: { title, description, url: absoluteUrl(connectionPath(pair)), type: 'article' },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: { title, description, url: absoluteUrl(connectionPath(pair)), type: 'article', images: [defaultOgImage()] },
+    twitter: { card: 'summary_large_image', title, description, images: [defaultOgImage().url] },
   };
 }
 
@@ -42,8 +43,7 @@ export default async function AgentConnectionPage({ params }: Props) {
   const title = connectionTitle(pair);
   const faqs = connectionFaqs(pair);
   const [workflowTitle, workflow] = connectionWorkflow(pair);
-  const related = getAgentConnections().filter((p) => p.slug !== pair.slug &&
-    [p.from.slug, p.to.slug].some((id) => id === from.slug || id === to.slug));
+  const related = relatedAgentConnections(pair);
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -57,7 +57,7 @@ export default async function AgentConnectionPage({ params }: Props) {
         '@type': 'BreadcrumbList', itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteUrl('/') },
           { '@type': 'ListItem', position: 2, name: 'Connect agents', item: absoluteUrl('/connect-agents') },
-          { '@type': 'ListItem', position: 3, name: title, item: absoluteUrl(connectionPath(pair)) },
+          { '@type': 'ListItem', position: 3, name: `${from.name} + ${to.name}`, item: absoluteUrl(connectionPath(pair)) },
         ],
       },
       {
@@ -81,7 +81,7 @@ export default async function AgentConnectionPage({ params }: Props) {
         <h1>{title}</h1>
         <p>Connect {from.name} and {to.name} to the same Agent Relay workspace to send messages in either direction. Give each a different agent name, connect both, then verify a reply.</p>
       </header>
-      <div className={s.flow} aria-label={`${from.name} and ${to.name} communicate through Agent Relay`}>
+      <div className={s.flow} role="img" aria-label={`${from.name} and ${to.name} communicate through Agent Relay`}>
         <span>{from.name}</span><span aria-hidden="true">↔</span><span>Agent Relay</span><span aria-hidden="true">↔</span><span>{to.name}</span>
       </div>
       <div className={s.layout}>
@@ -95,7 +95,7 @@ export default async function AgentConnectionPage({ params }: Props) {
           {[from, to].map((agent, index) => <section id={`setup-${agent.slug}`} key={agent.slug}>
             <h2>{index + 1}. Connect {agent.name}</h2>
             <ol>{agent.steps.map((step) => <li key={step}>{step}</li>)}</ol>
-            <p><Link href={agent.guide}>Read the full {agent.name} setup guide</Link> for screenshots, permissions, and troubleshooting.</p>
+            <p><Link href={agent.guide}>Read the {connectionGuideLabel(agent)}</Link> for screenshots, permissions, and troubleshooting.</p>
           </section>)}
           <section id="verify">
             <h2>3. Send a message and verify the reply</h2>
@@ -130,7 +130,7 @@ export default async function AgentConnectionPage({ params }: Props) {
           <a href="#verify">Verify a reply</a><a href="#delivery">Delivery in both directions</a>
           <a href="#troubleshooting">Troubleshooting</a>
           <h2>Related connections</h2>
-          {related.slice(0, 6).map((p) => <Link key={p.slug} href={connectionPath(p)}>{p.from.name} + {p.to.name}</Link>)}
+          {related.map((p) => <Link key={p.slug} href={connectionPath(p)}>{p.from.name} + {p.to.name}</Link>)}
           <Link href="/connect-agents">All connections</Link>
         </aside>
       </div>

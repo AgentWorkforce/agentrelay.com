@@ -1,5 +1,5 @@
 import matter from 'gray-matter';
-import { connectionDescription, connectionMarkdown, connectionPath, connectionTitle, getAgentConnections } from './agent-connections';
+import { connectionDescription, connectionMarkdown, connectionMarkdownPath, connectionTitle, getAgentConnections } from './agent-connections';
 
 import { readContentFile } from './content-store';
 import { agentDocs, docsNav, getAllMarkdownDocSlugs, markdownOnlyDocs } from './docs-nav';
@@ -273,9 +273,9 @@ export function getLlmsText(): string {
     '',
     '## Connect your agents',
     '',
-    formatLink({ title: 'Agent connection guides', url: absoluteUrl('/connect-agents'), description: 'Setup and delivery details for each pair, in both directions.' }),
+    formatLink({ title: 'Agent connection guides', url: absoluteUrl('/connect-agents/markdown'), description: 'Markdown index with setup and delivery details for each pair, in both directions.' }),
     ...getAgentConnections().map((pair) => formatLink({
-      title: connectionTitle(pair), url: absoluteUrl(connectionPath(pair)), description: connectionDescription(pair),
+      title: connectionTitle(pair), url: absoluteUrl(connectionMarkdownPath(pair)), description: connectionDescription(pair),
     })),
     '',
     '## Optional',

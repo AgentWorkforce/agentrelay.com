@@ -4,9 +4,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
-  connectionAgents, connectionFaqs, connectionMarkdown, connectionPath,
-  connectionTitle, connectionWorkflow, getAgentConnections, resolveAgentConnection,
+  connectionAgents, connectionFaqs, connectionGuideLabel, connectionMarkdown, connectionMarkdownPath, connectionPath,
+  connectionTitle, connectionWorkflow, getAgentConnections, relatedAgentConnections, resolveAgentConnection,
 } from '../agent-connections';
+import { defaultOgImage } from '../og-meta';
 import { getLlmsFullText, getLlmsText } from '../docs-markdown';
 import sitemap from '../../app/sitemap';
 import { absoluteUrl } from '../site';
@@ -20,6 +21,7 @@ vi.mock('next/navigation', () => ({
 
 import Page, { generateMetadata } from '../../app/connect-agents/[pair]/page';
 import { GET } from '../../app/connect-agents/markdown/[pair]/route';
+import { GET as getMarkdownIndex } from '../../app/connect-agents/markdown/route';
 
 const pairs = getAgentConnections();
 
@@ -66,10 +68,25 @@ describe('agent connection coverage', () => {
     for (const pair of pairs) {
       const url = absoluteUrl(connectionPath(pair));
       expect(urls.filter((item) => item === url)).toHaveLength(1);
-      expect(index).toContain(url);
+      expect(index).toContain(absoluteUrl(connectionMarkdownPath(pair)));
       expect(full).toContain(connectionMarkdown(pair));
       expect(urls).not.toContain(absoluteUrl(`/connect-agents/${pair.to.slug}-to-${pair.from.slug}`));
     }
+  });
+
+  it('balances related guides between both clients and identifies the general Codex quickstart', () => {
+    for (const pair of pairs) {
+      const related = relatedAgentConnections(pair);
+      expect(new Set(related.map((p) => p.slug)).size).toBe(related.length);
+      expect(related.map((p) => p.slug)).not.toContain(pair.slug);
+      for (const agent of [pair.from, pair.to]) {
+        expect(related.filter((p) => p.from.slug === agent.slug || p.to.slug === agent.slug)).toHaveLength(3);
+      }
+    }
+    const copilot = connectionAgents.find((agent) => agent.slug === 'github-copilot')!;
+    expect(resolveAgentConnection('copilot-to-grok-bot')?.slug).toBe('grok-bot-to-github-copilot');
+    expect(connectionGuideLabel(copilot)).toBe('GitHub Copilot setup guide');
+    expect(connectionGuideLabel(connectionAgents.find((agent) => agent.slug === 'codex')!)).toBe('Agent Relay Desktop quickstart');
   });
 });
 
@@ -80,6 +97,9 @@ describe('rendered connection guides', () => {
       const metadata = await generateMetadata(props);
       const html = renderToStaticMarkup(await Page(props));
       expect(metadata.alternates?.canonical).toBe(absoluteUrl(connectionPath(pair)));
+      expect(metadata.alternates?.types?.['text/markdown']).toBe(absoluteUrl(connectionMarkdownPath(pair)));
+      expect(metadata.openGraph?.images).toEqual([defaultOgImage()]);
+      expect(metadata.twitter?.images).toEqual([defaultOgImage().url]);
       expect(html).toContain(`<h1>${connectionTitle(pair)}</h1>`);
       expect(html).toContain(`href="${pair.from.guide}"`);
       expect(html).toContain(`href="${pair.to.guide}"`);
@@ -87,11 +107,22 @@ describe('rendered connection guides', () => {
       const json = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)?.[1];
       expect(json).toBeDefined();
       const schema = JSON.parse(json!);
+      const breadcrumb = schema['@graph'].find((node: { '@type': string }) => node['@type'] === 'BreadcrumbList');
+      const breadcrumbName = `${pair.from.name} + ${pair.to.name}`;
+      expect(breadcrumb.itemListElement).toEqual([
+        { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteUrl('/') },
+        { '@type': 'ListItem', position: 2, name: 'Connect agents', item: absoluteUrl('/connect-agents') },
+        { '@type': 'ListItem', position: 3, name: breadcrumbName, item: absoluteUrl(connectionPath(pair)) },
+      ]);
+      expect(html).toContain(`<span aria-current="page">${breadcrumbName}</span>`);
       const faq = schema['@graph'].find((node: { '@type': string }) => node['@type'] === 'FAQPage');
-      expect(faq.mainEntity.map((q: { name: string }) => q.name)).toEqual(connectionFaqs(pair).map((q) => q.question));
+      expect(faq.mainEntity.map((q: { name: string; acceptedAnswer: { text: string } }) => [q.name, q.acceptedAnswer.text]))
+        .toEqual(connectionFaqs(pair).map((q) => [q.question, q.answer]));
       for (const question of connectionFaqs(pair)) {
         expect(html).toContain(question.question);
+        expect(html).toContain(renderToStaticMarkup(<p>{question.answer}</p>));
       }
+      expect(html).toContain('role="img"');
     }
   });
 
@@ -105,12 +136,23 @@ describe('rendered connection guides', () => {
     const request = new Request('https://agentrelay.com/connect-agents/markdown/muse-to-grok-bot');
     const response = await GET(request, { params: Promise.resolve({ pair: 'muse-to-grok-bot' }) });
     expect(response.headers.get('Content-Type')).toContain('text/markdown');
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
     expect(response.headers.get('Link')).toContain('/connect-agents/muse-to-grok-bot');
     expect(await response.text()).toContain('# Connect Muse to Grok Bot');
     const redirect = await GET(request, { params: Promise.resolve({ pair: 'grok-bot-to-muse' }) });
     expect(redirect.status).toBe(308);
-    expect(redirect.headers.get('Location')).toBe(absoluteUrl('/connect-agents/markdown/muse-to-grok-bot'));
+    expect(redirect.headers.get('Location')).toBe('/connect-agents/markdown/muse-to-grok-bot');
+    expect(redirect.headers.get('Access-Control-Allow-Origin')).toBe('*');
     const missing = await GET(request, { params: Promise.resolve({ pair: 'muse-to-unknown' }) });
     expect(missing.status).toBe(404);
+    expect(missing.headers.get('Access-Control-Allow-Origin')).toBe('*');
+  });
+
+  it('serves a CORS-readable Markdown index with direct mirrors for every pair', async () => {
+    const response = getMarkdownIndex();
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(response.headers.get('Content-Type')).toContain('text/markdown');
+    const index = await response.text();
+    for (const pair of pairs) expect(index).toContain(absoluteUrl(connectionMarkdownPath(pair)));
   });
 });
