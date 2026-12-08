@@ -151,7 +151,7 @@ export default function PrivacyPage() {
         </section>
 
         <section className={s.section}>
-          <h2>AI assistant connectors and selected provider threads</h2>
+          <h2>AI assistant connectors, provider threads, and launch approvals</h2>
           <p>
             When you use Agent Relay in Claude or another assistant, Agent Relay Cloud stores the
             connector&apos;s tool names, arguments, results, and messages sent or read through it in session

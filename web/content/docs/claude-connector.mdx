@@ -73,8 +73,13 @@ and workspace you connected to Claude. Review the destination, working directory
 complete task, and launch options, then choose **Approve this launch**. A Relay
 launch requires an explicit absolute working directory.
 
-The approval page only displays the request until you approve. Claude cannot
-approve through an MCP tool or a confirmation parameter. Approval expires after
+Opening the approval page does not launch the agent. Agent Relay Cloud stores
+the destination, task, working directory, launch options, requester, and request
+and approval times until the record is deleted. The requesting account can view
+it in the selected workspace; authorized operators can access it to operate and
+secure the service. Launch tool activity can also appear in organization-readable
+connector History. Claude cannot approve through an MCP tool or a confirmation
+parameter. Approval expires after
 15 minutes and covers only the matching connection, tool, launch key, and exact
 arguments. Return to Claude and retry with the same launch arguments after
 approval. A changed task or new launch needs a separate approval. Existing
