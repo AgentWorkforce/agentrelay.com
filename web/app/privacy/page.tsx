@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       <SiteNav hideLinks singleAction actions={<SiteNavActions />} />
 
       <main className={s.content}>
-        <p className={s.meta}>Last updated: October 14, 2026</p>
+        <p className={s.meta}>Last updated: December 9, 2026</p>
         <h1 className={s.title}>Privacy Policy</h1>
         <p className={s.subtitle}>
           Agent Relay is infrastructure for agents that communicate and coordinate work. This policy explains
@@ -147,6 +147,46 @@ export default function PrivacyPage() {
             exchanges to diagnose failures and improve the experience. Staff access is recorded, and detected
             credentials are redacted from the review view. The owner analytics dashboard shows counts and
             trends, not conversation text.
+          </p>
+        </section>
+
+        <section className={s.section}>
+          <h2>AI assistant connectors and selected provider threads</h2>
+          <p>
+            When you use Agent Relay in Claude or another assistant, Agent Relay Cloud stores the
+            connector&apos;s tool names, arguments, results, and messages sent or read through it in session
+            History. This includes parts of what you ask the assistant when passed in tool arguments; the
+            connector does not upload the assistant&apos;s entire conversation. Connecting a selected Amp
+            thread also uploads that thread&apos;s prompts, agent replies, and tool activity.
+          </p>
+          <p>
+            Every member of your workspace organization can read uploaded History, including through
+            connected session-reading tools. Activity tools can also show each teammate&apos;s attributed
+            activity and session times. Detected credentials are redacted before upload and at ingest.
+            Uploaded text is processed by OpenAI for search embeddings, memories, and session analysis.
+          </p>
+          <p>
+            View uploaded records on Agent Relay&apos;s Sessions page; Amp records use source amp. History
+            remains until deleted, with no fixed automatic expiry. Disconnecting a connector or Amp thread
+            stops future uploads but does not delete existing History. Request access, export, or deletion
+            through <Link href="/support" className={s.link}>Agent Relay support</Link> or hello@agentrelay.com.
+            Operational logs, security and billing records, and backups remain subject to the retention
+            exceptions below.
+          </p>
+          <p>
+            Questions and replies sent through ask_customer_support are excluded from shared connector
+            History. They are handled separately by the private support service and authorized support
+            staff to answer questions and investigate reported problems. Access and deletion requests use
+            the same support contact.
+          </p>
+          <p>
+            Agent launch approval requests store the destination, task, working directory, launch options,
+            requester, creation and expiry times, and approval time in Agent Relay Cloud. The approval page
+            shows them only to the requesting account in the selected workspace; authorized operators may
+            access stored records to operate and secure the service. Approval expires after 15 minutes;
+            request records remain until deleted with the workspace or account, or through a support
+            deletion request. Launch tool activity may also appear in organization-readable connector
+            History as described above.
           </p>
         </section>
 

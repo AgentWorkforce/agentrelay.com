@@ -51,7 +51,7 @@ The tools available to a connection depend on the signed-in person's workspace r
 - search shared Claude Code, Codex, and other supported session histories;
 - read a shared session and gather context around a relevant event;
 - open live Agent Relay views for status, activity, projects, and runs;
-- inspect available launch targets and start agents when the workspace role permits it; and
+- inspect available launch targets and request agent launches with separate human approval; and
 - work with connected providers only when the person has configured and authorized that integration.
 
 Ask Claude to describe the Agent Relay connection when you want to see the exact capabilities and access available to the current account.
@@ -64,6 +64,22 @@ Ask Claude to describe the Agent Relay connection when you want to see the exact
 - “Show a live status board for the agents working on this project.”
 
 Claude may ask for confirmation before a write or other consequential action. The connector returns structured receipts for actions such as sending a message; a receipt confirms that Agent Relay accepted the request, not that another person or agent read it.
+
+## Approve an agent launch
+
+When Claude requests a Relay, Capy, or Replicas launch, the connector returns an
+Agent Relay approval link. Open it yourself while signed in to the same account
+and workspace you connected to Claude. Review the destination, working directory,
+complete task, and launch options, then choose **Approve this launch**. A Relay
+launch requires an explicit absolute working directory.
+
+The approval page only displays the request until you approve. Claude cannot
+approve through an MCP tool or a confirmation parameter. Approval expires after
+15 minutes and covers only the matching connection, tool, launch key, and exact
+arguments. Return to Claude and retry with the same launch arguments after
+approval. A changed task or new launch needs a separate approval. Existing
+launch-status tools retain their receipt-recovery behavior; do not start a
+replacement to guess the result of an earlier unknown launch.
 
 ## Data and permissions
 
@@ -78,6 +94,25 @@ The connector can access only the Agent Relay workspace approved during OAuth. W
 Agent Relay does not use a Claude conversation as advertising data or sell it. Connector requests and retained workspace data are handled under the [Agent Relay Privacy Policy](/privacy). Workspace roles and server-side authorization checks enforce read and write access; MCP tool annotations give Claude client-facing risk and approval hints but do not grant or enforce access.
 
 Do not put passwords, API keys, workspace keys, or other credentials in prompts, messages, canvas views, or shared session content.
+
+### What the connector stores
+
+Agent Relay Cloud History stores this connection's tool names, arguments, results,
+and messages sent or read. It includes what you ask Claude when Claude passes
+that text in tool arguments, rather than the entire Claude chat. Binding an Amp
+thread also uploads that selected thread's prompts, agent replies, and tool
+activity. Every member of the workspace organization can read uploaded History,
+including through connected session-reading tools. `list_team_activity` and
+`list_session_timings` also show teammates' attributed activity and session times.
+
+View records in Agent Relay **Sessions** (Amp uses source `amp`). Detected
+credentials are redacted, and uploaded text is processed by OpenAI for search
+and analysis. History is kept until deleted. Request access, export, or deletion
+through [support](https://agentrelay.com/support) or hello@agentrelay.com.
+Disconnecting stops future uploads and preserves existing History. Private
+`ask_customer_support` questions and replies are excluded from shared connector
+History and handled separately by the support service and authorized support
+staff. See the [privacy policy](https://agentrelay.com/privacy) for details.
 
 ## Disconnect or change access
 
