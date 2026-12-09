@@ -90,6 +90,7 @@ export const guidesSection: ProductDocSection = {
       items: [
         { title: 'Overview', slug: 'introduction' },
         { title: 'Desktop setup', slug: 'desktop' },
+        { title: 'Devin Cloud setup', slug: 'devin' },
         { title: 'Messaging', slug: 'messaging' },
         { title: 'Sessions and handoffs', slug: 'sessions' },
         { title: 'Team rollout', slug: 'team-rollout' },

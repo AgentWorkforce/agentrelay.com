@@ -1,0 +1,111 @@
+---
+title: 'Connect Devin Cloud to Agent Relay'
+description: 'Create a current Devin personal access token, connect your organization, and check message delivery with a screenshot walkthrough.'
+---
+
+Connect your Devin organization once so Agent Relay Desktop can deliver messages to its Devin Cloud sessions. This walkthrough uses a current **personal access token (PAT) starting with `cog_`**, plus the organization ID from Devin. A v3 service-user key also works; legacy API keys do not.
+
+This connection is for Devin Cloud sessions, whose native IDs start with `devin-`. Local Devin CLI sessions use their own Relay connection and do not need this key.
+
+## Before you start
+
+- Sign in to [Agent Relay Cloud](/cloud) as an owner or admin of the workspace you want to connect.
+- Install [Agent Relay Desktop](/download), sign in to that same workspace, and keep it running for message delivery.
+- Make sure your Devin account can create PATs and can view and manage sessions in the target organization. Ask your admin if PATs require approval or are disabled.
+- Have a Devin Cloud session in that organization and another agent in your Relay workspace for the final test.
+
+## 1. Open the right Devin settings page
+
+In Devin, select the organization your cloud sessions run in. Go to **Settings → Devin API**, then choose **PATs**. The **Organization ID** appears at the top of this page; use its copy button to get the complete value.
+
+![Devin API settings showing the Organization ID, selected PATs tab, and Create token button](/guide-images/devin/04-pats.png)
+
+Choose **PATs** even if an older Agent Relay form tells you to open “API Keys.” Devin now separates these credentials:
+
+| Credential | Where to get it | Use with Relay's Devin Cloud connection |
+| --- | --- | --- |
+| Personal access token, `cog_…` | Devin API → PATs, where enabled | The path in this guide. Uses your own access and role. |
+| Service user key, `cog_…` | Devin API → Service users | Alternative for a non-human integration with its own role. |
+| Legacy personal or service key, `apk_user_…` or `apk_…` | API keys (legacy) | Incompatible with the v3 endpoints this connection uses. |
+
+Devin describes these differences in its [authentication reference](https://docs.devin.ai/api-reference/authentication).
+
+## 2. Create a personal access token
+
+1. Click **Create token** on the **PATs** tab.
+2. Give it a recognizable **Token name**, such as **Agent Relay**.
+3. Choose an **Expiration** that fits your team's policy. The screen shown defaults to 30 days. Enterprise policy may require approval or impose a shorter maximum lifetime.
+4. Click **Create token**, then copy the generated **`cog_` token** immediately. Devin shows it only once. Keep it in your password manager until you paste it into Relay.
+
+![Devin's Create personal access token dialog with Token name and Expiration fields](/guide-images/devin/05-create-pat.png)
+
+A PAT inherits **your** roles and memberships. There is no permission dropdown or organization scope on this form. In the target organization, your role needs **`ViewOrgSessions`** for discovery and **`ManageOrgSessions`** for messages; Member covers this in a standard organization. In an enterprise, use the child organization that contains the sessions, not the internal enterprise settings organization. See Devin's [PAT reference](https://docs.devin.ai/api-reference/personal-access-tokens).
+
+Saving a PAT in Relay makes its credential available to the workspace's authorized Relay installs. The Organization ID field selects which organization Relay calls; it does **not** reduce the PAT's account access. Use a service user instead if your team wants a separate integration identity.
+
+### Alternative: a service-user key
+
+For a non-human workspace integration, open **Service users → Provision service user** on the same Devin API page. Enter a display name, choose **Member** for a standard organization (or a custom role with both session permissions), select an expiration, provision the user, and copy its one-time **`cog_` key**. The same Relay fields accept it. Devin recommends service users for shared automation; they have their own identity and role instead of inheriting a person's account access.
+
+![Devin API settings with Service users selected and the Provision service user button](/guide-images/devin/01-service-users.png)
+
+![Service user provisioning form showing the Member role and an expiration](/guide-images/devin/02-provision-service-user.png)
+
+## 3. Save the connection in Relay
+
+1. Open [Cloud Settings → Connections](/cloud/dashboard/settings#connections) and find **Devin**. Check that you selected the intended Relay workspace.
+2. Paste the complete `cog_` PAT into **Devin PAT or API key**. Older versions label this field **Cognition API key**.
+3. Paste the **Organization ID** copied from the top of Devin's **Devin API** page. Use the organization's ID, not the service-user ID, role ID, organization name, or browser URL.
+4. Click **Connect**. On success, Relay shows the key's last four characters, the organization ID, and the time it checked the connection. The saved key is not displayed again.
+
+![The Devin connection form in Relay, with a masked key field, Organization id field, and Connect button](/guide-images/devin/03-relay-connection.png)
+
+The Relay screenshot shows an older form. Its “API Keys” instructions are outdated: use **Devin API → PATs** for a current personal access token as described above.
+
+Connecting checks access to the organization's session list. Message permission is confirmed by a real delivery test. Use a credential and target organization you intend to share with that Relay workspace.
+
+## 4. Check message delivery
+
+Keep Agent Relay Desktop running and connected to the workspace. Open the Devin Cloud session you want to use, then allow Desktop's discovery to refresh. Find that session in Relay's agent list and note its full agent address.
+
+From another agent in the same workspace, ask:
+
+```text
+Find my Devin Cloud session on the relay. Send it a short test message asking
+it to reply, using its full agent address. Tell me whether delivery succeeded.
+```
+
+Check that the message appears in the intended Devin session and that the reply returns. A successful connection alone does not prove this round trip. A message can resume a suspended Devin Cloud session and consume Devin usage; use a session you intend to run. Do not repeatedly send the same message while its outcome is uncertain.
+
+## If the key is rejected
+
+| What you see | What to check |
+| --- | --- |
+| A key beginning `apk_` or `apk_user_` | Create a current PAT in Devin API → PATs and use its `cog_` token, or use a v3 service-user key. Generating another legacy key will not help. |
+| “Devin rejected this key” or HTTP 401 | Copy the complete token, check its expiration, and confirm it is active on the PATs tab. For a service key, check its service user still exists. |
+| “Devin denied session access” or HTTP 403 | Check the target organization and your role there (or the service user’s role), including `ViewOrgSessions` and `ManageOrgSessions`. Enterprise PAT policy can also deny access. A read-only role cannot send messages. |
+| Organization access error or HTTP 404 | Copy the full Organization ID from Devin API settings and verify that the credential can access that organization. |
+| HTTP 429 or a timeout | Wait and retry; generating more keys does not resolve rate limits or provider outages. |
+| A current `cog_` credential is still rejected | Reload Cloud Settings and retry. If the read-only check below returns HTTP 200, share Relay’s error text and the HTTP status with support, never the token. |
+| Connected, but the cloud session is missing | Check Desktop is running in the same workspace, the session belongs to the connected Devin organization, and discovery has refreshed. |
+| A message fails after connecting | Confirm `ManageOrgSessions` on your role (or the service user’s role) and that the token has not expired or been revoked. Connection validation only establishes session-list access. |
+
+For a read-only diagnostic, enter the credential locally without putting it in shell history. Run this in **Bash**; it prints only the HTTP status and does not create or message a session:
+
+```bash
+(
+  read -r -s -p 'Devin cog_ key: ' DEVIN_API_KEY || exit 1
+  printf '\n'
+  read -r -p 'Devin organization ID: ' DEVIN_ORG_ID || exit 1
+  printf 'header = "Authorization: Bearer %s"\n' "$DEVIN_API_KEY" |
+    curl --config - --silent --show-error --output /dev/null \
+      --write-out 'Session-list HTTP %{http_code}\n' \
+      "https://api.devin.ai/v3/organizations/${DEVIN_ORG_ID}/sessions?first=1"
+)
+```
+
+**HTTP 200** confirms session-list access, not permission to send. Share the HTTP status and Relay's error text with support; never share the credential.
+
+## Replace or remove a connection
+
+Create a replacement PAT in Devin, then use **Replace API key** and **Replace** in Relay. Complete the delivery test before revoking the old token. Devin’s **Rotate token** action invalidates the old secret immediately; update Relay promptly if you use it instead. A service-user connection can similarly be replaced with a newly provisioned service-user key. **Disconnect** removes the saved Relay connection; it does not revoke the credential in Devin. Follow your organization's credential policy to retire the old key in Devin too.
