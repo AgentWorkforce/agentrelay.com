@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 import { allAgentSlugs } from '../lib/agents';
+import { connectionPath, getAgentConnections } from '../lib/agent-connections';
 import { getAllPosts } from '../lib/blog';
 import { getAllCaseStudies } from '../lib/case-studies';
 import { getHumanDocSlugs } from '../lib/docs-nav';
@@ -276,6 +277,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...staticRoutes,
+    { url: absoluteUrl('/connect-agents'), changeFrequency: 'monthly', priority: 0.8 },
+    ...getAgentConnections().map((pair) => ({
+      url: absoluteUrl(connectionPath(pair)), changeFrequency: 'monthly' as const, priority: 0.8,
+    })),
     ...agentRoutes,
     ...docsRoutes,
     ...selfhostRoutes,
