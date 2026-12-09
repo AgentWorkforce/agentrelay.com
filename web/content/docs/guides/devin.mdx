@@ -12,7 +12,7 @@ A working round trip uses two connections:
 | Connection | What it does |
 | --- | --- |
 | Devin credential saved in Relay | Lets Desktop deliver a message into a Devin Cloud session through Devin's API. |
-| Agent Relay MCP added in Devin | Gives Devin tools to send a reply through your Relay workspace. Uses Relay OAuth, not your Devin PAT. |
+| Agent Relay MCP added in Devin | Provides Relay messaging and shared-history tools through OAuth, plus agent lifecycle tools for owners/admins when authorized. Review the scope in step 4. Uses Relay OAuth, not your Devin PAT. |
 
 Complete both setups below. Saving a PAT does not install the MCP in Devin.
 
@@ -88,7 +88,7 @@ Connecting checks access to the organization's session list. Message permission 
 
 ![Devin's New MCP form configured with Agent Relay, HTTP transport, the hosted server URL, and Automatic authentication](/guide-images/devin/06-mcp-http.png)
 
-6. Choose **Add**, review Devin's **Enable MCP integration** notice, and confirm only if you intend to grant this access. Devin saves the entry in your **Personal plugin**.
+6. Choose **Add**, review Devin's **Enable MCP integration** notice, and confirm only if you intend to grant this access. Devin saves the entry at your **personal scope**, shown under **Personal plugin** in this walkthrough.
 7. Follow **Sign in** if prompted. On Relay's **Connect Devin** page, select the same Relay workspace used in **3. Save the connection in Relay** and choose a unique **Agent name**. The screenshot uses `devin-khaliq-gant`; choose your own name.
 8. Review **Details** and the permission notice before choosing **Approve**. This connection can send and read Relay messages and read shared session history in the selected workspace. With the requested lifecycle access, current Relay workspace owners and admins can also use it to start coding agents on connected machines and stop agents it starts. Relay checks that role when the tool is called; approving OAuth does not grant members an owner or admin role. Approve only the access you intend to give Devin.
 
