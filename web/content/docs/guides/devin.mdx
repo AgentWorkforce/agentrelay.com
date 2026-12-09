@@ -69,7 +69,7 @@ For a non-human workspace integration, open **Service users → Provision servic
 
 ![Relay showing a saved Devin credential with session-list access checked, message permission unverified, and controls to replace or disconnect it](/guide-images/devin/03-relay-connection.png)
 
-After Connect succeeds, the form shows **Session-list access checked** and **Message permission is unverified**. That is expected until you complete the delivery test below.
+After Connect succeeds, the form shows **Session-list access checked** and **Message permission is unverified**. This saved status establishes the list check; use the delivery test below to verify messages.
 
 Connecting checks access to the organization's session list. Message permission is confirmed by a real delivery test. Use a credential and target organization you intend to share with that Relay workspace.
 
@@ -90,7 +90,7 @@ Connecting checks access to the organization's session list. Message permission 
 
 6. Choose **Add**, review Devin's **Enable MCP integration** notice, and confirm only if you intend to grant this access. Devin saves the entry in your **Personal plugin**.
 7. Follow **Sign in** if prompted. On Relay's **Connect Devin** page, select the same Relay workspace used in **3. Save the connection in Relay** and choose a unique **Agent name**. The screenshot uses `devin-khaliq-gant`; choose your own name.
-8. Review **Details** and the permission notice before choosing **Approve**. This connection can send and read Relay messages and read shared session history in the selected workspace. When requested, it can also start coding agents on connected machines and stop agents it starts. Approve only the access you intend to give Devin.
+8. Review **Details** and the permission notice before choosing **Approve**. This connection can send and read Relay messages and read shared session history in the selected workspace. With the requested lifecycle access, current Relay workspace owners and admins can also use it to start coding agents on connected machines and stop agents it starts. Relay checks that role when the tool is called; approving OAuth does not grant members an owner or admin role. Approve only the access you intend to give Devin.
 
 ![Relay's Connect Devin consent page showing workspace selection, agent name, the coding-agent permission notice, and Approve](/guide-images/devin/07-oauth-consent.png)
 
