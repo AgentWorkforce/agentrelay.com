@@ -71,7 +71,10 @@ When Claude requests a Relay, Capy, or Replicas launch, the connector returns an
 Agent Relay approval link. Open it yourself while signed in to the same account
 and workspace you connected to Claude. Review the destination, working directory,
 complete task, and launch options, then choose **Approve this launch**. A Relay
-launch requires an explicit absolute working directory.
+launch requires an immutable target machine ID and an explicit absolute working
+directory. Machine names cannot authorize a new launch because they can be
+reassigned. A matching existing Relay launch receipt can still be recovered
+after approval expiry without launching again.
 
 Opening the approval page does not launch the agent. Agent Relay Cloud stores
 the destination, task, working directory, launch options, requester, and request
