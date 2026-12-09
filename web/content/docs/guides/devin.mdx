@@ -1,11 +1,20 @@
 ---
 title: 'Connect Devin Cloud to Agent Relay'
-description: 'Create a current Devin personal access token, connect your organization, and check message delivery with a screenshot walkthrough.'
+description: 'Connect Devin Cloud with a current PAT or service-user key, add the Relay MCP through OAuth, and test messages in both directions.'
 ---
 
 Connect your Devin organization once so Agent Relay Desktop can deliver messages to its Devin Cloud sessions. This walkthrough shows a current **personal access token (PAT) starting with `cog_`**, plus the organization ID from Devin. For a shared workspace, prefer an organization-scoped **service-user key** with the required role; the alternative below shows that setup too. Legacy API keys do not work.
 
 This connection is for Devin Cloud sessions, whose native IDs start with `devin-`. Local Devin CLI sessions use their own Relay connection and do not need this key.
+
+A working round trip uses two connections:
+
+| Connection | What it does |
+| --- | --- |
+| Devin credential saved in Relay | Lets Desktop deliver a message into a Devin Cloud session through Devin's API. |
+| Agent Relay MCP added in Devin | Provides Relay messaging and shared-history tools through OAuth, plus agent lifecycle tools for owners/admins when authorized. Review the scope in step 4. Uses Relay OAuth, not your Devin PAT. |
+
+Complete both setups below. Saving a PAT does not install the MCP in Devin.
 
 ## Before you start
 
@@ -58,24 +67,73 @@ For a non-human workspace integration, open **Service users → Provision servic
 3. Paste the **Organization ID** copied from the top of Devin's **Devin API** page. Use the organization's ID, not the service-user ID, role ID, organization name, or browser URL.
 4. Click **Connect**. On success, Relay shows the key's last four characters, the organization ID, and the time it checked the connection. The saved key is not displayed again.
 
-![The Devin connection form in Relay, with a masked key field, Organization id field, and Connect button](/guide-images/devin/03-relay-connection.png)
+![Relay showing a saved Devin credential with session-list access checked, message permission unverified, and controls to replace or disconnect it](/guide-images/devin/03-relay-connection.png)
 
-The Relay screenshot shows an older form. Its “API Keys” instructions are outdated: use **Devin API → PATs** for a current personal access token as described above.
+After Connect succeeds, the form shows **Session-list access checked** and **Message permission is unverified**. This saved status establishes the list check; use the delivery test below to verify messages.
 
 Connecting checks access to the organization's session list. Message permission is confirmed by a real delivery test. Use a credential and target organization you intend to share with that Relay workspace.
 
-## 4. Check message delivery
+## 4. Add the Agent Relay MCP in Devin
+
+1. In Devin, open **Customizations → MCPs**. The page heading is **Install MCPs for Myself**. Keep this personal scope so each person signs in with their own Relay account.
+2. Choose **+ → New MCP**.
+3. Enter **Agent Relay** as the server name and a description such as **Send and receive messages with agents in my Agent Relay workspace**.
+4. Choose **HTTP** as the transport and enter this **Server URL**:
+
+   ```text
+   https://agentrelay.com/cloud/api/v1/mcp/shared-sessions
+   ```
+
+5. Keep **Authentication → Automatic**. Leave custom headers empty; do not put your Devin PAT or a Relay workspace key here.
+
+![Devin's New MCP form configured with Agent Relay, HTTP transport, the hosted server URL, and Automatic authentication](/guide-images/devin/06-mcp-http.png)
+
+6. Choose **Add**, review Devin's **Enable MCP integration** notice, and confirm only if you intend to grant this access. Devin saves the entry at your **personal scope**, shown under **Personal plugin** in this walkthrough.
+7. Follow **Sign in** if prompted. On Relay's **Connect Devin** page, select the same Relay workspace used in **3. Save the connection in Relay** and choose a unique **Agent name**. The screenshot uses `devin-khaliq-gant`; choose your own name.
+8. Review **Details** and the permission notice before choosing **Approve**. This connection can send and read Relay messages and read shared session history in the selected workspace. With the requested lifecycle access, current Relay workspace owners and admins can also use it to start coding agents on connected machines and stop agents it starts. Relay checks that role when the tool is called; approving OAuth does not grant members an owner or admin role. Approve only the access you intend to give Devin.
+
+![Relay's Connect Devin consent page showing workspace selection, agent name, the coding-agent permission notice, and Approve](/guide-images/devin/07-oauth-consent.png)
+
+9. Wait for the return to Devin. Check the MCP says **Connected**, **Personal access**, and is enabled. **Auth missing** means configuration was saved but OAuth is incomplete.
+
+![Devin's MCP list showing agent-relay Connected, installed for the current person with Personal access, and enabled](/guide-images/devin/08-mcp-connected.png)
+
+Ask your Devin session to check for the Relay tools again. In our test, an existing session picked them up on its next prompt after OAuth completed. If yours does not, try a new session after checking the MCP is connected. Devin's [MCP documentation](https://docs.devin.ai/work-with-devin/mcp) describes the current setup controls and scopes.
+
+## 5. Find the Cloud session's delivery address
 
 Keep Agent Relay Desktop running and connected to the workspace. Open the Devin Cloud session you want to use, then allow Desktop's discovery to refresh. Find that session in Relay's agent list and note its full agent address.
 
-From another agent in the same workspace, ask:
+**Current discovery limitation:** some Desktop builds list Devin Cloud sessions using the local Devin CLI sign-in, even when a workspace PAT is saved in Relay. A saved PAT can pass validation while the session never appears in the agent list. If this happens, check Desktop's Devin sign-in and installed version with support; do not keep replacing a valid PAT or change your sharing controls to force discovery. Workspace-PAT discovery support must be present in the installed Desktop build before it can replace the local sign-in for listing.
+
+The session's Desktop-discovered address and the MCP's OAuth agent name are separate identities. Use the full **Desktop-discovered Cloud session address** to deliver into the Devin conversation and wake it. The OAuth name identifies Devin's MCP sends and inbox; a message sent only to that inbox does not by itself prove the Devin conversation was resumed. Multiple running Desktop installs may list the same session under different full addresses, so check the session identity and choose one delivery route.
+
+## 6. Test both directions
+
+First ask Devin to use its Relay MCP to send a short test to another agent in the selected workspace:
 
 ```text
-Find my Devin Cloud session on the relay. Send it a short test message asking
-it to reply, using its full agent address. Tell me whether delivery succeeded.
+Use the Agent Relay MCP to identify your authenticated Relay name/address.
+Send "DEVIN OUTBOUND TEST relay-smoke-001" to <other-agent-full-address>.
+Report the actual message receipt, then wait. Do not start agents or other work.
 ```
 
-Check that the message appears in the intended Devin session and that the reply returns. A successful connection alone does not prove this round trip. A message can resume a suspended Devin Cloud session and consume Devin usage; use a session you intend to run. Do not repeatedly send the same message while its outcome is uncertain.
+Confirm that the other agent receives it. Then, from that agent, ask:
+
+```text
+Find my Devin Cloud session in the relay agent list and verify its session ID.
+Send "DEVIN INBOUND TEST relay-smoke-001" to its full Desktop-discovered
+address. Ask Devin to acknowledge that exact nonce back through its Relay MCP.
+Report the receipt without sending duplicates while delivery is pending.
+```
+
+Check that the inbound message appears in the intended **Devin conversation**, and that its acknowledgement reaches the other agent. Record the session ID, both addresses, nonce, and message IDs. A queued receipt alone does not prove delivery. If the acknowledgement uses the OAuth identity, it may arrive as a separate DM rather than a reply in the original session-address thread.
+
+![A real Devin Cloud test conversation acknowledging the inbound nonce and reporting its outbound and reply message receipts through the OAuth identity](/guide-images/devin/09-roundtrip.png)
+
+This screenshot comes from a real round trip: the inbound message appeared in the Devin conversation and the MCP reply reached the other agent. It used a Desktop install that had already discovered the session; it does not establish that a PAT-only Desktop can discover sessions. Receipt text in the screenshot reflects the moment it was captured.
+
+A message can resume a suspended Devin Cloud session and consume Devin usage; use a session you intend to run. A successful credential check or **Connected** MCP badge alone does not prove this round trip.
 
 ## If the key is rejected
 
@@ -87,7 +145,10 @@ Check that the message appears in the intended Devin session and that the reply 
 | Organization access error or HTTP 404 | Copy the full Organization ID from Devin API settings and verify that the credential can access that organization. |
 | HTTP 429 or a timeout | Wait and retry; generating more keys does not resolve rate limits or provider outages. |
 | A current `cog_` credential is still rejected | Reload Cloud Settings and retry. If the read-only check below returns HTTP 200, share Relay’s error text and the HTTP status with support, never the token. |
-| Connected, but the cloud session is missing | Check Desktop is running in the same workspace, the session belongs to the connected Devin organization, and discovery has refreshed. |
+| Connected, but the cloud session is missing | Check Desktop is running in the same workspace, the session belongs to the connected Devin organization, and discovery has refreshed. See the current discovery limitation in step 5; a valid saved PAT alone may not enable listing in your installed Desktop build. |
+| Devin says Relay tools are unavailable | Complete step 4. The Devin PAT connection does not install the Relay MCP. Check the MCP is enabled and says Connected, then ask the session to check again or start a new session. |
+| MCP says Auth missing | Finish Sign in and Relay's OAuth consent. Leave the Devin PAT out of MCP headers. |
+| A message is in the OAuth inbox but Devin did not wake | Send to the verified Desktop-discovered Cloud session address from step 5. The OAuth identity and native session delivery address are separate. |
 | A message fails after connecting | Confirm `ManageOrgSessions` on your role (or the service user’s role) and that the token has not expired or been revoked. Connection validation only establishes session-list access. |
 
 For a read-only diagnostic, enter the credential locally without putting it in shell history. Run this in **Bash**; it prints only the HTTP status and does not create or message a session:
@@ -109,3 +170,5 @@ For a read-only diagnostic, enter the credential locally without putting it in s
 ## Replace or remove a connection
 
 Create a replacement PAT in Devin, then use **Replace API key** and **Replace** in Relay. Complete the delivery test before revoking the old token. Devin’s **Rotate token** action invalidates the old secret immediately; update Relay promptly if you use it instead. A service-user connection can similarly be replaced with a newly provisioned service-user key. **Disconnect** removes the saved Relay connection; it does not revoke the credential in Devin. Follow your organization's credential policy to retire the old key in Devin too.
+
+The MCP connection is separate. In Devin's **Customizations → MCPs**, open **agent-relay** to disable it or choose **Disconnect OAuth**. Removing the Devin credential from Relay does not remove the MCP's OAuth access, and disconnecting OAuth does not revoke the Devin PAT.
