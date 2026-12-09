@@ -52,9 +52,14 @@ and Helm.
 | **Public + Cloudflare** | Public, but only through your Cloudflare zone | Global external IP (step 6) | 4 **proxied** records → that IP, SSL Full (strict) | Cloudflare Origin CA certificate in a Kubernetes Secret |
 | **Internal (VPN)** | Only your VPC and networks routed to it (VPN, Interconnect) | Regional **private** address plus a proxy-only subnet, instead of step 6 | 4 A records → the private address, in a zone your VPN clients resolve | Your own, for example cert-manager with a DNS-01 challenge |
 
-The Cloudflare and Internal profiles also change `values.yaml`. Their settings
-are in [Hardening the GKE edge](https://github.com/AgentWorkforce/infra/blob/main/docs/gcp-install/3-EDGE-HARDENING.md)
-(sections 3 and 4). Ask us which release supports the profile you chose.
+**This page installs the Public profile.** Its pinned release
+(`agent-relay-2026.11.16`, chart 0.7.54) predates the other two: Public +
+Cloudflare needs chart 0.7.59 or later and Internal needs chart 0.7.60 or
+later, with their own `values.yaml` settings, certificate and checks. For
+those profiles, ask us for the release to install and follow the operator
+guide for it, [Hardening the GKE edge](https://github.com/AgentWorkforce/infra/blob/main/docs/gcp-install/3-EDGE-HARDENING.md)
+sections 3 and 4, instead of steps 6, 9 and 14 here. The links point at the
+guide's current version; use the copy from the release tag you install.
 
 **Don't mix profiles.** A global IP belongs to the public profiles; a private
 address and proxy-only subnet belong to Internal. DNS, the certificate and the
@@ -72,8 +77,15 @@ at any point after step 1 downloads it. It changes nothing and prints names
 only, never secret values:
 
 ```sh
-PROJECT=<project id> REGION=<region> CLUSTER=<cluster> PROFILE=public|cloudflare|internal bash preflight.sh
+PROJECT=<project id> REGION=<region> CLUSTER=<cluster> PROFILE=<profile> bash preflight.sh
 ```
+
+`<profile>` is `public`, `cloudflare` or `internal`. Optional variables such as
+`SESSIONS_BUCKET`, `PUBSUB_TOPIC`, `PUBSUB_SUBSCRIPTION` and `ADMIN_SECRET`
+make it check those exact resources; without them it reports those lines as
+`CHECK`. A read Google Cloud refuses is also reported as `CHECK`, never
+`MISSING`. Review every `CHECK` line, and confirm with someone who can read the
+project before creating anything the script reports missing.
 
 <!-- agent
 Before step 1, ask the human for, and do not guess: the edge profile (public,
@@ -196,7 +208,11 @@ STOP and ask the human if any check fails.
 - **Your own Terraform already created some of it** (the cluster, network,
   Cloud SQL or bucket): read
   [Bringing your own Terraform](/docs/self-hosting/bring-your-own-gcp#bringing-your-own-terraform)
-  first. Only one Terraform state may own each resource.
+  first. Only one Terraform state may own each resource. The platform
+  Terraform pinned on this page cannot adopt an existing Cloud SQL instance or
+  bucket, so with this release create the rest from that page and **skip
+  step 4**, continuing at step 5. A later release adopts them in step 4; ask us
+  for it if you want that route.
 - **Your team creates every resource by hand:** follow
   [Bring your own Google Cloud resources](/docs/self-hosting/bring-your-own-gcp)
   instead of step 4, then continue at step 5.
@@ -594,6 +610,11 @@ Compare `kubectl -n $NAMESPACE get cm cloud-sql-ca -o jsonpath='{.data.ca\.crt}'
 with `echo $CLOUD_SQL_CA_SHA256`.
 
 ## 14. Wait for the certificate and check (up to 60 minutes)
+
+**Public profile.** Public + Cloudflare and Internal have no Google-managed
+certificate: use the completion checks in sections 3 and 4 of
+[Hardening the GKE edge](https://github.com/AgentWorkforce/infra/blob/main/docs/gcp-install/3-EDGE-HARDENING.md) instead of the
+`managedcertificate` wait, then the endpoint checks below.
 
 ```sh
 kubectl -n $NAMESPACE get managedcertificate agent-relay -o jsonpath='{.status.certificateStatus}{"\n"}'

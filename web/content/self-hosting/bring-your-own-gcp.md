@@ -22,7 +22,7 @@ the cluster's project and region, on the cluster's VPC:
 | Cloud SQL for PostgreSQL 17 | Private IP, server CA mode `GOOGLE_MANAGED_CAS_CA`, a private DNS zone for its `*.sql-psa.goog.` name, admin password in Secret Manager ([section 2](#2-cloud-sql-for-postgresql)) |
 | Sessions bucket | Single region, uniform access, object access for the pipeline service accounts |
 | Memorystore for Redis | Standard HA, transit encryption `SERVER_AUTHENTICATION`, AUTH **off** |
-| Pub/Sub | Pipeline topic, subscription and dead-letter topic |
+| Pub/Sub | Pipeline topic and pull subscription, dead-letter topic and its pull subscription ([section 5](#5-pub-sub)) |
 | Artifact Registry | The image mirror repository (step 5 of the install) |
 | Workload Identity grants | Every grant in [Who runs the install](#who-runs-the-install) and the sections below |
 | Edge resources | Those of the [edge profile](/docs/self-hosting/install-gke#before-step-1-choose-your-edge-profile) you chose |
@@ -30,13 +30,38 @@ the cluster's project and region, on the cluster's VPC:
 Missing any of them is the most common reason a partly custom install never
 comes up. The read-only
 [`preflight.sh`](https://agentrelay.com/self-hosting/files/gke/preflight.sh)
-lists what exists and what is missing.
+lists what it can see. It verifies the sessions bucket and its grants, the
+admin secret and the Pub/Sub queue only when you name them (`SESSIONS_BUCKET`,
+`ADMIN_SECRET`, `PUBSUB_TOPIC`, `PUBSUB_SUBSCRIPTION`), and checks the
+Cloudflare origin certificate only when it can reach the cluster; otherwise it
+prints `CHECK`. A read that Google Cloud refuses is a `CHECK` too. Treat every
+`CHECK` as unverified, and confirm a `MISSING` resource really is absent
+before creating it.
 
 **Only one Terraform state may own each resource.** Keep owning what your
-Terraform created, and add only what is missing: with the specs on this page,
-or with our platform Terraform's `existing_cloud_sql_instance` and
-`existing_sessions_bucket` inputs, which adopt your instance and bucket instead
-of creating new ones (ask us for the release that includes them).
+Terraform created, and add only what is missing:
+
+- **With this page's specs** (the release on the install page): create the
+  missing resources yourselves, skip step 4 of the install and continue at
+  step 5.
+- **With our platform Terraform from a later release** (ask us for it): in
+  step 4's `terraform.tfvars`, name what you already own and leave
+  `sessions_bucket_name` out:
+
+  ```hcl
+  existing_cloud_sql_instance              = "<instance name>"
+  existing_cloud_sql_dns_zone              = true   # your Terraform created its private sql-psa.goog zone
+  existing_cloud_sql_admin_username        = "<administrator>"
+  existing_cloud_sql_admin_password_secret = "projects/<project id>/secrets/<admin password secret>"
+  existing_sessions_bucket                 = "<bucket name>"
+  ```
+
+  It adopts only Cloud SQL and the sessions bucket, and still creates
+  Memorystore and Pub/Sub, so use it only when your Terraform did not create
+  those. Before applying, check that `terraform plan` shows no
+  `google_sql_database_instance` and no `google_storage_bucket` to add; that
+  confirms the adoption. Databases that already exist on the instance are
+  imported first, as in the next paragraph.
 
 **Keep every state in Cloud Storage.** If your state is only on one laptop,
 move it into the project's state bucket (step 4 of the install) before anyone
@@ -49,8 +74,10 @@ terraform plan   # must show no changes
 ```
 
 If the state file is lost, write `import` blocks for every resource your code
-declares, apply them into a new state in the bucket, and check that
-`terraform plan` shows no changes before you change anything else. Never let
+declares and run `terraform plan` against a new state in the bucket. Apply only
+when the plan shows those imports and nothing to add, change or destroy (fix
+the code until it does), then check that a second `terraform plan` shows no
+changes before you change anything else. Never let
 two states, or a state and someone in the console, manage the same resource.
 
 <!-- agent
