@@ -46,6 +46,7 @@ Used by [this guide](/docs/self-hosting/install-gke). Checksums: [`SHA256SUMS`](
 | [`helm-secrets-prepare.sh`](https://agentrelay.com/self-hosting/files/gke/helm-secrets-prepare.sh) | `9765db91bf847dd8db1e43a84515ae1edaf5e3272f9379e8e70adbfab5c7ffb1` |
 | [`managed-values-byo.sh`](https://agentrelay.com/self-hosting/files/gke/managed-values-byo.sh) | `9fa8e76b98949612855498795c36a77557717a905b18d7cfe34dca78aeac56ea` |
 | [`okta-setup.sh`](https://agentrelay.com/self-hosting/files/gke/okta-setup.sh) | `6638cba1f85c20912e841aa257fb1efb49fa0eecba1f5ff5f8ca9b012b71ab14` |
+| [`preflight.sh`](https://agentrelay.com/self-hosting/files/gke/preflight.sh) | `9bea275beba44ad2f9fb0d8aea76b33322fbba97cd3ec291b75ae3715afc4c55` |
 | [`values.yaml`](https://agentrelay.com/self-hosting/files/gke/values.yaml) | `5bc10c1e43428ad2a5b1c6ad30883899d5ea3727da33a76e8c69b59c407aad55` |
 <!-- files:end -->
 

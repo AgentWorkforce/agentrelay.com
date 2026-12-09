@@ -11,6 +11,48 @@ at step 5.
 Names in `<...>` are yours. The namespace (`agent-relay`) and the ServiceAccount
 names are fixed: the Helm chart creates exactly these.
 
+## Bringing your own Terraform
+
+Your team may already have Terraform that created the cluster, network,
+Cloud SQL or bucket. Before Helm can install, **all** of these must exist in
+the cluster's project and region, on the cluster's VPC:
+
+| Resource | Requirement |
+|---|---|
+| Cloud SQL for PostgreSQL 17 | Private IP, server CA mode `GOOGLE_MANAGED_CAS_CA`, a private DNS zone for its `*.sql-psa.goog.` name, admin password in Secret Manager ([section 2](#2-cloud-sql-for-postgresql)) |
+| Sessions bucket | Single region, uniform access, object access for the pipeline service accounts |
+| Memorystore for Redis | Standard HA, transit encryption `SERVER_AUTHENTICATION`, AUTH **off** |
+| Pub/Sub | Pipeline topic, subscription and dead-letter topic |
+| Artifact Registry | The image mirror repository (step 5 of the install) |
+| Workload Identity grants | Every grant in [Who runs the install](#who-runs-the-install) and the sections below |
+| Edge resources | Those of the [edge profile](/docs/self-hosting/install-gke#before-step-1-choose-your-edge-profile) you chose |
+
+Missing any of them is the most common reason a partly custom install never
+comes up. The read-only
+[`preflight.sh`](https://agentrelay.com/self-hosting/files/gke/preflight.sh)
+lists what exists and what is missing.
+
+**Only one Terraform state may own each resource.** Keep owning what your
+Terraform created, and add only what is missing: with the specs on this page,
+or with our platform Terraform's `existing_cloud_sql_instance` and
+`existing_sessions_bucket` inputs, which adopt your instance and bucket instead
+of creating new ones (ask us for the release that includes them).
+
+**Keep every state in Cloud Storage.** If your state is only on one laptop,
+move it into the project's state bucket (step 4 of the install) before anyone
+else plans against the project:
+
+```sh
+printf 'terraform {\n  backend "gcs" {}\n}\n' > backend_override.tf
+terraform init -migrate-state -backend-config="bucket=<project id>-tfstate" -backend-config="prefix=foundation"
+terraform plan   # must show no changes
+```
+
+If the state file is lost, write `import` blocks for every resource your code
+declares, apply them into a new state in the bucket, and check that
+`terraform plan` shows no changes before you change anything else. Never let
+two states, or a state and someone in the console, manage the same resource.
+
 <!-- agent
 These resources are created by the human's team, usually with their own
 infrastructure code. Offer the specs; run a command only when the human asks

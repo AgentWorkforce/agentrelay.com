@@ -38,8 +38,46 @@ few people, so ask early.
 - Nothing connects to the database from your machine. Every database step runs
   as a short-lived Job inside the cluster, so Cloud SQL needs no public IP.
 
+## Before step 1: choose your edge profile
+
+Decide how people and agents reach the install **before any Terraform or DNS
+work**. The profile decides the kind of address, where DNS points, where the
+certificate comes from and which Helm values you set. Write the choice down
+and share it with everyone who touches the project: network, DNS, Terraform
+and Helm.
+
+| Profile | Choose it when | Address | DNS | Certificate |
+|---|---|---|---|---|
+| **Public** | People and agents connect from the internet | Global external IP (step 6) | 4 A records → that IP | Google-managed (step 14) |
+| **Public + Cloudflare** | Public, but only through your Cloudflare zone | Global external IP (step 6) | 4 **proxied** records → that IP, SSL Full (strict) | Cloudflare Origin CA certificate in a Kubernetes Secret |
+| **Internal (VPN)** | Only your VPC and networks routed to it (VPN, Interconnect) | Regional **private** address plus a proxy-only subnet, instead of step 6 | 4 A records → the private address, in a zone your VPN clients resolve | Your own, for example cert-manager with a DNS-01 challenge |
+
+The Cloudflare and Internal profiles also change `values.yaml`. Their settings
+are in [Hardening the GKE edge](https://github.com/AgentWorkforce/infra/blob/main/docs/gcp-install/3-EDGE-HARDENING.md)
+(sections 3 and 4). Ask us which release supports the profile you chose.
+
+**Don't mix profiles.** A global IP belongs to the public profiles; a private
+address and proxy-only subnet belong to Internal. DNS, the certificate and the
+values must all come from the same row, or no load balancer matches your DNS
+and nothing is served.
+
+A private-only cluster control plane is separate from the edge profile, but it
+decides **where** you can run `kubectl` and `helm`: inside the VPC or VPN, or
+from a network listed in the cluster's authorized networks. Settle that before
+step 2.
+
+To see which prerequisites already exist for your profile, run the read-only
+[`preflight.sh`](https://agentrelay.com/self-hosting/files/gke/preflight.sh)
+at any point after step 1 downloads it. It changes nothing and prints names
+only, never secret values:
+
+```sh
+PROJECT=<project id> REGION=<region> CLUSTER=<cluster> PROFILE=public|cloudflare|internal bash preflight.sh
+```
+
 <!-- agent
-Before step 1, ask the human for, and do not guess: the project ID, region,
+Before step 1, ask the human for, and do not guess: the edge profile (public,
+public + Cloudflare, or internal behind a VPN), the project ID, region,
 cluster name, cluster VPC name, the app hostname (<domain>), whether their team
 creates Cloud SQL/GCS/Memorystore/Pub/Sub themselves, the organization ID and
 display name, and the first admin's email. Record them in a plain notes file in
@@ -154,10 +192,29 @@ STOP and ask the human if any check fails.
 
 ## 3. Using your own Cloud SQL, bucket or other resources? (skip if Terraform creates them)
 
-Follow [Bring your own Google Cloud resources](/docs/self-hosting/bring-your-own-gcp)
-instead of step 4, then continue at step 5.
+- **Nothing exists yet:** go to step 4.
+- **Your own Terraform already created some of it** (the cluster, network,
+  Cloud SQL or bucket): read
+  [Bringing your own Terraform](/docs/self-hosting/bring-your-own-gcp#bringing-your-own-terraform)
+  first. Only one Terraform state may own each resource.
+- **Your team creates every resource by hand:** follow
+  [Bring your own Google Cloud resources](/docs/self-hosting/bring-your-own-gcp)
+  instead of step 4, then continue at step 5.
 
 ## 4. Create the Google Cloud resources (Terraform, about 5 minutes)
+
+Keep the Terraform state in a Cloud Storage bucket in your project, not only
+on one laptop: whoever upgrades or tears down the install later needs it.
+Create the bucket once per project. Each Terraform root uses its own prefix:
+`agent-relay` here, and for example `foundation` for your own network and
+cluster code.
+
+```sh
+gcloud storage buckets describe gs://<project id>-tfstate >/dev/null 2>&1 || \
+  gcloud storage buckets create gs://<project id>-tfstate --location <region> \
+    --uniform-bucket-level-access --public-access-prevention
+gcloud storage buckets update gs://<project id>-tfstate --versioning
+```
 
 This creates a regional Cloud SQL for PostgreSQL 17 instance (private IP only,
 Google-managed shared CA, admin password in Secret Manager), the sessions
@@ -184,7 +241,8 @@ image_mirror_repository = "agent-relay-mirror"   # step 5's registry, readable b
 labels = { app = "agent-relay" }
 EOF
 grep -n '<' terraform.tfvars
-terraform init
+printf 'terraform {\n  backend "gcs" {}\n}\n' > backend_override.tf
+terraform init -backend-config="bucket=<project id>-tfstate" -backend-config="prefix=agent-relay"
 terraform plan -out tfplan
 terraform apply tfplan
 terraform output -json chart_values > ../../../../managed-values.json
@@ -193,8 +251,9 @@ cd -
 
 **Done when:** the `grep` prints nothing, the plan shows `29 to add, 0 to
 change, 0 to destroy` (5 more with `desktop_feed_bucket_name`, 2 fewer without
-`image_mirror_repository`), the apply completes, and `managed-values.json`
-exists.
+`image_mirror_repository`), the apply completes,
+`gcloud storage ls gs://<project id>-tfstate/agent-relay/` lists
+`default.tfstate`, and `managed-values.json` exists.
 
 **`desktop_feed_bucket_name` (optional)** gives your branded desktop app a
 signed update feed in your project: a private bucket, and a Google service
@@ -213,20 +272,12 @@ If your `values.yaml` sets `relay-control.extraEnv`, copy the `env` entries
 from `terraform output desktop_feed` into it once the feed is on: Helm
 replaces a list instead of merging it.
 
-**Where the Terraform state lives.** The example has no `backend` block, so
-`terraform init` keeps the state in a local file. To keep it in Cloud Storage
-instead, create a private, versioned bucket and add a backend before
-`terraform init`:
-
-```sh
-gcloud storage buckets create gs://<project id>-tfstate --location <region> \
-  --uniform-bucket-level-access --public-access-prevention
-gcloud storage buckets update gs://<project id>-tfstate --versioning
-printf 'terraform {\n  backend "gcs" {}\n}\n' > backend_override.tf
-terraform init -backend-config="bucket=<project id>-tfstate" -backend-config="prefix=agent-relay"
-```
-
-Either way, keep the state: upgrades and teardown need it.
+**Where the Terraform state lives.** `backend_override.tf` keeps it in
+`gs://<project id>-tfstate` under the `agent-relay` prefix. Don't delete the
+bucket or the prefix: upgrades and teardown need it. Already applied with a
+local `terraform.tfstate` from an earlier copy of this page? Add the backend
+file, run `terraform init -migrate-state` with the same `-backend-config`
+flags, and check that `terraform plan` shows no changes.
 
 - **`Error 403 ... servicenetworking`** or **`no private services access
   connection`:** the VPC has no Private Services Access. Your network team
@@ -285,6 +336,11 @@ dashboard, Relaycast, the sessions services and the PostgreSQL client); the
 other three are for other profiles, and mirroring them is harmless.
 
 ## 6. Reserve the IP address and point DNS at it (DNS owner)
+
+**Public profiles only.** For the Internal (VPN) profile, skip this step: use a
+private address, DNS your VPN clients resolve and your own certificate, as in
+[Hardening the GKE edge](https://github.com/AgentWorkforce/infra/blob/main/docs/gcp-install/3-EDGE-HARDENING.md#4-internal-only-behind-your-vpn).
+Don't reserve a global address for an internal install.
 
 The HTTPS certificate is a Google-managed certificate. Google issues it only
 after all four names resolve to the load balancer's address, so create the
