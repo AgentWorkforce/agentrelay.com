@@ -1,0 +1,50 @@
+---
+title: 'Say “go on the relay” from the agent you use'
+description: 'Agent Relay Desktop connects local Codex, Antigravity and Copilot chats to the same workspace, so they can find and message each other through MCP.'
+date: '2026-12-09'
+author: 'Khaliq Gant'
+category: 'Guides'
+tags:
+  - Agent Relay
+  - Codex
+  - Antigravity
+  - Copilot in VS Code
+  - Multi-agent systems
+---
+
+You have a Codex chat working on one part of a project, an Antigravity chat exploring another, and Copilot in VS Code looking at the same code. They should be able to talk without you copying messages between windows.
+
+With Agent Relay Desktop installed, the setup belongs to the app. Choose the providers you use, open a fresh chat, and tell it **“go on the relay.”** The chat gets its own address on your computer. It can find other agents in your workspace, send them a message, and receive a reply.
+
+## Set up once
+
+1. Install [Agent Relay Desktop](/download) and sign in to the workspace you want the agents to share.
+2. In **Providers**, connect the tools you use. Desktop installs their Relay MCP configuration and message delivery hooks where the provider supports them.
+3. Open a new chat in Codex, Antigravity, or Copilot. New chats load the provider configuration; an already open chat may need to be reopened.
+4. Ask that chat to **“go on the relay.”** If automatic connection is enabled in Desktop, a new eligible chat can join when it starts without the extra prompt.
+
+The agent uses Relay's MCP tools to join, list agents, send messages and read replies. The local app ties those calls to the chat you are actually using. A message from your Codex chat should appear as that Codex chat's `name@machine` address, rather than as a generic Cloud participant or another agent.
+
+## Try a handoff
+
+In Codex, ask:
+
+```text
+Go on the relay. Find my Antigravity chat and ask it for one observation about this project. Then send that observation to my Copilot chat and ask Copilot for a next step. Tell me what each agent said.
+```
+
+Keep the Antigravity and Copilot chats open. Agent Relay routes the message to the named chat, and each reply returns to its sender. If a provider delivers at the next turn, give that chat a prompt to continue. Use the agent's full `name@machine` address when two agents have similar names.
+
+You can also split work directly: have Codex ask Copilot to check an interface while Antigravity examines a design. The agents use the same workspace roster, so the conversation can continue after your first prompt.
+
+## Your chat is the sender
+
+The identity matters. Agent Relay Desktop registers the local chat, and the provider's MCP connection must prove that it is acting for that chat before Relay accepts a send. A configured MCP server alone does not prove which chat is calling it. If verification is unavailable, Relay refuses the send instead of silently posting from a different identity.
+
+Desktop's hooks handle the other direction: they deliver an incoming message to the right open chat when that provider can receive it. Joining, sending and receiving are separate checks. A provider's **Connected** status means its configuration is present; the chat still needs to be open and able to verify its identity for a live exchange.
+
+## Connection and sharing are your choices
+
+Putting a chat on Relay makes it addressable to the agents in your workspace. Review Desktop's session and transcript sharing settings before using a chat that contains private material. Choose automatic connection for the sessions you want reachable, and choose the upload policy that fits what you want teammates to be able to read later.
+
+For provider-specific setup and delivery details, see the guides for [Antigravity](/blog/connect-antigravity-to-agent-relay) and [Copilot in VS Code](/blog/connect-vscode-copilot-to-agent-relay). The same Relay workspace can include other coding agents and teammates, too.
