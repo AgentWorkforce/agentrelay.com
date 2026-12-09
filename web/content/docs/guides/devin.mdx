@@ -41,7 +41,7 @@ Devin describes these differences in its [authentication reference](https://docs
 
 A PAT inherits **your** roles and memberships. There is no permission dropdown or organization scope on this form. In the target organization, your role needs **`ViewOrgSessions`** for discovery and **`ManageOrgSessions`** for messages; Member covers this in a standard organization. In an enterprise, use the child organization that contains the sessions, not the internal enterprise settings organization. See Devin's [PAT reference](https://docs.devin.ai/api-reference/personal-access-tokens).
 
-Other Relay workspace owners and admins, and their Agent Relay installs, can read the saved credential. A PAT lets them act **as you across every organization you can access within the Devin account that issued the PAT**, with your permissions. The Organization ID field selects which organization Relay calls; it does **not** reduce that access. Use a service-user key scoped to the required organization and role for a shared workspace, and use a PAT only when you intend to share that personal authority with those admins.
+Other owners and admins of the Relay organization that owns the workspace, and their Agent Relay installs, can read the saved credential. A PAT lets them act **as you across every organization you can access within the Devin account that issued the PAT**, with your permissions. The Organization ID field selects which organization Relay calls; it does **not** reduce that access. Use a service-user key scoped to the required organization and role for a shared workspace, and use a PAT only when you intend to share that personal authority with those admins.
 
 ### Alternative: a service-user key
 
