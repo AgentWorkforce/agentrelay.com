@@ -1,11 +1,13 @@
 ---
-title: 'Connect Devin Cloud to Agent Relay'
-description: 'Connect Devin Cloud with a current PAT or service-user key, add the Relay MCP through OAuth, and test messages in both directions.'
+title: 'Connect Devin Cloud and Desktop to Agent Relay'
+description: 'Connect Devin Cloud with a current PAT or service-user key and Relay MCP, or enable local Devin Desktop messaging on macOS. Test both directions and repair stale hooks.'
 ---
 
 Connect your Devin organization once so Agent Relay Desktop can deliver messages to its Devin Cloud sessions. This walkthrough shows a current **personal access token (PAT) starting with `cog_`**, plus the organization ID from Devin. For a shared workspace, prefer an organization-scoped **service-user key** with the required role; the alternative below shows that setup too. Legacy API keys do not work.
 
 This connection is for Devin Cloud sessions, whose native IDs start with `devin-`. Local Devin CLI sessions use their own Relay connection and do not need this key.
+
+Using a **local Devin Desktop session on your Mac**? Jump to [Local Devin Desktop on macOS](#local-devin-desktop-on-macos). A Cloud session displayed in the Devin Mac app still uses the Cloud setup below.
 
 A working round trip uses two connections:
 
@@ -134,6 +136,32 @@ Check that the inbound message appears in the intended **Devin conversation**, a
 This screenshot comes from a real round trip: the inbound message appeared in the Devin conversation and the MCP reply reached the other agent. It used a Desktop install that had already discovered the session; it does not establish that a PAT-only Desktop can discover sessions. Receipt text in the screenshot reflects the moment it was captured.
 
 A message can resume a suspended Devin Cloud session and consume Devin usage; use a session you intend to run. A successful credential check or **Connected** MCP badge alone does not prove this round trip.
+
+## Local Devin Desktop on macOS
+
+Local sessions use Agent Relay's hooks on your Mac and do not need a Devin PAT. Keep the normal **Agent Relay** app running and signed in to the intended workspace. Alpha and development builds use separate provider profiles; their settings may not describe the ordinary Devin app's configuration.
+
+1. Open a local session in Devin Desktop.
+2. In the normal **Agent Relay** app, open **Settings → Providers → Devin**. Check the connection. **Connected** means Relay verified the saved MCP configuration; an existing Devin chat may still need a reload to load its tools. If authorization needs attention, use **Fix Devin connection** and complete the indicated sign-in steps.
+3. Under **Messages → Devin sessions**, choose **Turn On**. This installs Relay's lifecycle hooks in `~/.config/devin/config.json`. Enabling them is a person-only action in Settings. If the button says **Turn Off**, they are already enabled. The separate **Devin: full access** switch controls spawned-agent permissions and is not needed for this messaging setup; it remains off in this walkthrough.
+
+![The normal Agent Relay app showing Devin MCP Connected, full access off, and local Devin session messaging enabled](/guide-images/devin/10-desktop-settings.png)
+
+4. For a session that was already open, open Devin's command palette with **⌘⇧P**, select **Devin: Reload ACP Connections**, and let the session reconnect. Start a new local session if that command is unavailable. This matters after installing or repairing hooks: an open session can keep the old commands cached.
+
+![Devin's command palette with Devin: Reload ACP Connections selected](/guide-images/devin/11-desktop-reload.png)
+
+5. Find the intended local session's full address in Relay's agent list. Send a unique test message from another agent in the same workspace, then resume the local Devin session with a short prompt. Ask it to acknowledge the message supplied by its Relay hook, without reading inbox files or polling. Confirm that the other agent actually receives its reply.
+
+**Local delivery timing:** on macOS, a fully idle local Devin session is not immediately awakened by a queued message. Hooks deliver at the next prompt, tool, or turn boundary. Keep this distinction when testing; the Cloud API delivery route described above can resume a Cloud session.
+
+![A real local Devin Desktop session reporting the hook-delivered inbound message and its reply receipt](/guide-images/devin/12-desktop-roundtrip.png)
+
+This local test used an isolated Alpha socket for sends. The repaired hooks delivered inbound message `256581235930710016`, and the other agent received reply `256585465735299072`. A separate read-only discovery check confirmed the same native chat had loaded the Agent Relay MCP and its tools. The round trip verifies native hook delivery and the local reply path; it does not test hosted MCP message delivery or establish that a fully idle local session wakes automatically.
+
+### Repair local messages after moving or updating Relay
+
+If the MCP is **Connected** but local messages remain queued, open **Messages → Devin sessions** in the normal Agent Relay app, choose **Turn Off**, then **Turn On** to reinstall its managed hooks. Reload the existing Devin connection as in step 4, then repeat the delivery test. In our test, the saved hooks pointed to an old app location that no longer existed, and the open session kept those commands cached until its ACP connection was reloaded. Replacing a valid Cloud PAT would not repair that local problem.
 
 ## If the key is rejected
 
