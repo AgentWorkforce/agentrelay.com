@@ -84,8 +84,9 @@ Terraform created, and add only what is missing:
   blocks here. Two roots must never declare the same database.
 
 **Keep every state in Cloud Storage.** If your state is only on one laptop,
-move it into the project's state bucket (step 4 of the install) before anyone
-else plans against the project:
+move it into the project's state bucket before anyone else plans against the
+project. Create and version the bucket first if it does not exist yet (the
+`gcloud storage buckets` commands at the start of step 4 of the install), then:
 
 ```sh
 P=foundation   # this root's own prefix: never one another root uses
