@@ -1223,12 +1223,24 @@
   width: 32px;
   color: var(--fg-muted);
   border-radius: 6px;
+  text-decoration: none;
 }
 
 .agentSetupActions svg {
   width: 15px;
   height: 15px;
   flex-shrink: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .agentSetupCopy:hover {
+    background: color-mix(in srgb, var(--primary) 88%, var(--fg));
+  }
+
+  .article .agentSetupDownload:hover {
+    color: var(--fg);
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+  }
 }
 
 .agentSetupCopy:focus-visible,
@@ -1287,6 +1299,15 @@
 
   .agentSetupActions {
     margin-left: 33px;
+  }
+
+  .agentSetupCopy,
+  .article .agentSetupDownload {
+    height: 44px;
+  }
+
+  .article .agentSetupDownload {
+    width: 44px;
   }
 }
 
