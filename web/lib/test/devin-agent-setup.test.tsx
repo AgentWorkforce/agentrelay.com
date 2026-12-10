@@ -20,6 +20,7 @@ describe('Devin agent-led setup', () => {
     expect(html).toContain('href="/prompts/devin-setup.md" download');
     expect(html).toContain('>Preview</summary>');
     expect(html).toContain('role="status"');
+    expect(html).toContain('tabindex="0" role="region" aria-label="Setup prompt text"');
     expect(html.indexOf('Copy prompt')).toBeLessThan(html.indexOf('Before you start'));
   });
 

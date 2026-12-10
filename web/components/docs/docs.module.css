@@ -1233,7 +1233,8 @@
 
 .agentSetupCopy:focus-visible,
 .agentSetupDownload:focus-visible,
-.agentSetupPreview summary:focus-visible {
+.agentSetupPreview summary:focus-visible,
+.agentSetupPreview pre:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
 }

@@ -50,7 +50,7 @@ export function AgentSetupPrompt({ guide }: { guide: AgentSetupGuide }) {
       </p>
       <details className={s.agentSetupPreview}>
         <summary>Preview</summary>
-        <pre>{setup.prompt}</pre>
+        <pre tabIndex={0} role="region" aria-label="Setup prompt text">{setup.prompt}</pre>
       </details>
     </aside>
   );
