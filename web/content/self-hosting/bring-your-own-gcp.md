@@ -77,9 +77,10 @@ Terraform created, and add only what is missing:
   database is kept). Leave out any database that does not exist.
 
   If another Terraform root already declares those databases, hand them over
-  without deleting them: delete their `google_sql_database` blocks from that
-  root, run `terraform state rm` on their addresses there, and check that its
-  `terraform plan` shows no database changes. Only then add the `import`
+  without deleting them: first run `terraform state rm` on their addresses in
+  that root, then delete their `google_sql_database` blocks there, and check
+  that its `terraform plan` shows no database changes. In the other order, an
+  apply between the two steps would destroy the databases. Only then add the `import`
   blocks here. Two roots must never declare the same database.
 
 **Keep every state in Cloud Storage.** If your state is only on one laptop,
@@ -87,7 +88,8 @@ move it into the project's state bucket (step 4 of the install) before anyone
 else plans against the project:
 
 ```sh
-printf 'terraform {\n  backend "gcs" {}\n}\n' > backend_override.tf
+if [ -e backend_override.tf ]; then echo "backend_override.tf exists: inspect it before replacing" >&2; else
+  printf 'terraform {\n  backend "gcs" {}\n}\n' > backend_override.tf; fi
 terraform init -migrate-state -backend-config="bucket=<project id>-tfstate" -backend-config="prefix=foundation"
 terraform plan   # must show no changes
 ```

@@ -259,7 +259,8 @@ image_mirror_repository = "agent-relay-mirror"   # step 5's registry, readable b
 labels = { app = "agent-relay" }
 EOF
 grep -n '<' terraform.tfvars
-printf 'terraform {\n  backend "gcs" {}\n}\n' > backend_override.tf
+if [ -e backend_override.tf ]; then echo "backend_override.tf exists: inspect it before replacing" >&2; else
+  printf 'terraform {\n  backend "gcs" {}\n}\n' > backend_override.tf; fi
 terraform init -backend-config="bucket=<project id>-tfstate" -backend-config="prefix=agent-relay"
 terraform plan -out tfplan
 terraform apply tfplan
