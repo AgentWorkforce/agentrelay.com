@@ -72,7 +72,15 @@ Terraform created, and add only what is missing:
   }
   ```
 
-  Repeat for `relaycast`, `hoopdb` and `relayhistory` as they exist.
+  Repeat for `relaycast` and `hoopdb`, and for `relayhistory` only on a
+  legacy install that still has it (the adopting root declares it so a legacy
+  database is kept). Leave out any database that does not exist.
+
+  If another Terraform root already declares those databases, hand them over
+  without deleting them: delete their `google_sql_database` blocks from that
+  root, run `terraform state rm` on their addresses there, and check that its
+  `terraform plan` shows no database changes. Only then add the `import`
+  blocks here. Two roots must never declare the same database.
 
 **Keep every state in Cloud Storage.** If your state is only on one laptop,
 move it into the project's state bucket (step 4 of the install) before anyone
@@ -143,7 +151,9 @@ gcloud dns managed-zones create <instance>-cloud-sql --visibility private \
 gcloud dns record-sets create <that DNS name> --zone <instance>-cloud-sql --type A --ttl 300 --rrdatas <private IP>
 ```
 
-**Done when:** from inside the cluster this prints `accepting connections`:
+**Done when:** from inside the cluster this prints `accepting connections`.
+The check pulls the PostgreSQL image from your mirror, so run it after step 5
+of the install has filled the mirror:
 
 ```sh
 P=pgcheck-$RANDOM

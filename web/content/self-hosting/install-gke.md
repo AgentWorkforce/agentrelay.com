@@ -84,7 +84,8 @@ PROJECT=<project id> REGION=<region> CLUSTER=<cluster> PROFILE=<profile> bash pr
 `SESSIONS_BUCKET`, `PUBSUB_TOPIC`, `PUBSUB_SUBSCRIPTION` and `ADMIN_SECRET`
 make it check those exact resources. Without them it reports those lines as
 `CHECK` when something exists that might be them, and `MISSING` when nothing
-of that kind exists at all. A read Google Cloud refuses is reported as `CHECK`,
+of that kind exists at all (for the admin secret: no secret with `admin` in
+its name). A read Google Cloud refuses is reported as `CHECK`,
 never `MISSING`. Review every `CHECK` line, and confirm with someone who can read the
 project before creating anything the script reports missing.
 
@@ -347,7 +348,9 @@ line prints a number above 10.
 `terraform output` line (there is no state to read), leave
 `image_mirror_repository` out of step 4, create the repository yourself, set
 `MIRROR_ROOT=$REGION-docker.pkg.dev/<project id>/<repository>`, and grant every
-node pool's service account `roles/artifactregistry.reader` on it.
+node pool's service account `roles/artifactregistry.reader` on it. Use the same
+`MIRROR_ROOT` in `settings.sh` in step 7, which otherwise assumes
+`agent-relay-mirror`.
 
 The release has eight images. A GKE install runs five of them (control API,
 dashboard, Relaycast, the sessions services and the PostgreSQL client); the
@@ -391,7 +394,7 @@ export ORG_NAME='<organization name>'
 export ADMIN_EMAIL=<first admin's email>
 export GCP_PROJECT_ID=<project id>
 export REGION=<region>
-export MIRROR_ROOT=<region>-docker.pkg.dev/<project id>/agent-relay-mirror
+export MIRROR_ROOT=<region>-docker.pkg.dev/<project id>/agent-relay-mirror   # the MIRROR_ROOT from step 5
 export NAMESPACE=agent-relay
 export HELM_RELEASE=agent-relay
 export STATIC_IP_NAME=agent-relay-ingress
@@ -632,8 +635,9 @@ curl -fsS -o /dev/null -w "dashboard %{http_code}\n" "https://$DOMAIN/"
 curl -s -o /dev/null -w "history %{http_code}\n" "https://history.$DOMAIN/v1/sessions"
 ```
 
-**Done when:** `Active`, then `api ok`, `cast ok`, `dashboard 200` and
-`history 401`.
+**Done when:** Public: `Active`, then `api ok`, `cast ok`, `dashboard 200`
+and `history 401`. Cloudflare and Internal: the hardening guide's check, then
+the same four endpoint results.
 
 **The Ingress can take 15 to 20 minutes to get its address** after step 11.
 The certificate can't leave `Provisioning` before that. To look:
@@ -663,7 +667,8 @@ warning still repeats, after about 20 minutes; then send us the events.
   above tell you whether the install is up.
 
 <!-- agent
-Poll the certificate status every 2 minutes for up to 60 minutes. Do not
+Public profile only (Cloudflare and Internal have no ManagedCertificate):
+poll the certificate status every 2 minutes for up to 60 minutes. Do not
 change the Ingress or ManagedCertificate while it provisions: a change restarts
 provisioning.
 -->
