@@ -33,8 +33,9 @@ comes up. The read-only
 lists what it can see. It verifies the sessions bucket and its grants, the
 admin secret and the Pub/Sub queue only when you name them (`SESSIONS_BUCKET`,
 `ADMIN_SECRET`, `PUBSUB_TOPIC`, `PUBSUB_SUBSCRIPTION`), and checks the
-Cloudflare origin certificate only when it can reach the cluster; otherwise it
-prints `CHECK`. A read that Google Cloud refuses is a `CHECK` too. Treat every
+Cloudflare origin certificate only when it can reach the cluster. Otherwise it
+prints `CHECK` when something that might qualify exists, and `MISSING` when
+nothing does. A read that Google Cloud refuses is a `CHECK` too. Treat every
 `CHECK` as unverified, and confirm a `MISSING` resource really is absent
 before creating it.
 
@@ -60,8 +61,18 @@ Terraform created, and add only what is missing:
   Memorystore and Pub/Sub, so use it only when your Terraform did not create
   those. Before applying, check that `terraform plan` shows no
   `google_sql_database_instance` and no `google_storage_bucket` to add; that
-  confirms the adoption. Databases that already exist on the instance are
-  imported first, as in the next paragraph.
+  confirms the adoption. Databases that already exist on the instance (for
+  example because `cloud-sql-setup.sh` already ran) are imported first: add one
+  block per existing database next to `terraform.tfvars`, then plan.
+
+  ```hcl
+  import {
+    to = google_sql_database.existing["relaycontrol"]
+    id = "projects/<project id>/instances/<instance name>/databases/relaycontrol"
+  }
+  ```
+
+  Repeat for `relaycast`, `hoopdb` and `relayhistory` as they exist.
 
 **Keep every state in Cloud Storage.** If your state is only on one laptop,
 move it into the project's state bucket (step 4 of the install) before anyone

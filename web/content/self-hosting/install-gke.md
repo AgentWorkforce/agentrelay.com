@@ -82,9 +82,10 @@ PROJECT=<project id> REGION=<region> CLUSTER=<cluster> PROFILE=<profile> bash pr
 
 `<profile>` is `public`, `cloudflare` or `internal`. Optional variables such as
 `SESSIONS_BUCKET`, `PUBSUB_TOPIC`, `PUBSUB_SUBSCRIPTION` and `ADMIN_SECRET`
-make it check those exact resources; without them it reports those lines as
-`CHECK`. A read Google Cloud refuses is also reported as `CHECK`, never
-`MISSING`. Review every `CHECK` line, and confirm with someone who can read the
+make it check those exact resources. Without them it reports those lines as
+`CHECK` when something exists that might be them, and `MISSING` when nothing
+of that kind exists at all. A read Google Cloud refuses is reported as `CHECK`,
+never `MISSING`. Review every `CHECK` line, and confirm with someone who can read the
 project before creating anything the script reports missing.
 
 <!-- agent
@@ -342,10 +343,11 @@ project nothing else grants that read, and every pull fails with `403` (step
 **Done when:** `MIRROR_ROOT` is not empty, eight `ok` lines, and the `grep -c`
 line prints a number above 10.
 
-**Using a registry Terraform doesn't manage?** Leave `image_mirror_repository`
-out of step 4, create the repository yourself, set
-`MIRROR_ROOT=$REGION-docker.pkg.dev/<project id>/<repository>`, and grant the
-node service account `roles/artifactregistry.reader` on it.
+**Skipped step 4, or using a registry Terraform doesn't manage?** Skip the
+`terraform output` line (there is no state to read), leave
+`image_mirror_repository` out of step 4, create the repository yourself, set
+`MIRROR_ROOT=$REGION-docker.pkg.dev/<project id>/<repository>`, and grant every
+node pool's service account `roles/artifactregistry.reader` on it.
 
 The release has eight images. A GKE install runs five of them (control API,
 dashboard, Relaycast, the sessions services and the PostgreSQL client); the
