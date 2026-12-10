@@ -85,8 +85,9 @@ Terraform created, and add only what is missing:
 
 **Keep every state in Cloud Storage.** If your state is only on one laptop,
 move it into the project's state bucket before anyone else plans against the
-project. Create and version the bucket first if it does not exist yet (the
-`gcloud storage buckets` commands at the start of step 4 of the install), then:
+project. First run the `gcloud storage buckets` commands at the start of step
+4 of the install: they create the bucket if it does not exist yet, and always
+turn on versioning. Then:
 
 ```sh
 P=foundation   # this root's own prefix: never one another root uses
