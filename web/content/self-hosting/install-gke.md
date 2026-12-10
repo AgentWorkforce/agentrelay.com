@@ -262,6 +262,7 @@ grep -n '<' terraform.tfvars
 # Writes the GCS backend override; stops if one exists without a gcs backend.
 if [ -e backend_override.tf ]; then grep -q 'backend "gcs"' backend_override.tf
 else printf 'terraform {\n  backend "gcs" {}\n}\n' > backend_override.tf; fi &&
+gcloud storage buckets describe gs://<project id>-tfstate --format='value(versioning_enabled)' | grep -qix true &&   # stops if versioning is off
 terraform init -backend-config="bucket=<project id>-tfstate" -backend-config="prefix=agent-relay" &&
 terraform plan -out tfplan &&
 terraform apply tfplan &&
@@ -396,7 +397,7 @@ export ORG_NAME='<organization name>'
 export ADMIN_EMAIL=<first admin's email>
 export GCP_PROJECT_ID=<project id>
 export REGION=<region>
-export MIRROR_ROOT=<region>-docker.pkg.dev/<project id>/agent-relay-mirror   # the MIRROR_ROOT from step 5
+export MIRROR_ROOT=<the MIRROR_ROOT from step 5, e.g. us-central1-docker.pkg.dev/my-project/agent-relay-mirror>
 export NAMESPACE=agent-relay
 export HELM_RELEASE=agent-relay
 export STATIC_IP_NAME=agent-relay-ingress

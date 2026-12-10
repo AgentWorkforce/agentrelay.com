@@ -72,9 +72,9 @@ Terraform created, and add only what is missing:
   }
   ```
 
-  Repeat for `relaycast` and `hoopdb`, and for `relayhistory` only on a
-  legacy install that still has it (the adopting root declares it so a legacy
-  database is kept). Leave out any database that does not exist.
+  Repeat for `relaycast`, `hoopdb` and `relayhistory`, for each one that
+  exists on the instance (this root creates all four on a fresh install).
+  Omit any database that does not exist.
 
   If another Terraform root already declares those databases, hand them over
   without deleting them: first run `terraform state rm` on their addresses in
@@ -91,9 +91,17 @@ else plans against the project:
 # Writes the GCS backend override; stops if one exists without a gcs backend.
 if [ -e backend_override.tf ]; then grep -q 'backend "gcs"' backend_override.tf
 else printf 'terraform {\n  backend "gcs" {}\n}\n' > backend_override.tf; fi &&
-terraform init -migrate-state -backend-config="bucket=<project id>-tfstate" -backend-config="prefix=foundation" &&
+P=foundation   # one prefix per root, never shared
+[ -z "$(gcloud storage ls "gs://<project id>-tfstate/$P/" 2>/dev/null)" ] &&   # stops if that prefix already holds a state
+terraform init -migrate-state -backend-config="bucket=<project id>-tfstate" -backend-config="prefix=$P" &&
 terraform plan   # must show no changes
 ```
+
+If the snippet stops at the first line, the root already has a
+`backend_override.tf` for other settings: add `backend "gcs" {}` inside its
+`terraform` block yourself, keep the rest, and run it again. If it stops at
+the prefix check, choose another prefix: migrating two roots into one prefix
+replaces the first root's state.
 
 If the state file is lost, write `import` blocks for every resource your code
 declares and run `terraform plan` against a new state in the bucket. Apply only
