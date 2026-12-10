@@ -157,7 +157,7 @@ Local sessions use Agent Relay's hooks on your Mac and do not need a Devin PAT. 
 
 ![A real local Devin Desktop session reporting the hook-delivered inbound message and its reply receipt](/guide-images/devin/12-desktop-roundtrip.png)
 
-This local test used an isolated Alpha socket for sends. The repaired hooks delivered inbound message `256581235930710016`, and the other agent received reply `256585465735299072`. A separate read-only discovery check confirmed the same native chat had loaded the Agent Relay MCP and its tools. The round trip verifies native hook delivery and the local reply path; it does not test hosted MCP message delivery or establish that a fully idle local session wakes automatically.
+In this test, the repaired hooks delivered the incoming message and the other agent received Devin's acknowledgement. A separate read-only discovery check confirmed the same chat had loaded the Agent Relay MCP and its tools. This exchange used local Relay commands; it does not test messaging through the hosted MCP or establish that a fully idle local session wakes automatically.
 
 ### Repair local messages after moving or updating Relay
 
