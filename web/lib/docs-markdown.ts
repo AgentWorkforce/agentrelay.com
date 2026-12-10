@@ -1,4 +1,5 @@
 import matter from 'gray-matter';
+import { getAgentSetupPrompt } from './agent-setup-prompts';
 import { connectionDescription, connectionMarkdown, connectionMarkdownPath, connectionTitle, getAgentConnections } from './agent-connections';
 
 import { readContentFile } from './content-store';
@@ -100,6 +101,13 @@ function renderIntegrationGrid(): string {
 
 export function renderMarkdownBody(content: string): string {
   let output = content;
+
+  output = output.replace(/<AgentSetupPrompt\s+guide="([^"]+)"\s*\/>/g, (_match, guide: string) => {
+    const setup = getAgentSetupPrompt(guide);
+    return setup
+      ? `\n**${setup.title}**\n\n${setup.description}\n\n[Download setup prompt](${absoluteUrl(setup.downloadPath)})\n\n\`\`\`text\n${setup.prompt}\n\`\`\`\n`
+      : '';
+  });
 
   output = output.replace(/<CodeGroup>\s*/g, '');
   output = output.replace(/\s*<\/CodeGroup>/g, '');
