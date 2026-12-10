@@ -1,5 +1,6 @@
 import type React from 'react';
 
+import { AgentSetupPrompt } from './AgentSetupPrompt';
 import { BannerLink } from './BannerLink';
 import { Card } from './Card';
 import { CardGroup } from './CardGroup';
@@ -33,6 +34,7 @@ function HeadingWithId(level: 2 | 3) {
 
 /** Component map shared by every MDX docs renderer (Agent Relay + product sections). */
 export const mdxComponents = {
+  AgentSetupPrompt,
   CodeGroup,
   Card,
   CardGroup,
