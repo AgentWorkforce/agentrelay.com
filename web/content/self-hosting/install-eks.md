@@ -615,24 +615,42 @@ which is why the `rollout status` check comes last.
 
 ## 14. Create the load balancer
 
+Internet-facing (reachable from anywhere) is the default. For a load balancer
+reachable only inside your network (VPN, Direct Connect or peering), set
+`ALB_SCHEME=internal`:
+
 ```sh
+ALB_SCHEME=internet-facing   # or internal
 cd "$INFRA"
 EKS_ALB_DOMAIN="$DOMAIN" EKS_ALB_CERT_ARN="$CERT_ARN" EKS_ALB_INGEST=true \
-  scripts/selfhost/eks-alb-ingress.sh agent-relay > "$INSTALL_DIR/ingress.yaml"
+EKS_ALB_SCHEME="$ALB_SCHEME" \
+  scripts/selfhost/eks-alb-ingress.sh --apply agent-relay
 cd "$INSTALL_DIR"
-kubectl apply -f ingress.yaml
-sleep 60; kubectl -n agent-relay get ingress agent-relay -o jsonpath='{.status.loadBalancer.ingress[0].hostname}{"\n"}'
 ```
 
-For an internal load balancer, change `internet-facing` to `internal` in
-`ingress.yaml` before `kubectl apply`.
+It checks that every Service the load balancer routes to exists, applies the
+Ingress, waits for the load balancer, then waits (up to 10 minutes) until every
+backend has a target group and every target in it is `healthy`. To limit who
+can reach it, also set `EKS_ALB_INBOUND_CIDRS` to your source ranges
+(comma-separated, e.g. `10.0.0.0/8,192.168.0.0/16`).
 
-**Done when:** it prints a hostname ending in `elb.amazonaws.com`. If it's
-empty, run the last line again.
+**Done when:** it prints `PASS ALB address ...elb.amazonaws.com` and
+`PASS every backend has a target group and every target is healthy`. Note the
+hostname for step 15.
+
+- **`FAIL backend Service ... does not exist`:** nothing was applied. Check
+  step 11 finished (`kubectl -n agent-relay get svc`), then run it again.
+- **`FAIL target group ...: unhealthy` or `no targets`:** a pod behind it isn't
+  ready. `kubectl -n agent-relay get pods`, fix the pod, then run the same
+  command with `--verify` instead of `--apply`.
+- **`FAIL can't list load balancers`:** your AWS login lacks
+  `elasticloadbalancing:Describe*`. Check the target groups in the EC2 console
+  instead.
 
 <!-- agent
 ASK THE HUMAN whether the load balancer is internet-facing or internal before
-kubectl apply.
+running --apply. Changing the scheme later creates a new load balancer with a
+new hostname.
 -->
 
 ## 15. Point DNS at it and check (DNS owner)
