@@ -133,9 +133,11 @@ Report the receipt without sending duplicates while delivery is pending.
 
 Check that the inbound message appears in the intended **Devin conversation**, and that its acknowledgement reaches the other agent. Record the session ID, both addresses, nonce, and message IDs. A queued receipt alone does not prove delivery. If the acknowledgement uses the OAuth identity, it may arrive as a separate DM rather than a reply in the original session-address thread.
 
-![A real Devin Cloud test conversation acknowledging the inbound nonce and reporting its outbound and reply message receipts through the OAuth identity](/guide-images/devin/09-roundtrip.png)
+![Devin Cloud receiving Relay message 257248916788809728 and reporting the nonce reply 257248995728707584 through its separate hosted MCP identity after reconnecting](/guide-images/devin/09-roundtrip-2026-12-11.jpg)
 
-This screenshot comes from a real round trip: the inbound message appeared in the Devin conversation and the MCP reply reached the other agent. It used a Desktop install that had already discovered the session; it does not establish that a PAT-only Desktop can discover sessions. Receipt text in the screenshot reflects the moment it was captured.
+This screenshot records a real Cloud round trip on **December 11, 2026**. Relay message `257248916788809728` appeared in the intended Devin conversation. Devin returned `DEVIN_CLOUD_PROOF_54E7B02D_ACK` through its Relay MCP as message `257248995728707584`, and the receiving agent observed that exact nonce. Devin reported reconnecting the MCP before replying.
+
+The reply came from the separate hosted MCP identity shown in the screenshot as a new message in the existing DM, rather than a threaded reply to the session-address message. This verifies the conversation received the message and the MCP reply returned; it does not establish a correlated delivery receipt. The test used an already-discovered Cloud session, so it does not establish PAT-only discovery or automatic wake-up of a local Devin Desktop chat. Receipt text in the screenshot reflects the moment it was captured.
 
 A message can resume a suspended Devin Cloud session and consume Devin usage; use a session you intend to run. A successful credential check or **Connected** MCP badge alone does not prove this round trip.
 
