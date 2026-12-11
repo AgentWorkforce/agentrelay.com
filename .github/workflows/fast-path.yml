@@ -1,17 +1,18 @@
 # Fast path: run the PR checks (recommended-flow pins, setup-skill drift,
 # tests, typecheck, lint, build) on GitHub-hosted runners, and optionally
-# deploy. Anyone with write access (people or agents) may start it; nothing
-# runs until Khaliq approves the fast-path environment. Deploys run only for a
-# commit already on main: - `deploy` mirrors deploy.yml's web deploy (OpenNext
-# build, populateCache,   wrangler deploy). The best-effort IndexNow ping and
-# its snapshot commit to   main are left to the normal deploy. -
-# `deploy_router` mirrors deploy-router.yml and runs after the web deploy of
-# the same commit, so the router never ships ahead of its pages. Each deploy
-# joins the normal workflow's concurrency group and the web deploy ships only
-# the current tip of main, so a fast deploy never races or rolls back a normal
-# one. Nothing is published and no channel tags move. It never saves to a
-# cache that normal CI or release workflows restore: no setup-node `cache:` is
-# used.
+# deploy. Anyone with write access may start the workflow. The first job
+# requires Khaliq's approval through the fast-path environment.
+# Deploys run only for a commit already on main:
+# - `deploy` mirrors deploy.yml's web deploy (OpenNext build, populateCache,
+#   wrangler deploy). The best-effort IndexNow ping and its snapshot commit to
+#   main are left to the normal deploy.
+# - `deploy_router` mirrors deploy-router.yml and runs after the web deploy of
+#   the same commit, so the router never ships ahead of its pages.
+# Each deploy joins the normal workflow's concurrency group and the web deploy
+# ships only the current tip of main, so a fast deploy never races or rolls
+# back a normal one. Nothing is published and no channel tags move.
+# It never saves to a cache that normal CI or release workflows restore: no
+# setup-node `cache:` is used.
 name: fast-path
 run-name: fast-path ${{ inputs.ref }} (${{ inputs.reason }})
 on:
