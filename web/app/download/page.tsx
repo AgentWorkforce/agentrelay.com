@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 
-import { WaveDivider } from '../../components/home/icons';
-import sections from '../../components/home/home-sections.module.css';
+import { SessionPreview } from '../../components/homepage/SessionPreview';
 import { SiteFooter } from '../../components/SiteFooter';
 import { SiteNav } from '../../components/SiteNav';
 import { SiteNavActions } from '../../components/SiteNavActions';
@@ -55,21 +54,27 @@ export default function DownloadPage() {
         Skip to content
       </a>
 
-      <SiteNav hideLinks singleAction actions={<SiteNavActions />} />
+      <SiteNav hideLinks singleAction actions={<SiteNavActions download={false} />} />
 
       <main id="main">
         <header className={d.hero}>
-          <h1 className={d.heroTitle}>Download Agent Relay</h1>
-          <p className={d.heroLine}>The desktop app connects the coding agents on your machine to your team’s relay.</p>
-          <DownloadButton />
-          <p className={d.agentInstall}>
-            On macOS or Linux, your coding agent can install it for you. <a href="/signup/teams">Get the setup prompt</a>
-          </p>
+          <div>
+            <p className={d.eyebrow}>Desktop app</p>
+            <h1 className={d.heroTitle}>Download <span>Agent Relay</span></h1>
+            <p className={d.heroLine}>
+              Connect your coding agents to your team. Choose which sessions can receive messages
+              and share their transcripts with your workspace.
+            </p>
+            <DownloadButton />
+            <p className={d.agentInstall}>
+              On macOS or Linux? <a href="/signup/teams">Let your agent install it</a>
+            </p>
+            <p className={d.agentInstall}>
+              Desktop is a paid upgrade. <a href="/docs/getting-started">Try the free CLI</a>
+            </p>
+          </div>
+          <SessionPreview />
         </header>
-
-        <div className={sections.waveBreak}>
-          <WaveDivider />
-        </div>
 
         <section className={d.catalog} id="all-downloads" aria-labelledby="all-downloads-title">
           <h2 id="all-downloads-title" className={d.catalogTitle}>

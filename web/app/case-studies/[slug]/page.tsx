@@ -287,13 +287,6 @@ export default async function CaseStudyPage({ params }: PageProps) {
           <p className={styles.postHeroDek}>{study.frontmatter.description}</p>
         </div>
       </section>
-      <div className={styles.postWaveDivider} aria-hidden="true">
-        <svg viewBox="0 0 1200 80" fill="none" preserveAspectRatio="none">
-          <path d="M0 0H1200V18C986 58 826 24 624 46C404 70 228 34 0 60V0Z" />
-          <path d="M-80 34C170 58 372 54 612 40C858 26 1018 20 1280 42" />
-          <path d="M-80 48C184 70 384 66 632 52C878 38 1036 34 1280 56" />
-        </svg>
-      </div>
 
       <main className={styles.postShell}>
         <script
@@ -342,13 +335,6 @@ export default async function CaseStudyPage({ params }: PageProps) {
 
       {otherStudies.length > 0 && (
         <section className={styles.articleFooter} aria-labelledby="more-case-studies-heading">
-          <div className={styles.articleFooterWave} aria-hidden="true">
-            <svg viewBox="0 0 1200 80" fill="none" preserveAspectRatio="none">
-              <path d="M0 0H1200V18C986 58 826 24 624 46C404 70 228 34 0 60V0Z" />
-              <path d="M-80 34C170 58 372 54 612 40C858 26 1018 20 1280 42" />
-              <path d="M-80 48C184 70 384 66 632 52C878 38 1036 34 1280 56" />
-            </svg>
-          </div>
           <div className={styles.articleFooterInner}>
             <div className={styles.articleFooterHeader}>
               <h2 id="more-case-studies-heading" className={styles.listTitle}>

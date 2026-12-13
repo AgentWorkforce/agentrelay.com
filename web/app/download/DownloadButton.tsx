@@ -1,9 +1,15 @@
 'use client';
 
+import { usePostHog } from '@posthog/next';
+
+import { DESKTOP_OS_ICONS } from '../../components/home/icons';
+import { captureDesktopDownload } from '../../lib/desktop-download-analytics';
 import {
   alternateDesktopAsset,
   type DesktopPlatform,
+  DESKTOP_OS_NAMES,
   desktopAssetUrl,
+  desktopStartHref,
   primaryDesktopAsset,
 } from '../../lib/desktop-downloads';
 import { useDesktopPlatform } from '../../lib/use-desktop-platform';
@@ -19,6 +25,7 @@ const EVERY_PLATFORM: readonly DesktopPlatform[] = [
 /** Leads with the build for the visitor's OS and architecture. */
 export function DownloadButton() {
   const platform = useDesktopPlatform();
+  const ph = usePostHog();
 
   if (!platform) {
     return (
@@ -26,10 +33,12 @@ export function DownloadButton() {
         <div className={s.choices}>
           {EVERY_PLATFORM.map((choice) => {
             const asset = primaryDesktopAsset(choice);
+            const Icon = DESKTOP_OS_ICONS[choice.os];
             return (
               <a key={asset.file} className={`btn btn-secondary ${s.choice}`} href={desktopAssetUrl(asset.file)}>
-                {asset.label}
-                <span className={s.choiceKind}>{asset.kind}</span>
+                <Icon size={19} />
+                {DESKTOP_OS_NAMES[choice.os]}
+                <span className={s.choiceKind}>{choice.os === 'macos' ? 'Apple silicon' : choice.arch}</span>
               </a>
             );
           })}
@@ -46,7 +55,11 @@ export function DownloadButton() {
 
   return (
     <div className={s.actions}>
-      <a className={`btn btn-primary ${s.primary}`} href={desktopAssetUrl(asset.file)}>
+      <a
+        className={`btn btn-primary ${s.primary}`}
+        href={desktopStartHref(asset.file)}
+        onClick={() => captureDesktopDownload(ph, 'clicked', asset, { placement: 'hero' })}
+      >
         Download for {asset.label}
       </a>
       <p className={s.heroNote}>

@@ -13,8 +13,8 @@ export async function GET() {
       bodyFamily={bodyFamily}
       eyebrow="Enterprise"
       headingFamily={headingFamily}
-      subtitle="We design, deploy, and support coordinated AI agent teams around your systems, security, and data boundaries."
-      title="Agent teams that deliver outcomes"
+      subtitle="Coordinate work across tools and machines on Relay Cloud or your own infrastructure."
+      title="Connect agents across teams"
     />,
     {
       ...OG_SIZE,

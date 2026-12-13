@@ -78,20 +78,10 @@ export default function CaseStudiesIndexPage() {
 
         <section className={styles.blogHero}>
           <div className={styles.blogHeroInner}>
-            <h1 className={styles.blogTitle}>Teams putting their agents to work</h1>
-            <p className={styles.blogSubtitle}>
-              How real teams run their coding agents on Agent Relay — the workflows they built, what changed,
-              and the results in their own words.
-            </p>
+            <h1 className={styles.blogTitle}>Customer stories</h1>
+            <p className={styles.blogSubtitle}>How teams connect their agents across tools and machines, and what changes when they do.</p>
           </div>
         </section>
-        <div className={styles.blogWaveDivider} aria-hidden="true">
-          <svg viewBox="0 0 1200 80" fill="none" preserveAspectRatio="none">
-            <path d="M0 0H1200V18C986 58 826 24 624 46C404 70 228 34 0 60V0Z" />
-            <path d="M-80 34C170 58 372 54 612 40C858 26 1018 20 1280 42" />
-            <path d="M-80 48C184 70 384 66 632 52C878 38 1036 34 1280 56" />
-          </svg>
-        </div>
 
         {studies.length > 0 ? (
           <section

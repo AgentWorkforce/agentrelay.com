@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 
 import { CodexColor } from '../CodexColor';
-import { ClaudeCodeColor, Cursor, Grok, HermesAgent, MuseColor, OpenClawColor, OpenCode } from '../brand-icons';
+import { ClaudeLogo } from '../AgentToolLogos';
+import { Cursor, Grok, HermesAgent, MuseColor, OpenClawColor, OpenCode } from '../brand-icons';
 
 export type AgentTool =
   | 'claude'
@@ -74,7 +75,7 @@ function AntigravityMark() {
 
 /** Every agent tool we show, with its name and logo. Logos size to their container. */
 export const AGENT_TOOLS: Record<AgentTool, { name: string; logo: ReactNode }> = {
-  claude: { name: 'Claude Code', logo: <ClaudeCodeColor /> },
+  claude: { name: 'Claude Code', logo: <ClaudeLogo /> },
   codex: { name: 'Codex', logo: <CodexColor /> },
   conductor: { name: 'Conductor', logo: <ConductorMark /> },
   cursor: { name: 'Cursor', logo: <Cursor /> },

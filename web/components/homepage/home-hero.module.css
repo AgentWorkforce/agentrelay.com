@@ -1,60 +1,274 @@
-.hero.hero {
-  --investor-strip-padding-top: 6rem;
-  padding-top: 28px;
-  padding-bottom: 24px;
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 85%, #0a2250, transparent 63%), #030712;
+  padding-top: clamp(124px, 9.6vw, 172px);
 }
 
-.hero .copy {
-  padding-top: 64px;
+/* Small, distant points of light carry the horizon up behind the copy. */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    radial-gradient(1px 1px at 18% 36%, #b4d6ff9c, transparent),
+    radial-gradient(1px 1px at 70% 13%, #b0d6ff80, transparent),
+    radial-gradient(1.5px 1.5px at 49% 82%, #bddaff87, transparent);
+  background-size: 183px 236px, 295px 167px, 473px 327px;
+  mask-image: linear-gradient(90deg, #000, #0002 50%, #000);
 }
 
-.hero .content {
-  gap: 28px;
+.content { position: relative; z-index: 1; padding-inline: 16px; text-align: center; }
+.content h1 {
+  font: 565 clamp(4rem, 6.15vw, 7rem)/1.045 var(--font-heading), sans-serif;
+  letter-spacing: -.065em;
+  word-spacing: .025em;
+  color: #fff;
+  margin: 0;
+}
+.content h1 span {
+  display: block;
+  background: linear-gradient(178deg, #f7fbff 13%, #a1cbf8 92%);
+  background-clip: text;
+  color: transparent;
 }
 
-.hero .actions {
-  margin-top: 24px;
-}
-
-.hero .copy h1 {
-  font-size: clamp(42px, 6.2vw, 92px);
-  font-weight: 500;
-}
-
-.hero .copy p {
-  max-width: 44ch;
-  margin-top: 16px;
+.content > p {
+  max-width: 33em;
+  margin: 23px auto 0;
+  color: #becce2;
+  font-size: clamp(1.125rem, 1.4vw, 1.35rem);
+  line-height: 1.55;
+  letter-spacing: -.015em;
   text-wrap: balance;
 }
+.actions {
+  margin-top: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.book {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  border-radius: var(--r-sm);
+  padding: 0 23px;
+  font-size: 1rem;
+  letter-spacing: -.015em;
+  font-weight: 540;
+  color: #f6f9ff;
+  background: linear-gradient(#ffffff10, #ffffff05);
+  box-shadow: inset 0 1px #ffffff0b;
+  border: 1px solid #a4c8ff52;
+  transition: background-color .2s, border-color .2s, transform .2s;
+}
+.book:hover { background-color: #18315a; border-color: #8dbbf3; transform: translateY(-2px); }
+.book:active { transform: translateY(1px); }
 
-@media (max-width: 600px) {
-  .hero.hero {
-    --investor-strip-padding-top: 4.5rem;
-    padding-top: 16px;
-    padding-bottom: 16px;
-  }
+.scene {
+  position: relative;
+  height: clamp(292px, 22.7vw, 400px);
+  isolation: isolate;
+}
+.scene > img {
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  height: 142%;
+  top: -20%;
+  object-fit: cover;
+  object-position: center 34%;
+  mask-image: linear-gradient(transparent, black 30%, black 59%, transparent 84%);
+  z-index: -1;
+}
+.scene::before {
+  position: absolute;
+  content: '';
+  inset: 50% 0 0;
+  background: linear-gradient(transparent, var(--night));
+  z-index: -2;
+}
+.network {
+  position: absolute;
+  width: min(53%, 880px);
+  top: 13%;
+  height: 57%;
+  left: 50%;
+  translate: -50% 0;
+}
+.route {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: #b6e1ffba;
+  stroke-width: 1;
+  filter: drop-shadow(0 0 5px #187eff);
+}
+.route path { vector-effect: non-scaling-stroke; }
+.route .pulse {
+  stroke-dasharray: .07 .93;
+  stroke-dashoffset: -.28;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke: white;
+  filter: drop-shadow(0 0 4px #65d7ff);
+}
+/* These distant routes sit below the two interactive messages. */
+.branches { stroke: #8aceff55; stroke-width: .85; }
+.branches circle { stroke: #83bfff44; stroke-width: 8; fill: #c9edff; paint-order: stroke; }
+.hub {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at top, #214780, #081831 82%);
+  border: 1px solid #b9deff99;
+  box-shadow: 0 0 0 5px #85c3ff13, 0 0 30px #3285ff91, inset 0 0 8px #7bbaff4d;
+}
+.hub svg { width: 54%; height: auto; color: #c9ecff; }
+.question, .answer {
+  position: absolute;
+  bottom: 0;
+  width: 0;
+  display: flex;
+  justify-content: center;
+}
+.answer { right: 0; }
+.question::after, .answer::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: 9px;
+  height: 9px;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 0 5px #96caff46, 0 0 0 11px #96caff1f, 0 0 20px 6px #408fff;
+}
+.message {
+  position: relative;
+  flex: none;
+  margin-bottom: 29px;
+  width: 286px;
+  padding: 16px 20px 18px;
+  color: #edf4ff;
+  text-align: left;
+  font-size: .98rem;
+  letter-spacing: -.016em;
+  line-height: 1.42;
+  background: linear-gradient(135deg, #122849e8, #060e1cf2);
+  backdrop-filter: blur(14px);
+  border: 1px solid #a3c5ff55;
+  border-radius: var(--r-md);
+  box-shadow: 0 12px 25px #0006, inset 0 1px #ffffff12;
+}
+.answer .message { border-radius: var(--r-md-in); }
+.message::after {
+  position: absolute;
+  content: '';
+  top: 100%;
+  height: 24px;
+  left: 50%;
+  width: 1px;
+  background: #c8e5ffb8;
+}
+.agent, .agent label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.agent {
+  font-size: .95rem;
+  letter-spacing: -.01em;
+  font-weight: 600;
+  color: white;
+  margin-bottom: 9px;
+}
+.agent label {
+  position: relative;
+  border-radius: 6px;
+  padding: 6px;
+  margin: -6px;
+  transition: background .2s;
+}
+.agent label:hover { background: #aacaff1a; }
+.agent label:focus-within { outline: 2px solid var(--focus-ring); }
+.agent select {
+  position: absolute;
+  inset: -6px 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.agent label svg:first-child { color: #bcddff; width: 21px; height: 21px; }
+.agent svg[fill="none"]:first-child path { fill: #ff976b; }
+.agent label svg:last-of-type { color: #aac8e9; }
+.agent > span {
+  margin-left: auto;
+  font-size: .8rem;
+  font-weight: 450;
+  color: #a8bcd9;
+}
+.message code { font: .92em var(--font-geist-mono), monospace; color: #a8dbff; }
 
-  .hero .copy {
-    padding-top: 48px;
-  }
+@media (prefers-reduced-motion: no-preference) {
+  .route .pulse { animation: relay 1.85s ease-in-out 2 alternate; }
+  .message p { animation: arrive .42s var(--ease-out-expo) backwards; }
+  .answer p { animation-delay: .65s; }
+}
+@keyframes relay {
+  0%, 4% { stroke-dashoffset: .07; }
+  80%, 100% { stroke-dashoffset: -1; }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
 
-  .hero .content {
-    gap: 24px;
-  }
-
-  .hero .actions {
-    margin-top: 20px;
-  }
-
-  .hero .copy h1 {
-    font-size: 8.2vw;
-  }
+@media (max-width: 970px) {
+  .network { width: 57%; }
+  .hero { padding-top: 118px; }
+  .message { width: 246px; font-size: .89rem; padding: 13px 15px; }
+  .agent { font-size: .86rem; }
+  .agent > span { font-size: .73rem; }
 }
 
-/* Wide enough for "Download for Windows" and its logo, so swapping from the
-   placeholder label to the visitor's OS never changes the button's width. */
-@media (min-width: 601px) {
-  .downloadCta {
-    min-width: 17.5rem;
-  }
+@media (max-width: 720px) {
+  .hero { padding-top: 110px; }
+  .content h1 { font-size: min(10.45vw, 3.9rem); line-height: 1.1; }
+  .content > p { font-size: 1.05rem; max-width: 25em; margin-top: 19px; }
+  .actions { margin-top: 25px; gap: 10px; }
+  .book { min-height: 50px; gap: 7px; padding-inline: 15px; font-size: .91rem; }
+  .scene { height: 276px; }
+  .network { width: 50%; height: 60%; top: 12%; }
+  .message { width: 45vw; max-width: 235px; min-width: 0; font-size: .85rem; padding: 12px; margin-bottom: 22px; }
+  .agent { margin-bottom: 8px; }
+  .agent label { gap: 4px; }
+  .hub { width: 36px; }
+  .agent label svg:first-child { height: 17px; width: 17px; }
+  .agent > span { display: none; }
+  .message code { font-size: .9em; }
+  .message::after { height: 18px; }
+}
+@media (max-width: 480px) {
+  .message { min-height: 97px; text-wrap: balance; }
+  .branches { display: none; }
+}
+@media (max-width: 365px) {
+  .book { padding-inline: 10px; font-size: .817rem; }
+  .message { padding: 11px 8px; font-size: .75rem; min-height: 85px; }
+  .agent { font-size: .76rem; }
+}
+@media (forced-colors: active) {
+  .content h1 span { color: CanvasText; }
 }

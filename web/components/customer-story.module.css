@@ -1,0 +1,50 @@
+.story {
+  width: min(88%, 1130px);
+  margin-inline: auto;
+  border-block: 1px solid var(--line);
+  background: radial-gradient(ellipse at 50% 112%, #18438152, transparent 63%);
+  padding: clamp(60px, 7vw, 100px) 0 clamp(48px, 5vw, 76px);
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  align-items: center;
+  gap: 60px 8%;
+}
+.copy p {
+  color: var(--primary);
+  font: 500 .86rem var(--font-geist-mono), monospace;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.copy h2 {
+  margin: 18px 0;
+  font: 560 clamp(2.15rem, 3.5vw, 3.15rem)/1.13 var(--font-heading), sans-serif;
+  letter-spacing: -.055em;
+}
+.copy a { display: inline-flex; align-items: center; gap: 8px; color: var(--primary); min-height: 44px; font-weight: 550; }
+.copy a:hover { color: white; }
+.story blockquote { font-size: clamp(1.26rem, 1.8vw, 1.65rem); letter-spacing: -.033em; line-height: 1.52; }
+.story figcaption { display: flex; align-items: center; gap: 14px; margin-top: 24px; font-weight: 580; }
+.story figcaption span { display: block; font-size: .9rem; font-weight: 430; color: var(--fg-muted); }
+.story img { border-radius: 50%; object-fit: cover; background: var(--surface); }
+.story dl { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); }
+.story dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 10px; padding-right: 24px; }
+.story dl div + div { border-left: 1px solid var(--line); padding-left: clamp(20px, 5vw, 72px); }
+.story dt { color: var(--fg-muted); font-size: .95rem; line-height: 1.5; max-width: 26ch; }
+.story dd { font: 520 clamp(2rem, 3.4vw, 3.2rem)/1.1 var(--font-heading), sans-serif; color: #b6dcff; letter-spacing: -.055em; }
+@media (max-width: 800px) {
+  .story { grid-template-columns: 1fr; gap: 28px; }
+  .copy h2 { margin-bottom: 8px; }
+}
+@media (max-width: 600px) {
+  .story dl { grid-template-columns: 1fr; }
+  .story dl div, .story dl div + div {
+    padding: 16px 0;
+    border: none;
+    border-top: 1px solid var(--line);
+    flex-direction: row-reverse;
+    justify-content: start;
+    align-items: center;
+  }
+  .story dd { min-width: 43%; font-size: clamp(1.5rem, 7vw, 2rem); }
+  .story dt { font-size: .88rem; }
+}

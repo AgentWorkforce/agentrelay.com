@@ -1,0 +1,132 @@
+import { expect, test } from '@playwright/test';
+
+test('visitors can copy the local setup command and return to the homepage', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text: string) => { document.body.dataset.copied = text; } },
+    });
+  });
+  await page.goto('/');
+  const start = page.getByRole('link', { name: 'Get started free' }).first();
+  await start.click();
+  const dialog = page.getByRole('dialog', { name: 'Connect two agents' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Copy setup command' }).click();
+  await expect(dialog.getByRole('status')).toContainText('Copied');
+  await expect(page.locator('body')).toHaveAttribute('data-copied', 'npx -y agent-relay init');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(start).toBeFocused();
+  await expect(page.getByRole('main').getByRole('link', { name: 'Book a demo' }).first()).toHaveAttribute('href', '/will');
+});
+
+test('demo illustrates coordination and per-session control without connecting live agents', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'How it works' }).click();
+  await expect(page).toHaveURL(/#demo$/);
+  for (const [name, reply] of [
+    ['Review a pull request', 'Review complete'],
+    ['Avoid a merge conflict', 'Changes coordinated'],
+    ['Unblock a teammate', 'API change confirmed'],
+  ]) {
+    const choice = page.getByRole('button', { name });
+    await choice.click();
+    await expect(choice).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('region', { name: 'Demo: ' + name })).toContainText(reply);
+  }
+  const toggle = page.getByRole('switch', { name: 'Reporting dashboard receives messages' });
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await expect(page.getByRole('status')).toContainText('3 of 3 sessions');
+});
+
+test('mobile visitors can find enterprise and docs, then close the menu with Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  await menu.click();
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  await expect(nav.getByRole('link', { name: 'Enterprise' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Docs' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+});
+
+test('the agent pairing and hosted instructions work without a live workspace', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text: string) => { document.body.dataset.copied = text; } },
+    });
+  });
+  await page.goto('/');
+  await page.getByRole('combobox', { name: 'Sending agent' }).selectOption({ label: 'Codex' });
+  await page.getByRole('combobox', { name: 'Replying agent' }).selectOption({ label: 'OpenCode' });
+  await expect(page.getByText('Did checkout pass on mobile?')).toBeVisible();
+  await expect(page.getByText('Yes, on iOS and Android.')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Get started free' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Connect two agents' });
+  await dialog.getByRole('button', { name: 'With a teammate' }).click();
+  await expect(dialog).toContainText('Invite your teammate privately');
+  await dialog.getByRole('button', { name: 'Copy setup command' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-copied', 'npx -y agent-relay init --hosted');
+  await dialog.getByRole('button', { name: 'On my machine' }).click();
+  await expect(dialog.getByRole('status')).toBeEmpty();
+  await expect(dialog).not.toContainText('--hosted');
+});
+
+test('buyers can compare deployments, verify the case study and find the setup guide', async ({ page }) => {
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  await nav.getByRole('link', { name: 'Enterprise' }).click();
+  await expect(page).toHaveURL(/\/enterprise$/);
+  await expect(page.getByRole('link', { name: 'Book a demo' }).first()).toHaveAttribute('href', '/will');
+  await page.getByRole('link', { name: 'Compare deployments' }).click();
+  await expect(page).toHaveURL(/#deployment$/);
+  await page.getByText('Can we run Relay in our private cloud?').click();
+  await expect(page.getByText('The full Cloud product', { exact: false })).toBeVisible();
+  await page.getByRole('link', { name: 'Read the case study' }).click();
+  await expect(page).toHaveURL(/\/case-studies\/pomerado$/);
+  await nav.getByRole('link', { name: 'Download', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Download Agent Relay' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Setup guide' })).toHaveAttribute('href', '/docs/quickstart');
+  await expect(page.getByRole('link', { name: 'Try the free CLI' })).toHaveAttribute('href', '/docs/getting-started');
+});
+
+test('mobile navigation and blog search work on an interior page', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/download');
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Blog' }).click();
+  const search = page.getByRole('searchbox', { name: 'Search posts' });
+  await search.fill('no-match-43210');
+  await expect(page.getByText('No posts match your search.', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Show all posts' }).click();
+  await expect(search).toHaveValue('');
+  await search.fill('Claude Code');
+  await expect(page.getByRole('heading', { name: 'Connect Claude Code to Agent Relay' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+});
+
+test('the desktop CTA starts the selected build once and offers a manual retry', async ({ page }) => {
+  const downloads: string[] = [];
+  await page.route('https://github.com/AgentWorkforce/relay-desktop-releases/releases/latest/download/**', route => {
+    downloads.push(route.request().url());
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto('/download');
+  const button = page.getByRole('link', { name: /^Download for / });
+  await expect(button).toHaveAttribute('href', /^\/download\/start\?build=/);
+  await button.click();
+  await expect(page.getByText('Download started', { exact: true })).toBeVisible();
+  const file = new URL(page.url()).searchParams.get('build');
+  await expect.poll(() => downloads.length).toBe(1);
+  expect(downloads[0].endsWith('/' + file)).toBe(true);
+  await expect(page.getByRole('link', { name: 'Download again' })).toHaveAttribute('href', downloads[0]);
+  await page.reload();
+  await expect(page.getByText('Check your Downloads folder')).toBeVisible();
+  expect(downloads).toHaveLength(1);
+});

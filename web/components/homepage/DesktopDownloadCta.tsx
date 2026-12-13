@@ -15,6 +15,7 @@ type DesktopDownloadCtaProps = Omit<ComponentProps<'a'>, 'href' | 'children'> & 
   iconSize?: number;
   /** What the link says on the server and on devices without a desktop build; it opens the getting-started guide. */
   fallback: ReactNode;
+  fallbackHref?: string;
 };
 
 /**
@@ -23,7 +24,9 @@ type DesktopDownloadCtaProps = Omit<ComponentProps<'a'>, 'href' | 'children'> & 
  * getting-started link. Until the OS is read, the label stays invisible so the
  * button never flashes one label and then swaps to another.
  */
-export function DesktopDownloadCta({ placement, iconSize = 18, fallback, className, ...anchor }: DesktopDownloadCtaProps) {
+export function DesktopDownloadCta({
+  placement, iconSize = 18, fallback, fallbackHref = '/docs/getting-started', className, ...anchor
+}: DesktopDownloadCtaProps) {
   const platform = useDesktopPlatform();
   const ph = usePostHog();
 
@@ -32,7 +35,7 @@ export function DesktopDownloadCta({ placement, iconSize = 18, fallback, classNa
       <a
         {...anchor}
         className={`${className ?? ''} ${s.cta}`}
-        href="/docs/getting-started"
+        href={fallbackHref}
         data-detecting={platform === undefined || undefined}
       >
         {fallback}

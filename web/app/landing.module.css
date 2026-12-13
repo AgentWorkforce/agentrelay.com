@@ -1,10 +1,8 @@
 /* Landing page */
 .page {
-  --agent-tools-band-bg:
-    radial-gradient(circle at 18% 24%, rgba(116, 184, 226, 0.16), transparent 32%),
-    linear-gradient(180deg, #10273a 0%, #17364c 52%, #0d2638 100%);
+  --agent-tools-band-bg: var(--page-glow), var(--bg);
   min-height: 100svh;
-  background: #152e44;
+  background: var(--bg);
   color: var(--fg);
   font-family: var(--font-geist-sans), sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -17,7 +15,7 @@
   isolation: isolate;
   background:
     radial-gradient(circle at 14% 7%, rgba(116, 184, 226, 0.12), transparent 32%),
-    linear-gradient(180deg, #14344a 0%, #0d2638 520px, #0d2638 100%);
+    linear-gradient(180deg, #14344a 0%, var(--bg) 520px, var(--bg) 100%);
 }
 
 .homePage > footer {
@@ -26,9 +24,9 @@
 }
 
 .homeMain {
+  background: var(--page-glow), var(--bg);
   position: relative;
   overflow: clip;
-  background: transparent;
 }
 
 .homeMain:empty {
@@ -128,8 +126,8 @@
   font-family: var(--font-heading), sans-serif;
   font-size: clamp(2.1rem, 4vw, 3.9rem);
   font-weight: 560;
-  letter-spacing: -0.04em;
-  line-height: 1.04;
+  letter-spacing: -.055em;
+  line-height: 1.09;
 }
 
 .homeHeadlineLine {
@@ -170,6 +168,7 @@
 }
 
 .homeHeroCentered {
+  padding-block: clamp(72px, 8vw, 116px);
   text-align: center;
 }
 
@@ -1010,11 +1009,11 @@
 .homeBand {
   position: relative;
   border-top: 1px solid rgba(116, 184, 226, 0.1);
-  background: #0b1c2a;
+  background: var(--section-bg);
 }
 
 .homeBandAlt {
-  background: #0d2638;
+  background: var(--bg);
 }
 
 .homeBandInner {
@@ -1113,7 +1112,7 @@
 .homeStatementBand {
   position: relative;
   border-top: 1px solid rgba(116, 184, 226, 0.1);
-  background: #071724;
+  background: var(--bg);
 }
 
 .homeStatement {
@@ -1145,7 +1144,7 @@
 
 .homeCtaBand {
   border-top: 1px solid rgba(116, 184, 226, 0.1);
-  background: #0b1c2a;
+  background: var(--section-bg);
 }
 
 .homeCtaInner {
@@ -1400,6 +1399,7 @@
 }
 
 .aboutMain {
+  background: var(--page-glow), var(--bg);
   position: relative;
   overflow: clip;
   min-height: calc(100dvh - 80px);
@@ -1922,7 +1922,7 @@
 .messagingPage {
   position: relative;
   isolation: isolate;
-  background: #0d2638;
+  background: var(--bg);
 }
 
 .messagingPage::before {
@@ -1935,9 +1935,8 @@
   background: var(--agent-tools-band-bg);
 }
 
-/* A plain navy field keeps the homepage's message in focus. */
 .homeLanding::before {
-  background: #0d2638;
+  background: var(--page-glow);
 }
 
 /* Lift the page content above the hero wash. Targeted at the two content
@@ -1962,7 +1961,7 @@
 }
 
 :global(html[data-theme='dark']) .page {
-  background: #152e44;
+  background: var(--bg);
 }
 
 :global(html[data-theme='dark']) .heroSection {
@@ -1970,7 +1969,7 @@
 }
 
 :global(html[data-theme='dark']) .messagingPage {
-  background: #0d2638;
+  background: var(--bg);
 }
 
 .messagingPage .heroSection,
@@ -2897,50 +2896,6 @@
   margin-bottom: 6px;
 }
 
-.heroClaudeMascot {
-  position: relative;
-  display: block;
-  width: 48px;
-  height: 36px;
-  justify-self: center;
-  background: #d97855;
-  clip-path: polygon(
-    12.5% 0,
-    87.5% 0,
-    87.5% 28%,
-    100% 28%,
-    100% 64%,
-    87.5% 64%,
-    87.5% 78%,
-    75% 78%,
-    75% 100%,
-    62.5% 100%,
-    62.5% 78%,
-    50% 78%,
-    50% 100%,
-    37.5% 100%,
-    37.5% 78%,
-    25% 78%,
-    25% 100%,
-    12.5% 100%,
-    12.5% 78%,
-    0 78%,
-    0 28%,
-    12.5% 28%
-  );
-}
-
-.heroClaudeMascot::after {
-  position: absolute;
-  top: 9px;
-  left: 13px;
-  width: 4px;
-  height: 8px;
-  background: rgb(8 22 36);
-  box-shadow: 27px 0 0 rgb(8 22 36);
-  content: '';
-}
-
 .heroClaudeIdentityCopy {
   display: flex;
   flex-direction: column;
@@ -3511,7 +3466,7 @@
   padding: 84px 40px 96px;
   border-top: 1px solid rgba(116, 184, 226, 0.08);
   border-bottom: 1px solid rgba(116, 184, 226, 0.08);
-  background: #0d2638;
+  background: var(--bg);
 }
 
 .installInner {
@@ -3585,7 +3540,7 @@
   z-index: 3;
   overflow: clip;
   padding: 106px 40px 112px;
-  background: #08111a;
+  background: radial-gradient(ellipse at 50% 100%, #102950, transparent 72%), var(--bg);
   border-top: 1px solid rgba(116, 184, 226, 0.08);
   border-bottom: 1px solid rgba(116, 184, 226, 0.08);
 }
@@ -3613,9 +3568,9 @@
   margin: 0;
   color: rgba(237, 244, 251, 0.9);
   font-family: var(--font-heading), sans-serif;
-  font-size: clamp(2rem, 3vw, 2.6rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.15rem, 3.6vw, 3.35rem);
+  font-weight: 560;
+  letter-spacing: -.05em;
   line-height: 1.1;
 }
 
@@ -3628,6 +3583,10 @@
 }
 
 .signupActions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
   min-width: 0;
 }
 
@@ -4005,7 +3964,7 @@
 /* ---- FEATURES SECTION ---- */
 
 .featuresWrapper {
-  background: #0b1c2a;
+  background: var(--section-bg);
   transition: background 0.3s ease;
   position: relative;
   z-index: 3;
@@ -4043,7 +4002,7 @@
   left: 50%;
   width: 100vw;
   transform: translateX(-50%);
-  background: var(--feature-band-bg, #0b1c2a);
+  background: var(--feature-band-bg, var(--section-bg));
   border-top: 1px solid color-mix(in srgb, white 5%, transparent);
   z-index: 0;
 }
@@ -4055,12 +4014,12 @@
 
 .messagingFeature {
   order: 1;
-  --feature-band-bg: #0b1c2a;
+  --feature-band-bg: var(--section-bg);
 }
 
 .deliveryFeature {
   order: 3;
-  --feature-band-bg: #0b1c2a;
+  --feature-band-bg: var(--section-bg);
 }
 
 .deliveryFeature .featurePreview {

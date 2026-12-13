@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Check, GitPullRequest, LockKeyhole, Mail, Pause, Play, Terminal, X } from 'lucide-react';
-import ClaudeCode from '@lobehub/icons/es/ClaudeCode';
 import Claude from '@lobehub/icons/es/Claude';
 import Codex from '@lobehub/icons/es/Codex';
 import Grok from '@lobehub/icons/es/Grok';
@@ -15,8 +14,7 @@ import s from './flow-gate-preview.module.css';
 import home from '../../app/landing.module.css';
 
 function ProductIcon({ name }: { name: string }) {
-  if (name === 'claude-code') return <ClaudeCode size={25} />;
-  if (name === 'claude') return <Claude size={25} />;
+  if (name === 'claude-code' || name === 'claude') return <Claude size={25} />;
   if (name === 'codex') return <Codex size={25} />;
   if (name === 'grok') return <Grok size={25} />;
   if (name === 'script') return <Terminal size={23} />;

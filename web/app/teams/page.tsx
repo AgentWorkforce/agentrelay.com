@@ -60,7 +60,7 @@ export default function TeamsPage() {
                 <span className={flows.headlineLine}>See what every agent on your team is doing</span>
               </h1>
               <p className={`${home.subtitle} ${home.heroCenterSubtitle}`}>
-                Share your coding agent sessions with your team, find overlapping work, and discover whats working for everyone.
+                Share your coding agent sessions with your team, find overlapping work, and discover what’s working for everyone.
               </p>
               <div className={`${home.heroCenterCtas} ${s.signupCtas}`}>
                 <a className={home.ctaPrimary} href={teamsGoogleAuthHref('teams_hero')}>

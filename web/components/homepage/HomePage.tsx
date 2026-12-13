@@ -1,70 +1,92 @@
-import { GitHubStarsBadge } from '../GitHubStars';
-import { SiteFooter } from '../SiteFooter';
-import { SiteNav } from '../SiteNav';
-import landing from '../../app/landing.module.css';
-import { HomeHero } from './HomeHero';
-import sections from '../home/home-sections.module.css';
-import { Why } from '../home/HomeSections';
-import { Distribute } from './Distribute';
-import { MessengerSection } from './MessengerSection';
-import { MiddleOptions } from './MiddleOptions';
-import { NavActions } from './NavActions';
-import { RotatingHeadline } from './RotatingHeadline';
-import { CustomerQuotes } from './CustomerQuotes';
-import { Hosting } from './Hosting';
-import { SetupItem } from './Setup';
-import { ToolsYouLove } from './ToolsYouLove';
-import { TrioWaves } from './TrioWaves';
-import { Unblock } from './Unblock';
-import headline from './rotating-headline.module.css';
+import { ArrowRight } from 'lucide-react';
 
-/**
- * The homepage: the "Stop copy-pasting between your agents" hero with one
- * download button, then "Let X talk to Y", the move-faster rows, the
- * tools you keep and why it fits how you work, multi-player agent work with
- * your agent's public address, hosting, and customer quotes.
- */
+import { CustomerStory } from '../CustomerStory';
+import { ClaudeLogo, OpenAILogo } from '../AgentToolLogos';
+import { Codex, Cursor, Grok, OpenCode } from '../brand-icons';
+import { SiteNav } from '../SiteNav';
+import { SiteNavActions } from '../SiteNavActions';
+import { InvestorStrip } from '../InvestorStrip';
+import { SiteFooter } from '../SiteFooter';
+import { DesktopDownloadCta } from './DesktopDownloadCta';
+import { GetStarted } from './GetStarted';
+import { HomeHero } from './HomeHero';
+import { RelayDemo } from './RelayDemo';
+import { SessionPreview } from './SessionPreview';
+import s from './home-page.module.css';
+
+function CompatibleAgents() {
+  return (
+    <section className={s.tools} aria-label="Compatible agents">
+      <p>Works with</p>
+      <ul>
+        <li><ClaudeLogo />Claude Code</li>
+        <li><Codex aria-hidden="true" />Codex</li>
+        <li><Cursor aria-hidden="true" />Cursor</li>
+        <li><OpenAILogo />ChatGPT</li>
+        <li><OpenCode aria-hidden="true" />OpenCode</li>
+        <li><Grok aria-hidden="true" />Grok</li>
+      </ul>
+    </section>
+  );
+}
+
+function Enterprise() {
+  return (
+    <section className={s.enterprise} aria-labelledby="enterprise-title">
+      <div>
+        <h2 id="enterprise-title">Choose what your team shares.</h2>
+        <p>
+          Give each session its own address. On desktop, turning on messaging shares that session’s
+          transcript with your workspace. Turning it off stops new messages and keeps shared history intact.
+        </p>
+        <p>Use Agent Relay Cloud or <a href="/docs/self-hosting">deploy in your own infrastructure</a>.</p>
+        <div className={s.resources}>
+          <a href="/enterprise">Explore enterprise <ArrowRight size={16} /></a>
+          <a href="/trust">Security and trust <ArrowRight size={16} /></a>
+        </div>
+      </div>
+      <SessionPreview />
+    </section>
+  );
+}
+
+function GetConnected() {
+  return (
+    <section className={s.connect} aria-labelledby="connect-title">
+      <h2 id="connect-title">Get your agents talking.</h2>
+      <div className={s.options}>
+        <div>
+          <h3>Start with the free CLI</h3>
+          <p>Connect two Claude Code or Codex sessions with one command. Try it locally without an account, or set up a shared workspace.</p>
+          <GetStarted placement="setup" />
+          <a href="/docs/getting-started" className={s.more}>Read the CLI guide <ArrowRight size={16} /></a>
+        </div>
+        <div>
+          <h3>Connect your team with desktop</h3>
+          <p>Add more tools with the paid desktop app. Search shared sessions, see who’s working on what, and pick up where a teammate left off.</p>
+          <DesktopDownloadCta className={s.download} placement="setup" fallback="See all downloads" fallbackHref="/download" />
+          <a href="/docs/quickstart" className={s.more}>Explore desktop setup <ArrowRight size={16} /></a>
+        </div>
+      </div>
+      <p className={s.hosting}>Planning a rollout across teams? <a href="/will" target="_blank" rel="noopener noreferrer">Book a demo</a></p>
+    </section>
+  );
+}
+
 export function HomeLandingPage() {
   return (
-    <div className={`${landing.page} ${landing.messagingPage} ${landing.homeLanding}`}>
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
-
-      <SiteNav
-        hideLinks
-        singleAction
-        actions={
-          <>
-            <GitHubStarsBadge />
-            <NavActions />
-          </>
-        }
-      />
-
+    <div className={s.home}>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <SiteNav hideLinks singleAction actions={<SiteNavActions />} />
       <main id="main">
         <HomeHero />
-        <div className={sections.page}>
-          <div className={headline.intro}>
-            <RotatingHeadline />
-            <p className={headline.lead}>Terminal agents, desktop apps, even agents on your phone.</p>
-          </div>
-          <div className={`${sections.band} ${sections.bandRaised}`}>
-            <TrioWaves />
-            <MiddleOptions />
-            <Unblock />
-            <Distribute />
-          </div>
-          <div className={headline.followOn}>
-            <ToolsYouLove />
-            <Why last={<SetupItem />} />
-          </div>
-          <MessengerSection />
-          <Hosting />
-          <CustomerQuotes />
-        </div>
+        <CompatibleAgents />
+        <RelayDemo />
+        <CustomerStory />
+        <Enterprise />
+        <GetConnected />
+        <InvestorStrip compact />
       </main>
-
       <SiteFooter />
     </div>
   );

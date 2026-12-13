@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 
 import { allAgentSlugs } from '../lib/agents';
 import { connectionPath, getAgentConnections } from '../lib/agent-connections';
+import { CHAT_AGENTS } from '../lib/chat-agents';
 import { getAllPosts } from '../lib/blog';
 import { getAllCaseStudies } from '../lib/case-studies';
 import { getHumanDocSlugs } from '../lib/docs-nav';
@@ -253,6 +254,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
+  const chatAgentRoutes: MetadataRoute.Sitemap = CHAT_AGENTS.map((agent) => ({
+    url: absoluteUrl(`/agents/${agent.slug}`),
+    lastModified: now,
+    changeFrequency: 'monthly',
+    priority: 0.8,
+  }));
+
   const blogRoutes: MetadataRoute.Sitemap = getAllPosts().map((post) => ({
     url: absoluteUrl(`/blog/${post.slug}`),
     lastModified: post.frontmatter.updatedAt
@@ -282,6 +290,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: absoluteUrl(connectionPath(pair)), changeFrequency: 'monthly' as const, priority: 0.8,
     })),
     ...agentRoutes,
+    ...chatAgentRoutes,
     ...docsRoutes,
     ...selfhostRoutes,
     ...productDocsRoutes,

@@ -1,264 +1,119 @@
-.navOuter {
+.header {
   position: sticky;
-  top: 12px;
+  top: 0;
   z-index: 50;
-  padding: 0 24px;
-}
-
-.navBar {
-  max-width: 1280px;
-  margin: 0 auto;
-  background: var(--nav-solid-bg);
-  border: 1px solid var(--nav-border);
-  /* Same tail-corner shape as every other surface on the site. */
-  border-radius: var(--r-lg, 24px);
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-  color: var(--nav-fg);
-  box-shadow:
-    0 8px 24px var(--nav-shadow),
-    inset 0 1px 0 var(--nav-inset);
-}
-
-/* The gradient is translucent so the bar picks up whatever it floats over.
-   That only works where page and bar share a value range; a page that scrolls
-   dark bands under a light bar sets --nav-scrolled-base to an opaque ground,
-   which paints as the last background layer underneath the gradient. It
-   defaults to transparent, so every other route is unchanged. */
-.navBarScrolled {
-  background: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--nav-bg) 78%, transparent) 0%,
-      color-mix(in srgb, var(--nav-bg) 88%, transparent) 100%
-    )
-    var(--nav-scrolled-base, transparent);
-  backdrop-filter: blur(24px) saturate(2) brightness(1.05);
-  -webkit-backdrop-filter: blur(24px) saturate(2) brightness(1.05);
-  border-color: var(--nav-border);
-  box-shadow:
-    0 10px 32px var(--nav-shadow),
-    inset 0 1px 0 var(--nav-inset);
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 20px;
-  min-height: 62px;
-}
-
-.navCenter {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  max-width: 360px;
-  margin: 0 auto;
-}
-
-.navRight {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.logo {
-  color: var(--nav-fg);
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding-right: 6px;
-}
-
-.logoIcon {
-  width: 34px;
-  height: 28px;
-  flex-shrink: 0;
-  color: var(--nav-logo-mark);
-}
-
-.logoWordmark {
-  height: 24px;
-  width: auto;
-  color: var(--nav-logo-wordmark);
-}
-
-.links {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  list-style: none;
-}
-
-.link {
   font-family: var(--font-geist-sans), sans-serif;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: inherit;
-  text-decoration: none;
+  color: var(--nav-fg);
+  transition: background .25s, box-shadow .25s;
+}
+.header[data-home] { position: fixed; inset-inline: 0; }
+.header[data-solid] {
+  background: var(--nav-bg);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 1px var(--line);
+}
+
+.nav, .links, .actions, .brand, .nav a.download {
+  display: flex;
+  align-items: center;
+}
+.nav {
+  margin: auto;
+  max-width: 1500px;
+  justify-content: space-between;
+  padding: 14px 5%;
+  gap: 24px;
+  font-size: .92rem;
+  font-weight: 520;
+  letter-spacing: -.015em;
+  white-space: nowrap;
+}
+.brand { gap: 9px; min-height: 44px; }
+.logoIcon { width: 34px; height: 28px; flex: none; color: var(--nav-logo-mark); }
+.logoWordmark { height: 22px; width: auto; color: var(--nav-logo-wordmark); }
+.center { flex: 1; min-width: 0; max-width: 360px; }
+.links { gap: clamp(20px, 2.35vw, 44px); }
+.actions { gap: clamp(16px, 1.8vw, 32px); }
+.links > a, .login, .nav .links button {
   display: inline-flex;
   align-items: center;
+  color: var(--nav-muted);
   min-height: 44px;
-  padding-top: 4px;
-  border-bottom: 2.5px solid transparent;
-  transition:
-    color 0.2s,
-    opacity 0.2s,
-    border-color 0.2s;
-  opacity: 1;
+  transition: color .2s;
+}
+.nav .links button { font: inherit; padding: 0; text-transform: none; letter-spacing: inherit; }
+.links button svg { margin-top: 1px; }
+.links > a:hover, .login:hover, .nav .links button:hover, .links > a[aria-current], .mobile a:hover {
+  color: var(--primary);
+}
+.actions a[href^="https://github.com/"] {
+  background: none;
+  padding: 0;
+  border: 0;
+  animation: none;
+}
+.actions a[href^="https://github.com/"] svg { width: 20px; height: 20px; }
+
+.nav .download {
+  gap: 9px;
+  min-height: 40px;
+  font-size: .9rem;
+  font-weight: 600;
+  padding: 0 17px;
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  border-radius: var(--r-sm);
+  transition: background .2s, transform .2s;
+}
+.nav .download:hover { background: var(--cta-hover); transform: translateY(-1px); }
+.nav .download:active { transform: translateY(1px); }
+.menu, .mobile, .backdrop { display: none; }
+
+@media (max-width: 1320px) {
+  .nav:has(.center) { padding-inline: 3%; gap: 18px; }
+  .center ~ .links, .center ~ .actions { gap: 16px; }
+  .center ~ .actions .login { display: none; }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .link:hover {
-    color: var(--nav-link-hover);
-    border-bottom-color: currentColor;
-  }
+@media (max-width: 1150px) {
+  .nav { padding-inline: 3%; gap: 16px; }
+  .links { gap: 16px; }
+  .center ~ .links > a:first-child, .center ~ .links > a:last-child { display: none; }
 }
 
-@media (max-width: 960px) {
-  .navOuter {
-    padding: 0 10px;
-    top: 8px;
+@media (max-width: 1000px) {
+  .header .nav { gap: 12px; padding: 12px 4%; }
+  .actions { margin-left: auto; }
+  .actions:not([data-pinned]), .actions > a:not(.download), .links { display: none; }
+  .menu { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; margin-right: -8px; }
+  .backdrop { display: block; position: absolute; inset: 100% 0 auto; height: 100dvh; background: #02081780; }
+  .mobile {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    z-index: 1;
+    display: grid;
+    white-space: normal;
+    padding: 8px 5% 22px;
+    max-height: calc(100dvh - 68px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--nav-solid-bg);
+    box-shadow: 0 22px 55px rgb(0 0 0 / 40%);
+    border-radius: 0 0 20px 20px;
   }
-
-  .navBar {
-    border-radius: var(--r-md, 16px);
-  }
-
-  .nav {
-    padding: 8px 12px;
-    min-height: 56px;
-  }
-
-  .logoIcon {
-    width: 32px;
-    height: 26px;
-  }
-
-  .logoWordmark {
-    height: 22px;
-  }
-
-  .links {
-    display: none;
-  }
-
-  .navCenter {
-    display: none;
-  }
-
-  .navRight {
-    display: none;
-  }
+  .mobile > a, .agents a { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .agents { display: grid; grid-template-columns: 1fr 1fr; padding-block: 10px; margin-block: 8px; border-block: 1px solid var(--line); }
+  .agents a:first-child { grid-column: 1 / -1; }
+  .agents span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; background: white; color: #071125; }
 }
-
-/* ── Hamburger (hidden on desktop, shown on mobile) ── */
-
-@media (max-width: 960px) {
-  .singleAction .navRight {
-    display: flex;
-  }
-
-  .singleAction .actions a {
-    min-height: 44px;
-    padding: 10px 14px;
-    font-size: 0.8125rem;
-    white-space: nowrap;
-  }
-
-  .singleAction .logo {
-    gap: 6px;
-  }
-
-  .singleAction .logoIcon {
-    width: 26px;
-  }
-
-  .singleAction .logoWordmark {
-    height: 18px;
-  }
+@media (max-width: 520px) {
+  .header .nav { gap: 6px; }
+  .brand { gap: 6px; }
+  .logoIcon { width: 26px; }
+  .logoWordmark { height: 18px; }
+  .nav .download { min-height: 36px; padding: 0 12px; font-size: .8rem; gap: 6px; }
 }
-
-/* The narrowest phones keep only the last action (the download or sign-up
-   button) beside the logo; the GitHub stars no longer fit. */
-@media (max-width: 400px) {
-  .singleAction .actions > :not(:last-child) {
-    display: none;
-  }
+@media (max-width: 365px) {
+  .download svg { display: none; }
 }
-
-.hamburger {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: none;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  border-radius: var(--r-sm, 12px);
-  transition: background 0.15s;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hamburger:hover {
-    background: var(--nav-surface);
-  }
-}
-
-@media (max-width: 960px) {
-  .hamburger {
-    display: flex;
-  }
-}
-
-/* ── Mobile menu dropdown ── */
-
-.mobileMenu {
-  display: flex;
-  flex-direction: column;
-  padding: 4px 10px 14px;
-  gap: 4px;
-  max-height: min(72dvh, calc(100dvh - 88px));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.mobileLink {
-  display: flex;
-  align-items: center;
-  min-height: 52px;
-  padding: 12px 14px;
-  border-radius: var(--r-sm, 12px);
-  font-size: 1.0625rem;
-  font-weight: 500;
-  color: inherit;
-  text-decoration: none;
-  opacity: 0.85;
-  transition:
-    background 0.15s,
-    opacity 0.15s;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .mobileLink:hover {
-    background: var(--nav-surface);
-    opacity: 1;
-  }
-}
-
-/* ── Product dropdown (desktop hover) ── */
-
-/* ── Mobile product toggle ── */
