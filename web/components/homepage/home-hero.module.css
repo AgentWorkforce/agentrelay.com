@@ -108,11 +108,20 @@
 }
 .network {
   position: absolute;
+  display: grid;
+  grid-template-rows: 7% 1fr auto;
+  grid-template-columns: 100%;
   width: min(53%, 880px);
   top: 13%;
   height: 57%;
   left: 50%;
   translate: -50% 0;
+}
+/* Share one row for the cards so both ends of the flight meet their
+   top edges even when a message wraps. */
+.flight {
+  position: relative;
+  grid-area: 2 / 1;
 }
 .route {
   position: absolute;
@@ -123,16 +132,31 @@
   stroke-width: 1;
 }
 .route path { vector-effect: non-scaling-stroke; }
-.route .pulse {
+.pins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
   opacity: 0;
-  stroke-dasharray: .09 1.1;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke: white;
+  fill: #fff;
 }
-/* These distant routes sit below the two interactive messages. */
-.branches { stroke: #8aceff55; stroke-width: .85; }
-.branches circle { stroke: #83bfff44; stroke-width: 8; fill: #c9edff; paint-order: stroke; }
+.globe[data-ready] ~ .pins { opacity: 1; }
+.pins g { opacity: 0; }
+.pins circle {
+  stroke: #96caff66;
+  stroke-width: 9;
+  paint-order: stroke;
+}
+.pins text {
+  fill: #d2e6fc;
+  font-size: .78rem;
+  font-weight: 500;
+  stroke: #040d1e;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
 .packet {
   opacity: 0;
   display: grid;
@@ -162,24 +186,12 @@
 }
 .hub svg { width: 54%; height: auto; color: #c9ecff; }
 .question, .answer {
-  position: absolute;
-  bottom: 0;
+  grid-area: 3 / 1;
   width: 0;
   display: flex;
   justify-content: center;
 }
-.answer { right: 0; }
-.question::after, .answer::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  width: 9px;
-  height: 9px;
-  translate: 0 -50%;
-  border-radius: 50%;
-  background: white;
-  box-shadow: 0 0 0 5px #96caff55, 0 0 0 10px #96caff26;
-}
+.answer { justify-self: end; }
 .message {
   position: relative;
   flex: none;
@@ -198,6 +210,7 @@
 }
 .answer .message { border-radius: var(--r-md-in); }
 .message::after {
+  opacity: var(--attached, 0);
   position: absolute;
   content: '';
   top: 100%;
@@ -333,7 +346,7 @@
 }
 @media (max-width: 480px) {
   .message { min-height: 97px; text-wrap: balance; }
-  .branches, .globe[data-ready] ~ .credit { display: none; }
+  .globe[data-ready] ~ .credit { display: none; }
 }
 @media (max-width: 365px) {
   .book { padding-inline: 10px; font-size: .817rem; }

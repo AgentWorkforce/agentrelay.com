@@ -6,6 +6,7 @@ import { ChevronDown, Mail, Pause, Play, SkipForward } from 'lucide-react';
 import { ClaudeLogo } from '../AgentToolLogos';
 import { Codex, Cursor, OpenCode } from '../brand-icons';
 import { LogoIcon } from '../SiteNav';
+import { citySequence } from './globe-route';
 import { useExchange } from './use-exchange';
 import s from './home-hero.module.css';
 
@@ -45,7 +46,7 @@ function ToolPicker({ index, onChange, team, label }: {
 }
 
 export function AgentExchange() {
-  const { canvas, pulse, packet, step, sending, next, playing, setPlaying } = useExchange();
+  const { canvas, network, pins, packet, step, sending, next, playing, setPlaying } = useExchange();
   const [custom, setCustom] = useState<{ sender: number; recipient: number }>();
   const sender = custom?.sender ?? step % agents.length;
   const recipient = custom?.recipient ?? (step + 1) % agents.length;
@@ -62,26 +63,26 @@ export function AgentExchange() {
   }
 
   const example = handoffs[recipient];
-  const route = 'M0 180 C72 -43 648 -43 720 180';
 
   return (
     <div className={s.scene} role="group" aria-label="Example exchange between two agents">
       <canvas className={s.globe} ref={canvas} aria-hidden="true" />
       <img src="/img/relay-earth.webp" fetchPriority="high" alt="" width="2172" height="724" />
-      <div className={s.network} onFocus={() => setPlaying(false)}>
-        <svg className={s.route} viewBox="0 0 720 180" preserveAspectRatio="none" fill="none" aria-hidden="true">
-          <g className={s.branches}>
-            <path d="M-355 204 Q-148 48 0 180 Q112 74 250 158 Q403 234 544 160 Q840 -20 1065 234" />
-            <path d="M-217 238 Q22 25 250 158 Q488 -8 720 180 Q801 116 920 172" />
-            <circle cx="250" cy="158" r="3" />
-            <circle cx="544" cy="160" r="2.5" />
-            <circle cx="920" cy="172" r="3" />
-            <circle cx="-217" cy="238" r="3" />
+      <svg className={s.pins} ref={pins} aria-hidden="true">
+        {citySequence(step).map(({ name }) => (
+          <g key={name}>
+            <circle r="5" />
+            <text y="28" textAnchor="middle">{name}</text>
           </g>
-          <path d={route} />
-          <path ref={pulse} className={s.pulse} d={route} pathLength="1" />
-        </svg>
-        <span ref={packet} className={s.packet} aria-hidden="true"><Mail size={13} strokeWidth={2.25} /></span>
+        ))}
+      </svg>
+      <div className={s.network} ref={network} onFocus={() => setPlaying(false)}>
+        <div className={s.flight} aria-hidden="true">
+          <svg className={s.route} viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
+            <path d="M0 100 Q50 -100 100 100" />
+          </svg>
+          <span ref={packet} className={s.packet}><Mail size={13} strokeWidth={2.25} /></span>
+        </div>
         <span className={s.hub} aria-hidden="true"><LogoIcon /></span>
         <div className={s.question}>
           <div className={s.message}>
