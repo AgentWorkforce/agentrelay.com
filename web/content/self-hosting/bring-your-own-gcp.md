@@ -11,6 +11,108 @@ at step 5.
 Names in `<...>` are yours. The namespace (`agent-relay`) and the ServiceAccount
 names are fixed: the Helm chart creates exactly these.
 
+## Bringing your own Terraform
+
+Your team may already have Terraform that created the cluster, network,
+Cloud SQL or bucket. Before Helm can install, **all** of these must exist in
+the cluster's project and region, on the cluster's VPC:
+
+| Resource | Requirement |
+|---|---|
+| Cloud SQL for PostgreSQL 17 | Private IP, server CA mode `GOOGLE_MANAGED_CAS_CA`, a private DNS zone for its `*.sql-psa.goog.` name, admin password in Secret Manager ([section 2](#2-cloud-sql-for-postgresql)) |
+| Sessions bucket | Single region, uniform access, object access for the pipeline service accounts |
+| Memorystore for Redis | Standard HA, transit encryption `SERVER_AUTHENTICATION`, AUTH **off** |
+| Pub/Sub | Pipeline topic and pull subscription, dead-letter topic and its pull subscription ([section 5](#5-pub-sub)) |
+| Artifact Registry | The image mirror repository (step 5 of the install) |
+| Workload Identity grants | Every grant in [Who runs the install](#who-runs-the-install) and the sections below |
+| Edge resources | Those of the [edge profile](/docs/self-hosting/install-gke#before-step-1-choose-your-edge-profile) you chose |
+
+Missing any of them is the most common reason a partly custom install never
+comes up. The read-only
+[`preflight.sh`](https://agentrelay.com/self-hosting/files/gke/preflight.sh)
+lists what it can see. It verifies the sessions bucket and its grants, the
+admin secret and the Pub/Sub queue only when you name them (`SESSIONS_BUCKET`,
+`ADMIN_SECRET`, `PUBSUB_TOPIC`, `PUBSUB_SUBSCRIPTION`), and checks the
+Cloudflare origin certificate only when it can reach the cluster. Otherwise it
+prints `CHECK` when something that might qualify exists, and `MISSING` when
+nothing does. A read that Google Cloud refuses is a `CHECK` too. Treat every
+`CHECK` as unverified, and confirm a `MISSING` resource really is absent
+before creating it.
+
+**Only one Terraform state may own each resource.** Keep owning what your
+Terraform created, and add only what is missing:
+
+- **With this page's specs** (the release on the install page): create the
+  missing resources yourselves, skip step 4 of the install and continue at
+  step 5.
+- **With our platform Terraform from a later release** (ask us for it): in
+  step 4's `terraform.tfvars`, name what you already own and leave
+  `sessions_bucket_name` out:
+
+  ```hcl
+  existing_cloud_sql_instance              = "<instance name>"
+  existing_cloud_sql_dns_zone              = true   # your Terraform created its private sql-psa.goog zone
+  existing_cloud_sql_admin_username        = "<administrator>"
+  existing_cloud_sql_admin_password_secret = "projects/<project id>/secrets/<admin password secret>"
+  existing_sessions_bucket                 = "<bucket name>"
+  ```
+
+  It adopts only Cloud SQL and the sessions bucket, and still creates
+  Memorystore and Pub/Sub, so use it only when your Terraform did not create
+  those. Before applying, check that `terraform plan` shows no
+  `google_sql_database_instance` and no `google_storage_bucket` to add; that
+  confirms the adoption. Databases that already exist on the instance (for
+  example because `cloud-sql-setup.sh` already ran) are imported first: add one
+  block per existing database next to `terraform.tfvars`, then plan.
+
+  ```hcl
+  import {
+    to = google_sql_database.existing["relaycontrol"]
+    id = "projects/<project id>/instances/<instance name>/databases/relaycontrol"
+  }
+  ```
+
+  Repeat for `relaycast`, `hoopdb` and `relayhistory`, for each one that
+  exists on the instance (this root creates all four on a fresh install).
+  Omit any database that does not exist.
+
+  If another Terraform root already declares those databases, hand them over
+  without deleting them: first run `terraform state rm` on their addresses in
+  that root, then delete their `google_sql_database` blocks there, and check
+  that its `terraform plan` shows no database changes. In the other order, an
+  apply between the two steps would destroy the databases. Only then add the `import`
+  blocks here. Two roots must never declare the same database.
+
+**Keep every state in Cloud Storage.** If your state is only on one laptop,
+move it into the project's state bucket before anyone else plans against the
+project. First run the `gcloud storage buckets` commands at the start of step
+4 of the install: they create the bucket if it does not exist yet, and always
+turn on versioning. Then:
+
+```sh
+P=foundation   # this root's own prefix: never one another root uses
+# Writes the GCS backend override; stops if one exists without a gcs backend.
+if [ -e backend_override.tf ]; then grep -q 'backend "gcs"' backend_override.tf
+else printf 'terraform {\n  backend "gcs" {}\n}\n' > backend_override.tf; fi &&
+terraform init -migrate-state -backend-config="bucket=<project id>-tfstate" -backend-config="prefix=$P" &&
+terraform plan   # must show no changes
+```
+
+If it stops before `init`, the root already has a `backend_override.tf`
+without a GCS backend: in that file, replace its `backend` block with
+`backend "gcs" {}` (or add one inside its `terraform` block if it has none),
+keep the rest, and run the snippet again. If `init` asks whether to overwrite
+an existing state in the bucket, answer `no` and choose another prefix unless
+that state is this root's own from an earlier migration: copying over it
+replaces another root's state.
+
+If the state file is lost, write `import` blocks for every resource your code
+declares and run `terraform plan` against a new state in the bucket. Apply only
+when the plan shows those imports and nothing to add, change or destroy (fix
+the code until it does), then check that a second `terraform plan` shows no
+changes before you change anything else. Never let
+two states, or a state and someone in the console, manage the same resource.
+
 <!-- agent
 These resources are created by the human's team, usually with their own
 infrastructure code. Offer the specs; run a command only when the human asks
@@ -63,7 +165,9 @@ gcloud dns managed-zones create <instance>-cloud-sql --visibility private \
 gcloud dns record-sets create <that DNS name> --zone <instance>-cloud-sql --type A --ttl 300 --rrdatas <private IP>
 ```
 
-**Done when:** from inside the cluster this prints `accepting connections`:
+**Done when:** from inside the cluster this prints `accepting connections`.
+The check pulls the PostgreSQL image from your mirror, so run it after step 5
+of the install has filled the mirror:
 
 ```sh
 P=pgcheck-$RANDOM
