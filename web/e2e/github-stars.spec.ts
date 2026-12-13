@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 
 const endpoint = 'https://api.github.com/repos/agentworkforce/relay';
-const badge = 'a[href="https://github.com/agentworkforce/relay"][aria-label^="View Agent Relay on GitHub"]';
+const badge = 'nav a[href="https://github.com/agentworkforce/relay"][aria-label^="View Agent Relay on GitHub"]';
 
-test('both homepage badges share one refresh, then retain the last count across a rate limit', async ({ page }) => {
+test('the homepage nav retains its last count across a rate limit', async ({ page }) => {
   let requests = 0;
   await page.route(endpoint, (route) => {
     requests++;
@@ -12,14 +12,14 @@ test('both homepage badges share one refresh, then retain the last count across 
       : route.fulfill({ status: 429 });
   });
 
-  const badges = page.locator(badge);
+  const navBadge = page.locator(badge);
   await page.goto('/');
-  await expect(badges).toHaveText(['3.5k', 'agentworkforce/relay3.5k']);
-  await expect(badges.first()).toHaveAccessibleName('View Agent Relay on GitHub (3.5k stars)');
+  await expect(navBadge).toHaveText('3.5k');
+  await expect(navBadge).toHaveAccessibleName('View Agent Relay on GitHub (3.5k stars)');
   expect(requests).toBe(1);
 
   await page.reload();
-  await expect(badges.first()).toHaveText('3.5k');
+  await expect(navBadge).toHaveText('3.5k');
   expect(requests).toBe(1);
 
   // A later visit must retain the expired value while GitHub is unavailable.
@@ -27,7 +27,7 @@ test('both homepage badges share one refresh, then retain the last count across 
   const limited = page.waitForResponse(endpoint);
   await page.reload();
   expect((await limited).status()).toBe(429);
-  await expect(badges).toHaveText(['3.5k', 'agentworkforce/relay3.5k']);
+  await expect(navBadge).toHaveText('3.5k');
   expect(requests).toBe(2);
 });
 
@@ -42,11 +42,11 @@ test('the badge recovers when connectivity returns even with browser storage dis
   const failure = page.waitForEvent('requestfailed', request => request.url() === endpoint);
   await page.goto('/');
   await failure;
-  await expect(page.locator(badge).first()).toHaveText(/^\d+(\.\d)?k?$/);
+  await expect(page.locator(badge)).toHaveText(/^\d+(\.\d)?k?$/);
 
   online = true;
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
-  await expect(page.locator(badge)).toHaveText(['924', 'agentworkforce/relay924']);
+  await expect(page.locator(badge)).toHaveText('924');
 });
 
 test('docs use the cached count for the active repo even after expiry', async ({ page }) => {

@@ -1,8 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GitHubStarsBadge } from '../../components/GitHubStars';
 import { LiveGitHubStarsBadge } from '../../components/LiveGitHubStarsBadge';
+import { DEFAULT_REPO } from '../github-stars';
+import { watchStarCount } from '../live-github-stars';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -32,5 +34,58 @@ describe('GitHub star badge HTML', () => {
     const html = renderToStaticMarkup(<LiveGitHubStarsBadge repo="AgentWorkforce/flows" label="Flows" />);
     expect(html).toContain('aria-label="View Flows on GitHub"');
     expect(html).not.toContain('1.2k');
+  });
+});
+
+describe('browser badge refresh', () => {
+  const key = 'agentrelay:github-stars:agentworkforce/relay';
+  const seed = { count: '3.5k', expiresAt: Date.now() + 3600000 };
+
+  beforeEach(() => {
+    const data = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => data.set(key, value),
+    });
+    vi.stubGlobal('window', Object.assign(new EventTarget(), { setTimeout, clearTimeout }));
+  });
+
+  it('retains the server count through navigation before a rate-limited request settles', async () => {
+    let respond!: (response: Response) => void;
+    const request = new Promise<Response>(resolve => { respond = resolve; });
+    vi.stubGlobal('fetch', vi.fn(() => request));
+    const homepage = vi.fn();
+    const docs = vi.fn();
+
+    const leaveHomepage = watchStarCount(DEFAULT_REPO, seed, homepage);
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual(seed);
+    leaveHomepage();
+    const leaveDocs = watchStarCount(DEFAULT_REPO, null, docs);
+    try {
+      expect(docs).toHaveBeenCalledWith('3.5k');
+      respond(new Response(null, { status: 429 }));
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect(docs).toHaveBeenLastCalledWith('3.5k');
+      expect(JSON.parse(localStorage.getItem(key)!)).toEqual(seed);
+    } finally {
+      leaveDocs();
+    }
+  });
+
+  it('delivers one shared request to two badges even after the first saves its seed', async () => {
+    const request = vi.fn(async () => Response.json({ stargazers_count: 4234 }));
+    vi.stubGlobal('fetch', request);
+    const first = vi.fn();
+    const second = vi.fn();
+    const stopFirst = watchStarCount(DEFAULT_REPO, seed, first);
+    const stopSecond = watchStarCount(DEFAULT_REPO, seed, second);
+    try {
+      await vi.waitFor(() => expect(first).toHaveBeenLastCalledWith('4.2k'));
+      expect(second).toHaveBeenLastCalledWith('4.2k');
+      expect(request).toHaveBeenCalledTimes(1);
+    } finally {
+      stopFirst();
+      stopSecond();
+    }
   });
 });

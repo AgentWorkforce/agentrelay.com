@@ -2,42 +2,12 @@
 
 import { useEffect, useState } from 'react';
 
-import { DEFAULT_REPO, fetchStarCount, formatStarCount, STAR_CACHE_TTL_MS, type StarCount } from '../lib/github-stars';
+import { DEFAULT_REPO, formatStarCount, type StarCount } from '../lib/github-stars';
+import { watchStarCount } from '../lib/live-github-stars';
 import s from './github-stars.module.css';
 
 // Verified on 2026-12-13. Only used when neither the build nor the browser has a count.
 const RELAY_SNAPSHOT = formatStarCount(1187);
-const pending = new Map<string, Promise<StarCount | null>>();
-
-function readCount(key: string): StarCount | null {
-  try {
-    const entry = JSON.parse(localStorage.getItem(key) ?? 'null');
-    if (typeof entry?.count === 'string' && /^\d+(?:\.\d)?k?$/.test(entry.count) && Number.isFinite(entry.expiresAt)) {
-      return entry;
-    }
-  } catch {
-    // Storage can be blocked or contain an invalid entry.
-  }
-  return null;
-}
-
-function saveCount(key: string, entry: StarCount) {
-  try {
-    localStorage.setItem(key, JSON.stringify(entry));
-  } catch {
-    // The badge can still update without persistent storage.
-  }
-}
-
-// The homepage shows the same repo in the nav and the hosting section.
-function refreshCount(repo: string) {
-  const existing = pending.get(repo);
-  if (existing) return existing;
-
-  const request = fetchStarCount(repo, { cache: 'no-cache' }).finally(() => pending.delete(repo));
-  pending.set(repo, request);
-  return request;
-}
 
 function GithubIcon() {
   return (
@@ -57,47 +27,7 @@ type Props = {
 export function LiveGitHubStarsBadge({ repo, label, showRepo, initial }: Props) {
   const [count, setCount] = useState(initial?.count ?? (repo === DEFAULT_REPO ? RELAY_SNAPSHOT : null));
 
-  useEffect(() => {
-    const key = `agentrelay:github-stars:${repo}`;
-    let active = true;
-    let timer: number;
-    let latest = initial;
-
-    function schedule(delay: number) {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(update, Math.min(delay, STAR_CACHE_TTL_MS));
-    }
-
-    async function update() {
-      const cached = readCount(key);
-      if (cached && (!latest || cached.expiresAt >= latest.expiresAt)) latest = cached;
-      if (latest) setCount(latest.count);
-
-      // Expiry triggers a refresh. Keep the last good count visible even if GitHub is down.
-      if (cached && cached.expiresAt > Date.now()) {
-        if (latest && latest !== cached) saveCount(key, latest);
-        schedule(cached.expiresAt - Date.now());
-        return;
-      }
-
-      const fresh = await refreshCount(repo);
-      if (!active) return;
-      if (fresh) {
-        latest = fresh;
-        setCount(fresh.count);
-      }
-      if (latest && latest !== cached) saveCount(key, latest);
-      schedule(STAR_CACHE_TTL_MS);
-    }
-
-    void update();
-    window.addEventListener('online', update);
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-      window.removeEventListener('online', update);
-    };
-  }, [repo, initial]);
+  useEffect(() => watchStarCount(repo, initial ?? null, setCount), [repo, initial]);
 
   return (
     <a
