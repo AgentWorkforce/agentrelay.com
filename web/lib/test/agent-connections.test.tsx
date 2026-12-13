@@ -12,7 +12,7 @@ import { getLlmsFullText, getLlmsText } from '../docs-markdown';
 import sitemap from '../../app/sitemap';
 import { absoluteUrl } from '../site';
 
-vi.mock('../../components/SiteNav', () => ({ SiteNav: () => null }));
+vi.mock('../../components/SiteNav', () => ({ SiteNav: () => null, LogoWordmark: () => <svg aria-hidden="true" /> }));
 vi.mock('../../components/SiteFooter', () => ({ SiteFooter: () => null }));
 vi.mock('next/navigation', () => ({
   notFound: () => { throw new Error('NOT_FOUND'); },
