@@ -99,6 +99,9 @@ export function RelayDemo() {
           <LogoIcon /> Agent Relay
           <span>2 online</span>
         </div>
+        <span className="sr-only" aria-live="polite" aria-atomic="true">
+          {example.title}. {example.outcome}.
+        </span>
         <div key={playback} className={s.feed} data-play={playback > 0 || undefined}>
           <div className={s.prompt}>
             <b>You</b> {example.prompt}

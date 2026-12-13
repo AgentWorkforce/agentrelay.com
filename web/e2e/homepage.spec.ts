@@ -32,7 +32,9 @@ test('demo illustrates coordination and per-session control without connecting l
     const choice = page.getByRole('button', { name });
     await choice.click();
     await expect(choice).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('region', { name: 'Demo: ' + name })).toContainText(reply);
+    const demo = page.getByRole('region', { name: 'Demo: ' + name });
+    await expect(demo.locator('[aria-live="polite"]')).toHaveText(name + '. ' + reply + '.');
+    await expect(demo).toContainText(reply);
   }
   const toggle = page.getByRole('switch', { name: 'Reporting dashboard receives messages' });
   await expect(toggle).not.toBeChecked();
@@ -139,6 +141,10 @@ test('the Agents menu restores focus and reopens after Escape', async ({ page })
   const menu = page.getByRole('navigation', { name: 'Main' });
   const coding = menu.getByRole('link', { name: /Coding agents/ });
   await coding.focus();
+  await page.mouse.move(5, 450);
+  await expect(coding).toBeFocused();
+  await expect(coding).toBeVisible();
+  await trigger.hover();
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
   await expect(coding).toBeHidden();
@@ -173,4 +179,37 @@ test('docs keeps navigation and search available at narrow desktop widths', asyn
   await expect(search).toBeFocused();
   await nav.getByRole('link', { name: 'Blog' }).click();
   await expect(page.getByRole('searchbox', { name: 'Search posts' })).toBeVisible();
+});
+
+test('pending clipboard feedback stays with the selected setup command', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => new Promise<void>(resolve => {
+        document.addEventListener('copy-finished', () => resolve(), { once: true });
+      }) },
+    });
+  });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Get started free' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Connect two agents' });
+  await dialog.getByRole('button', { name: 'Copy setup command' }).click();
+  await dialog.getByRole('button', { name: 'With a teammate' }).click();
+  await page.evaluate(() => document.dispatchEvent(new Event('copy-finished')));
+  await expect(dialog).toContainText('--hosted');
+  await expect(dialog.getByRole('status')).toBeEmpty();
+});
+
+test('both booking sections keep the contact button and responsive layout', async ({ page }) => {
+  for (const [path, booking] of [['/teams', '/will'], ['/flows', '/khaliq']]) {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(path);
+    const book = page.getByRole('link', { name: 'Book Call', exact: true });
+    await expect(book).toHaveAttribute('href', booking);
+    await expect(book).toHaveCSS('min-height', '46px');
+    const grid = page.locator('section > div').filter({ has: book }).last();
+    await expect(grid).toHaveCSS('grid-template-columns', /^\S+px \S+px$/);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(grid).toHaveCSS('grid-template-columns', /^\S+px$/);
+    await expect(book).toBeVisible();
+  }
 });

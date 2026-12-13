@@ -1,18 +1,84 @@
 .section {
-  --enterprise-line: rgba(116, 184, 226, 0.2);
-  --enterprise-line-strong: rgba(116, 184, 226, 0.34);
-  --enterprise-text: #edf4fb;
-  --enterprise-muted: #a8b8c8;
-  --enterprise-faint: #77879a;
-  --enterprise-accent: #74b8e2;
   width: 100vw;
   margin-inline: calc(50% - 50vw);
-  box-sizing: border-box;
+  padding: clamp(72px, 8vw, 112px) clamp(18px, 4vw, 40px);
+  border-top: 1px solid var(--line);
+  background: var(--secondary-surface);
+  color: var(--fg);
 }
 
-.owner { flex-wrap: wrap; }
-.owner > img { flex-shrink: 0; }
-.bookCall { margin-left: auto; }
-@media (max-width: 420px) { .bookCall { margin-left: 0; } }
+.inner {
+  max-width: 1280px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr);
+  align-items: center;
+  gap: clamp(48px, 7vw, 112px);
+}
 
-section.section { background: #0B1C2A; }
+.copy h2 {
+  font: 540 clamp(2.2rem, 4vw, 4rem)/1.08 var(--font-heading), sans-serif;
+  letter-spacing: -.055em;
+}
+
+.copy > p {
+  max-width: 62ch;
+  margin: 22px 0 0;
+  color: var(--fg-muted);
+  line-height: 1.65;
+}
+
+.checklist {
+  display: grid;
+  gap: 16px;
+  margin: 32px 0;
+  padding: 0 0 32px;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.checklist li {
+  display: flex;
+  gap: 14px;
+  font-size: .94rem;
+  line-height: 1.5;
+}
+
+.checklist svg, .bookCall svg { width: 18px; height: 18px; flex: none; }
+.checklist svg { color: var(--primary); margin-top: 2px; }
+
+.owner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.owner img { border: 1px solid var(--nav-border-strong); border-radius: 50%; object-fit: cover; }
+.owner strong, .owner span { display: block; }
+.owner span { margin-top: 4px; color: var(--fg-muted); font-size: .85rem; }
+
+.bookCall {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: var(--r-sm);
+  color: var(--cta-fg);
+  background: var(--cta-bg);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bookCall:hover { background: var(--cta-hover); }
+}
+
+@media (max-width: 960px) {
+  .inner { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+}
+
+@media (max-width: 420px) {
+  .bookCall { margin-left: 0; }
+}

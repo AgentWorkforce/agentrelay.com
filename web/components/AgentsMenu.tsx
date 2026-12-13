@@ -70,7 +70,7 @@ export function AgentsMenu() {
       onMouseLeave={() => {
         if (!matchMedia('(hover: hover)').matches) return;
         openedByHover.current = false;
-        setOpen(false);
+        if (!rootRef.current?.contains(document.activeElement)) setOpen(false);
       }}
       onBlur={(event) => {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);

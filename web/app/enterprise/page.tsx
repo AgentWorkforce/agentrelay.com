@@ -86,7 +86,7 @@ function ReleaseExample() {
 const questions = [
   {
     title: 'What can teammates see?',
-    answer: 'On desktop, each session starts private. Turning on messaging shares its transcript with your workspace. Switching it off stops new messages and leaves shared history in place.',
+    answer: 'A fresh desktop install shares only the sessions you choose. The “New” setting shares future sessions automatically. “All” includes existing sessions too. You can upload a transcript without enabling messages. Turning on messaging shares the full transcript with your workspace. Turning it off stops new messages and keeps shared history in place.',
     href: '/docs/sessions',
     link: 'Review session sharing',
   },

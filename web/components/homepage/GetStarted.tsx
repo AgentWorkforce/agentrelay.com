@@ -14,6 +14,7 @@ const commands = {
 export function GetStarted({ placement }: { placement: 'hero' | 'setup' }) {
   const ph = usePostHog();
   const modal = useRef<HTMLDialogElement>(null);
+  const copyRequest = useRef(0);
   const title = useId();
   const [mode, setMode] = useState<keyof typeof commands>('local');
   const team = mode === 'team';
@@ -25,12 +26,19 @@ export function GetStarted({ placement }: { placement: 'hero' | 'setup' }) {
     }
   }
 
+  function selectMode(option: keyof typeof commands) {
+    copyRequest.current += 1;
+    setMode(option);
+    setStatus('idle');
+  }
+
   async function copy() {
+    const request = ++copyRequest.current;
     try {
       await navigator.clipboard.writeText(commands[mode]);
-      setStatus('copied');
+      if (request === copyRequest.current) setStatus('copied');
     } catch {
-      setStatus('manual');
+      if (request === copyRequest.current) setStatus('manual');
       return;
     }
     track('cli_setup_command_copied');
@@ -42,8 +50,7 @@ export function GetStarted({ placement }: { placement: 'hero' | 'setup' }) {
         onClick={event => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !modal.current?.showModal) return;
           event.preventDefault();
-          setMode('local');
-          setStatus('idle');
+          selectMode('local');
           modal.current.showModal();
           track('cli_setup_opened');
         }}>
@@ -63,10 +70,7 @@ export function GetStarted({ placement }: { placement: 'hero' | 'setup' }) {
           <div className={s.modes} role="group" aria-label="Setup type">
             {(['local', 'team'] as const).map(option => (
               <button key={option} type="button" aria-pressed={mode === option}
-                onClick={() => {
-                  setMode(option);
-                  setStatus('idle');
-                }}>
+                onClick={() => selectMode(option)}>
                 {option === 'local' ? 'On my machine' : 'With a teammate'}
               </button>
             ))}
