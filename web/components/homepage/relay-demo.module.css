@@ -70,7 +70,7 @@
   border-radius: 50%;
   box-shadow: 0 0 12px #67e8b586;
 }
-.feed { display: grid; padding: 24px 28px; gap: 22px; min-height: 438px; }
+.feed { display: grid; padding: 24px 28px; gap: 20px; }
 .prompt {
   padding: 12px 16px;
   background: #203a6a;

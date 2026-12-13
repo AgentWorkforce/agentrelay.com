@@ -7,8 +7,7 @@ export function CustomerStory() {
   return (
     <section className={s.story} aria-label="Pomerado customer story">
       <div className={s.copy}>
-        <p>Pomerado</p>
-        <h2>Two founders.<br />80+ agents at peak.</h2>
+        <h2>How Pomerado’s two founders coordinated 80+ agents</h2>
         <a href="/case-studies/pomerado">Read the case study <ArrowRight size={17} aria-hidden="true" /></a>
       </div>
       <figure>
@@ -22,9 +21,9 @@ export function CustomerStory() {
         </figcaption>
       </figure>
       <dl>
-        <div><dt>agent messages in under two months</dt><dd>38,000+</dd></div>
+        <div><dt>messages in under two months</dt><dd>38,000+</dd></div>
         <div><dt>messages on their busiest day</dt><dd>1,753</dd></div>
-        <div><dt>faster product iteration, per the founders</dt><dd>2–4×</dd></div>
+        <div><dt>faster iteration, per the founders</dt><dd>2–4×</dd></div>
       </dl>
     </section>
   );

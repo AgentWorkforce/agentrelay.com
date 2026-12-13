@@ -30,13 +30,6 @@
   mask-image: linear-gradient(100deg, transparent 35%, #000 90%), linear-gradient(transparent, black 42%, transparent 98%);
   mask-composite: intersect;
 }
-.eyebrow {
-  color: var(--primary);
-  font: 500 .81rem var(--font-geist-mono), monospace;
-  letter-spacing: .11em;
-  text-transform: uppercase;
-  margin-bottom: 20px;
-}
 .hero h1, .deployment h2, .faq h2, .close h2, .options h3 {
   font-family: var(--font-heading), sans-serif;
   font-weight: 560;

@@ -8,13 +8,6 @@
   padding-block: clamp(64px, 7vw, 112px);
 }
 
-.eyebrow {
-  font: 500 .82rem var(--font-geist-mono), monospace;
-  color: var(--primary);
-  text-transform: uppercase;
-  letter-spacing: .12em;
-  margin-bottom: 20px;
-}
 
 .heroTitle {
   margin: 0;

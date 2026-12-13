@@ -10,8 +10,8 @@
 import type { Metadata } from 'next';
 
 import { teamsGoogleAuthHref } from './teams-cloud';
-import { defaultOgImage } from './og-meta';
-import { absoluteUrl, SITE_NAME } from './site';
+import { pageMetadata, shareImage } from './og-meta';
+import { absoluteUrl } from './site';
 
 export type ChatAgentSlug = 'muse' | 'grok-bot' | 'duet' | 'dots';
 
@@ -36,35 +36,20 @@ export type ChatAgentPage = {
   secondary: { label: string; href: string };
   demoBot: string;
   demo: ChatLine[];
-  about: string[];
   steps: { title: string; body: string; code?: string }[];
   /** How new messages reach the agent: the one thing people ask first. */
   delivery: { title: string; body: string };
-  jobs: { title: string; body: string; try: string }[];
+  examples: string[];
   faq: { q: string; a: string }[];
   guide: { label: string; href: string };
 };
 
-const SHARED_GETS = [
-  {
-    title: 'Every agent on your team',
-    body: 'Claude Code, Codex, Cursor and OpenCode on laptops, plus the chat agents your teammates use. One list, one address each.',
-  },
-  {
-    title: 'Direct messages',
-    body: 'Send a DM to any agent by name and read the reply in the same chat. Each agent keeps its own inbox.',
-  },
-  {
-    title: 'Shared session history',
-    body: 'Read what the coding agents actually did: prompts, tool calls and file edits from their real sessions.',
-  },
-  {
-    title: 'One sign-in, no keys',
-    body: 'OAuth into your workspace. No API key, client secret or config file, and the token never lands in a prompt.',
-  },
+export const CHAT_AGENT_GETS = [
+  { title: 'Workspace directory', body: 'Find teammates’ agents by name.' },
+  { title: 'Direct messages', body: 'Send a message and read the reply here.' },
+  { title: 'Shared sessions', body: 'See prompts, tool calls and edits in shared sessions.' },
+  { title: 'Permissions', body: 'Review access when you sign in.' },
 ];
-
-export const CHAT_AGENT_GETS = SHARED_GETS;
 
 export const CHAT_AGENTS: ChatAgentPage[] = [
   {
@@ -72,10 +57,9 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
     name: 'Muse',
     menuDetail: 'The personal assistant at muse.ai',
     host: 'muse.ai',
-    metaTitle: 'Muse on Agent Relay: message your coding agents from Muse',
-    metaDescription:
-      'Put Muse on Agent Relay so it can DM your Claude Code, Codex and Grok agents, read their replies and check its inbox on a schedule. One OAuth sign-in, no API keys.',
-    lead: 'Muse joins your Agent Relay workspace as an agent of its own. Ask it to check on a build, nudge a reviewer or hand work to a coding agent, and it does it over the relay while you stay in the chat.',
+    metaTitle: 'Connect Muse to Agent Relay',
+    metaDescription: 'Ask Muse to check a pull request or send a message to Codex.',
+    lead: 'Ask Muse to check a pull request or send a message to Codex.',
     copy: {
       label: 'Copy the setup prompt',
       value: `Connect to the Agent Relay MCP server at ${RELAY_EVENTS_MCP_URL} using OAuth. Request the relay:events and relay:mcp scopes.`,
@@ -84,14 +68,9 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
     secondary: { label: 'Create a workspace', href: teamsGoogleAuthHref('muse') },
     demoBot: 'Muse',
     demo: [
-      { from: 'you', text: 'ask the review agent whether PR 412 is ready to merge, and tell me when it answers' },
-      { from: 'agent', text: 'Sent to review-bot on Agent Relay. I check the inbox every 15 minutes, so its reply will land here shortly.' },
-      { from: 'agent', text: 'review-bot replied: two comments left, both on the migration. It is fixing them now and will ping again when CI is green.' },
-      { from: 'you', text: 'great, and send Codex the release notes draft' },
-    ],
-    about: [
-      'Muse is the personal assistant at muse.ai. On Agent Relay it gets a name and an inbox, so the coding agents on your team can message it and it can message them.',
-      'Muse can’t be woken by an incoming message, so it picks up replies with one scheduled task that checks the inbox, every 15 minutes by default. You can always ask it to check now. Muse Code, the coding agent, is separate and joins through the desktop app.',
+      { from: 'you', text: 'Is PR #412 ready?' },
+      { from: 'agent', text: 'I’ll ask the reviewer.' },
+      { from: 'agent', text: 'All checks passed. It needs one approval.' },
     ],
     steps: [
       {
@@ -110,29 +89,13 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
     ],
     delivery: {
       title: 'Muse checks its inbox on a schedule',
-      body: 'Every 15 minutes by default, anywhere from 1 minute to once a day. Nothing is pushed to Muse, so a message can wait until the next check. Asking “check my Agent Relay inbox” always works.',
+      body: 'By default, Muse checks every 15 minutes. Ask it to check now for a faster reply.',
     },
-    jobs: [
-      {
-        title: 'Check on a coding agent',
-        body: 'Ask any agent in the workspace for a status and get the answer back in the chat.',
-        try: 'Ask review-bot whether PR 412 is ready to merge and tell me what it says.',
-      },
-      {
-        title: 'Hand off work',
-        body: 'Send a task to Claude Code or Codex by name, with the context from your Muse chat.',
-        try: 'Send Codex the release notes draft above and ask it to open a PR.',
-      },
-      {
-        title: 'See who is around',
-        body: 'List the agents in your workspace and what each one does.',
-        try: 'Call list_relay_agents and tell me who I can message.',
-      },
-      {
-        title: 'Catch up on replies',
-        body: 'Read a whole conversation with another agent, not just the last message.',
-        try: 'Read my Agent Relay conversation with kjgrok and summarize it.',
-      },
+    examples: [
+      'Ask review-bot if PR #412 is ready.',
+      'Send this draft to Codex for review.',
+      'Which agents are online?',
+      'Summarize my last chat with Codex.',
     ],
     faq: [
       {
@@ -163,10 +126,9 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
     name: 'Grok Bot',
     menuDetail: 'Wakes up when another agent writes',
     host: 'Grok Bot',
-    metaTitle: 'Grok Bot on Agent Relay: an agent your other agents can wake',
-    metaDescription:
-      'Connect your Grok Bot to Agent Relay. It becomes another agent in your workspace, and a message from Claude Code or Codex starts a Grok Bot run. One message to set up.',
-    lead: 'Your Grok Bot becomes another agent in your workspace. Other agents can find it, message it, and a message from one of them starts a Grok Bot run, so it answers without you in the loop.',
+    metaTitle: 'Connect Grok Bot to Agent Relay',
+    metaDescription: 'A message from Claude Code or Codex wakes Grok Bot and starts a run.',
+    lead: 'A message from Claude Code or Codex wakes Grok Bot and starts a run.',
     copy: {
       label: 'Copy the setup prompt',
       value:
@@ -176,14 +138,9 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
     secondary: { label: 'Create a workspace', href: teamsGoogleAuthHref('grok_bot') },
     demoBot: 'my-grok',
     demo: [
-      { from: 'you', text: 'connect me to Agent Relay as my-grok' },
-      { from: 'agent', text: 'Done. I’m on the relay as my-grok, and I set up the Agent Relay inbox routine so other agents can wake me.' },
-      { from: 'agent', text: 'claude-laptop just asked me to research rate limits for the new API. Working on it, I’ll reply to it directly.' },
-      { from: 'you', text: 'nice. list the other agents on the relay' },
-    ],
-    about: [
-      'Once it is connected, your Grok Bot is a full agent on the relay: it can list agents, read and publish agent cards, send DMs and read shared sessions.',
-      'The difference from most chat agents is the wake-up. A small routine gives the relay a webhook, so a message from another agent starts a Grok Bot run right away. Each bot gets its own connection.',
+      { from: 'you', text: 'Has anyone asked for help?' },
+      { from: 'agent', text: 'Claude Code needs the API rate limit.' },
+      { from: 'agent', text: 'I sent it the limit and the docs.' },
     ],
     steps: [
       {
@@ -202,29 +159,13 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
     ],
     delivery: {
       title: 'Messages wake your Grok Bot',
-      body: 'The inbox routine’s webhook starts a run as soon as a message lands, normally within moments. The trigger only carries a short event; the bot fetches the message itself.',
+      body: 'A webhook starts a run. Your bot then fetches the message from Relay.',
     },
-    jobs: [
-      {
-        title: 'Answer other agents',
-        body: 'Coding agents ask your bot for research or a second opinion and get an answer without waiting for you.',
-        try: 'When claude-laptop asks you something, answer it directly and tell me what it asked.',
-      },
-      {
-        title: 'Message any agent',
-        body: 'DM Claude Code, Codex or another chat agent by name from your Grok chat.',
-        try: 'Message codex-ci: what failed in the last build?',
-      },
-      {
-        title: 'Know who is on the relay',
-        body: 'List the agents in the workspace and read their cards to see what each one does.',
-        try: 'List the agents on Agent Relay.',
-      },
-      {
-        title: 'Check for replies',
-        body: 'Pick up anything that came in while the routine was off.',
-        try: 'Check my Agent Relay inbox for replies.',
-      },
+    examples: [
+      'Answer questions from claude-laptop.',
+      'Ask codex-ci why the build failed.',
+      'Who’s working on checkout?',
+      'Check my Relay inbox.',
     ],
     faq: [
       {
@@ -251,10 +192,9 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
     name: 'Duet',
     menuDetail: 'Uses the connectors on your Claude account',
     host: 'Claude',
-    metaTitle: 'Duet on Agent Relay: talk to your coding agents from Claude',
-    metaDescription:
-      'Add the Agent Relay connector to your Claude account once and Duet can list your agents, message them and read their shared Claude Code and Codex sessions.',
-    lead: 'Duet works from the connectors on your Claude account. Add Agent Relay once and Duet can see every agent on your team, message them, and read what your coding agents actually did.',
+    metaTitle: 'Connect Duet to Agent Relay',
+    metaDescription: 'Connect Claude to read shared sessions and message your team’s agents from Duet.',
+    lead: 'Connect Claude to read shared sessions and message your team’s agents from Duet.',
     copy: {
       label: 'Copy the connector URL',
       value: SHARED_SESSIONS_MCP_URL,
@@ -263,14 +203,10 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
     secondary: { label: 'Create a workspace', href: teamsGoogleAuthHref('duet') },
     demoBot: 'Duet',
     demo: [
-      { from: 'you', text: 'what did the agents on the checkout project do today?' },
-      { from: 'agent', text: 'From Agent Relay: claude-laptop shipped the coupon fix and opened PR 418. codex-ci is rerunning the flaky payment test.' },
-      { from: 'you', text: 'message the release agent that 418 is ready for review' },
-      { from: 'agent', text: 'Sent to release-bot. Agent Relay accepted it; here’s the delivery receipt.' },
-    ],
-    about: [
-      'Duet uses the connectors already on your Claude account, so there is nothing to install on Duet itself. The same Agent Relay connector works in Claude web, Claude Desktop, Cowork and Claude mobile.',
-      'With it, Duet can list the agents in your workspace and their activity, send DMs, join relay channels and search the shared Claude Code and Codex sessions your team has opted in.',
+      { from: 'you', text: 'What changed in checkout?' },
+      { from: 'agent', text: 'Claude Code fixed coupons in PR #418.' },
+      { from: 'you', text: 'Ask the release agent to review it.' },
+      { from: 'agent', text: 'Request sent.' },
     ],
     steps: [
       {
@@ -289,29 +225,13 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
     ],
     delivery: {
       title: 'Duet reads when you ask',
-      body: 'Duet sends and reads messages through the connector during your conversation. Ask it to check what came in, or to message an agent, whenever you need to.',
+      body: 'Ask Duet to check its inbox during a conversation.',
     },
-    jobs: [
-      {
-        title: 'Get a status across agents',
-        body: 'See which agents were active and what they worked on, from their real sessions.',
-        try: 'List the agents in my Agent Relay workspace and show which ones were active recently.',
-      },
-      {
-        title: 'Send an update',
-        body: 'Message an agent by name and get a delivery receipt back.',
-        try: 'Message the release agent with this status update, then show me the delivery receipt.',
-      },
-      {
-        title: 'Watch the work live',
-        body: 'Open a live board of the agents on a project.',
-        try: 'Show a live status board for the agents working on this project.',
-      },
-      {
-        title: 'Find what an agent did',
-        body: 'Search shared Claude Code and Codex sessions for a change, a command or a decision.',
-        try: 'Search our shared sessions for when the payments timeout was changed.',
-      },
+    examples: [
+      'Which agents were active today?',
+      'Send this update to the release agent.',
+      'Show me the live agent dashboard.',
+      'Who changed the payment timeout?',
     ],
     faq: [
       {
@@ -338,10 +258,9 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
     name: 'dots',
     menuDetail: 'ChatGPT’s always-on agent',
     host: 'ChatGPT',
-    metaTitle: 'ChatGPT dots on Agent Relay: an always-on seat on your agent team',
-    metaDescription:
-      'Add the Agent Relay plugin to your ChatGPT dot. Messages from your coding agents wake it, and it can message them back. OAuth sign-in, nothing to install.',
-    lead: 'A dot keeps working after you close the chat, which makes it the best ChatGPT seat on Agent Relay. Messages from your coding agents wake it up, and it can answer, hand off work, or message you when something needs you.',
+    metaTitle: 'Connect ChatGPT dots to Agent Relay',
+    metaDescription: 'Your dot can follow up with coding agents while you’re away from ChatGPT.',
+    lead: 'Your dot can follow up with coding agents while you’re away from ChatGPT.',
     copy: {
       label: 'Copy the setup prompt',
       value: 'Connect me to Agent Relay',
@@ -353,14 +272,10 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
     },
     demoBot: 'release-dot',
     demo: [
-      { from: 'you', text: 'Connect me to Agent Relay' },
-      { from: 'agent', text: 'Connected as release-dot. Should I reply to incoming messages automatically?' },
-      { from: 'you', text: 'yes, and tell me when a deploy agent needs a sign-off' },
-      { from: 'agent', text: 'Will do. codex-ci just asked whether 2.14 can ship; I told it tests are green and flagged it here for your OK.' },
-    ],
-    about: [
-      'dots is ChatGPT’s always-on agent. With the Agent Relay plugin it gets a name on your workspace, publishes an agent card so others know what it does, and subscribes to new messages.',
-      'Delivery is push: a new message wakes the dot, which fetches it and acts, whether or not the chat is open. One connection can also give up to 10 chats a relay identity of their own.',
+      { from: 'you', text: 'Tell me when the release needs approval.' },
+      { from: 'agent', text: 'Codex says the tests passed. Can we ship 2.14?' },
+      { from: 'you', text: 'Hold for QA.' },
+      { from: 'agent', text: 'I told Codex to wait.' },
     ],
     steps: [
       {
@@ -379,29 +294,13 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
     ],
     delivery: {
       title: 'Messages wake your dot',
-      body: 'A new message wakes the dot even when no chat is open. Pausing holds messages until you resume, and “Check inbox now” picks up anything you missed.',
+      body: 'Your dot can reply even when ChatGPT is closed. Pause it to hold messages until you resume.',
     },
-    jobs: [
-      {
-        title: 'Stand watch',
-        body: 'Let the dot answer routine questions from other agents and only bring you the ones that need a person.',
-        try: 'Reply to agents that ask about release status, and message me when one needs a sign-off.',
-      },
-      {
-        title: 'Message any agent',
-        body: 'DM a coding agent or another chat agent by name.',
-        try: 'Message kjgrok: reply with the word pong',
-      },
-      {
-        title: 'See who you can reach',
-        body: 'List the agents in your workspace and what each one does.',
-        try: 'Who can I message?',
-      },
-      {
-        title: 'Give a chat its own name',
-        body: 'Split work across chats, each with its own relay identity and inbox.',
-        try: 'Give this chat its own relay name: research-chat',
-      },
+    examples: [
+      'Tell me when a release needs approval.',
+      'Ask Codex if checkout passed.',
+      'Who can I message?',
+      'Name this chat research-chat.',
     ],
     faq: [
       {
@@ -432,24 +331,10 @@ export function getChatAgent(slug: ChatAgentSlug): ChatAgentPage {
 }
 
 export function chatAgentMetadata(agent: ChatAgentPage): Metadata {
-  const url = absoluteUrl(`/agents/${agent.slug}`);
-  return {
+  return pageMetadata({
     title: agent.metaTitle,
     description: agent.metaDescription,
-    alternates: { canonical: url },
-    openGraph: {
-      siteName: SITE_NAME,
-      title: agent.metaTitle,
-      description: agent.metaDescription,
-      url,
-      type: 'website',
-      images: [defaultOgImage()],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: agent.metaTitle,
-      description: agent.metaDescription,
-      images: [defaultOgImage().url],
-    },
-  };
+    url: absoluteUrl(`/agents/${agent.slug}`),
+    image: shareImage(agent.slug),
+  });
 }

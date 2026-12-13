@@ -162,6 +162,8 @@ test('chat setup offers a selectable prompt when clipboard access is denied', as
   await page.getByRole('button', { name: 'Copy the setup prompt' }).first().click();
   const prompt = page.getByRole('textbox', { name: /Clipboard unavailable/ });
   await expect(prompt).toHaveValue(/relay:events and relay:mcp/);
+  await page.getByRole('button', { name: 'Copy “Which agents are online?”' }).click();
+  await expect(prompt.last()).toHaveValue('Which agents are online?');
   await expect(page.getByRole('link', { name: 'Create a workspace' }).first())
     .toHaveAttribute('href', /\/api\/auth\/google\/start\?.*next=%2Fteams%2Fconnect/);
 });
@@ -212,4 +214,25 @@ test('both booking sections keep the contact button and responsive layout', asyn
     await expect(grid).toHaveCSS('grid-template-columns', /^\S+px$/);
     await expect(book).toBeVisible();
   }
+});
+
+test('link previews and agent signup are discoverable without JavaScript', async ({ request }) => {
+  const response = await request.get('/', { headers: { 'User-Agent': 'Twitterbot/1.0' } });
+  expect(response.ok()).toBeTruthy();
+  const html = await response.text();
+  const head = html.split('</head>')[0];
+  const image = head.match(/property="og:image" content="([^"]+)"/)?.[1];
+  expect(image).toMatch(/^https:\/\/agentrelay\.com\/og\/.+\.png$/);
+  expect(head).toContain('name="twitter:image" content="' + image + '"');
+  expect(head).toContain('rel="service-doc" type="text/markdown" href="https://agentrelay.com/signup/agent"');
+  expect(html).toContain('href="/signup/agent"');
+  const card = await request.get(new URL(image!).pathname);
+  expect(card.headers()['content-type']).toContain('image/png');
+  const data = await card.body();
+  expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([1200, 630]);
+  const catalog = await request.get('/.well-known/api-catalog');
+  const docs = (await catalog.json()).linkset[0]['service-doc'];
+  const manifestUrl = docs.find((doc: { type: string }) => doc.type === 'application/json').href;
+  const manifest = await request.get(new URL(manifestUrl).pathname);
+  expect(await manifest.json()).toMatchObject({ requires_human_sign_in: false, billing: { agent_checkout_available: false } });
 });

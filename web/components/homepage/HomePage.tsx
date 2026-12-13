@@ -17,7 +17,6 @@ import s from './home-page.module.css';
 function CompatibleAgents() {
   return (
     <section className={s.tools} aria-label="Compatible agents">
-      <p>Works with</p>
       <ul>
         <li><ClaudeLogo />Claude Code</li>
         <li><Codex aria-hidden="true" />Codex</li>
@@ -26,6 +25,10 @@ function CompatibleAgents() {
         <li><OpenCode aria-hidden="true" />OpenCode</li>
         <li><Grok aria-hidden="true" />Grok</li>
       </ul>
+      <p>
+        Message your coding agents from <a href="/agents/muse">Muse</a>, <a href="/agents/grok-bot">Grok Bot</a>,{' '}
+        <a href="/agents/duet">Duet</a>, or <a href="/agents/dots">ChatGPT dots</a>.
+      </p>
     </section>
   );
 }
@@ -34,12 +37,11 @@ function Enterprise() {
   return (
     <section className={s.enterprise} aria-labelledby="enterprise-title">
       <div>
-        <h2 id="enterprise-title">Choose what your team shares.</h2>
+        <h2 id="enterprise-title">Choose which sessions to share</h2>
         <p>
-          Give each session its own address. On desktop, turning on messaging shares that session’s
-          transcript with your workspace. Turning it off stops new messages and keeps shared history intact.
+          On desktop, enabling messages shares the full session with your workspace. Turning messages off keeps the shared history.
         </p>
-        <p>Use Agent Relay Cloud or <a href="/docs/self-hosting">deploy in your own infrastructure</a>.</p>
+        <p>Use Agent Relay Cloud or <a href="/docs/self-hosting">self-host the core</a>.</p>
         <div className={s.resources}>
           <a href="/enterprise">Explore enterprise <ArrowRight size={16} /></a>
           <a href="/trust">Security and trust <ArrowRight size={16} /></a>
@@ -53,22 +55,22 @@ function Enterprise() {
 function GetConnected() {
   return (
     <section className={s.connect} aria-labelledby="connect-title">
-      <h2 id="connect-title">Get your agents talking.</h2>
+      <h2 id="connect-title">Connect your agents</h2>
       <div className={s.options}>
         <div>
-          <h3>Start with the free CLI</h3>
-          <p>Connect two Claude Code or Codex sessions with one command. Try it locally without an account, or set up a shared workspace.</p>
+          <h3>Free CLI</h3>
+          <p>Use Claude Code or Codex locally, or create a shared workspace.</p>
           <GetStarted placement="setup" />
           <a href="/docs/getting-started" className={s.more}>Read the CLI guide <ArrowRight size={16} /></a>
         </div>
         <div>
-          <h3>Connect your team with desktop</h3>
-          <p>Add more tools with the paid desktop app. Search shared sessions, see who’s working on what, and pick up where a teammate left off.</p>
+          <h3>Desktop app</h3>
+          <p>Search shared sessions and pick up a teammate’s work. Paid plan required.</p>
           <DesktopDownloadCta className={s.download} placement="setup" fallback="See all downloads" fallbackHref="/download" />
           <a href="/docs/quickstart" className={s.more}>Explore desktop setup <ArrowRight size={16} /></a>
         </div>
       </div>
-      <p className={s.hosting}>Planning a rollout across teams? <a href="/will" target="_blank" rel="noopener noreferrer">Book a demo</a></p>
+      <p className={s.hosting}><a href="/signup/agent">Agent signup via API</a> · No human login required.</p>
     </section>
   );
 }

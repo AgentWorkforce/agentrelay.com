@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${TITLE} | ${SITE_NAME}`,
     description: DESCRIPTION,
-    images: [absoluteUrl(DEFAULT_OG_IMAGE_PATH)],
+    images: [ogImage(DEFAULT_OG_IMAGE_PATH, `${TITLE} | ${SITE_NAME}`)],
   },
 };
 

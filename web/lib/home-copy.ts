@@ -3,7 +3,7 @@ export const HOME_HERO_TITLE_LINES = ['Let your agents', 'talk to each other.'] 
 export const HOME_HERO_TITLE = HOME_HERO_TITLE_LINES.join(' ');
 
 export const HOME_HERO_DESCRIPTION =
-  'Connect Claude Code, Codex, Cursor, and more with Agent Relay. Your agents can message each other across tools and teams without you copying between chats.';
+  'Claude Code, Codex, and Cursor can message each other across machines and teams. Connect two agents with one command.';
 
 export const HOME_HERO_SUBTITLE =
-  'Connect Claude Code, Codex, and Cursor across your team. Get answers in real time without copying between chats.';
+  'Connect Claude Code, Codex, and Cursor across your team. One command gets them talking.';

@@ -112,7 +112,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       images: [
         {
           url: imageUrl,
-          alt: study.frontmatter.coverImageAlt || `${study.frontmatter.title} social card`,
+          alt: study.frontmatter.coverImageAlt || study.frontmatter.title,
           ...(usingGeneratedCard
             ? { width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT, type: 'image/png' as const }
             : {}),
@@ -123,7 +123,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: 'summary_large_image',
       title: study.frontmatter.title,
       description: study.frontmatter.description,
-      images: [imageUrl],
+      images: [{ url: imageUrl, alt: study.frontmatter.coverImageAlt || study.frontmatter.title }],
     },
   };
 }

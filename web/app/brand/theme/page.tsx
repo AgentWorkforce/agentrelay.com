@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${title} · Agent Relay`,
     description,
-    images: [defaultOgImage().url],
+    images: [defaultOgImage()],
   },
 };
 

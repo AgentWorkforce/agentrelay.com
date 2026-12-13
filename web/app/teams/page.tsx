@@ -12,7 +12,7 @@ import { GitHubIcon, WaveDivider } from '../../components/home/icons';
 import { SiteNav } from '../../components/SiteNav';
 import { SiteFooter } from '../../components/SiteFooter';
 import { TEAMS_OG_ALT, TEAMS_OG_IMAGE_PATH, ogImage } from '../../lib/og-meta';
-import { absoluteUrl } from '../../lib/site';
+import { absoluteUrl, SITE_NAME } from '../../lib/site';
 import { teamsGoogleAuthHref } from '../../lib/teams-cloud';
 import { AgentSignup } from '../../components/AgentSignup';
 import home from '../landing.module.css';
@@ -25,8 +25,9 @@ export const metadata: Metadata = {
   description: 'Connect your computer to Agent Relay and bring your team’s coding sessions into one shared history.',
   alternates: { canonical: absoluteUrl('/teams') },
   openGraph: {
+    siteName: SITE_NAME,
     title: 'Agent Relay Teams | Your team’s coding sessions',
-    description: 'See what every agent is doing. Follow the work. Share what works.',
+    description: 'Search shared sessions and pick up where a teammate left off.',
     url: absoluteUrl('/teams'),
     type: 'website',
     images: [ogImage(TEAMS_OG_IMAGE_PATH, TEAMS_OG_ALT)],
@@ -34,8 +35,8 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Agent Relay Teams | Your team’s coding sessions',
-    description: 'See what every agent is doing. Follow the work. Share what works.',
-    images: [absoluteUrl(TEAMS_OG_IMAGE_PATH)],
+    description: 'Search shared sessions and pick up where a teammate left off.',
+    images: [ogImage(TEAMS_OG_IMAGE_PATH, TEAMS_OG_ALT)],
   },
 };
 

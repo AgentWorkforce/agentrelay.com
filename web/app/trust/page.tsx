@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../lib/og-meta';
 import Link from 'next/link';
 import { SiteFooter } from '../../components/SiteFooter';
 import { SiteNav } from '../../components/SiteNav';
@@ -6,11 +7,11 @@ import { SiteNavActions } from '../../components/SiteNavActions';
 import { absoluteUrl } from '../../lib/site';
 import s from '../legal.module.css';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Security and trust — Agent Relay',
   description: 'Current Agent Relay controls, data handling, and enterprise readiness.',
-  alternates: { canonical: absoluteUrl('/trust') },
-};
+  url: absoluteUrl('/trust'),
+});
 
 export default function Page() {
   return (

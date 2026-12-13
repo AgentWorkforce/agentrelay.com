@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../../lib/og-meta';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 
@@ -8,7 +9,6 @@ import {
   connectionDescription, connectionFaqs, connectionGuideLabel, connectionMarkdownPath, connectionPath, connectionTitle,
   connectionWorkflow, getAgentConnections, relatedAgentConnections, resolveAgentConnection,
 } from '../../../lib/agent-connections';
-import { defaultOgImage } from '../../../lib/og-meta';
 import { absoluteUrl } from '../../../lib/site';
 import s from '../connections.module.css';
 
@@ -23,15 +23,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!pair) notFound();
   const title = connectionTitle(pair);
   const description = connectionDescription(pair);
-  return {
-    title, description,
-    alternates: {
-      canonical: absoluteUrl(connectionPath(pair)),
-      types: { 'text/markdown': absoluteUrl(connectionMarkdownPath(pair)) },
-    },
-    openGraph: { title, description, url: absoluteUrl(connectionPath(pair)), type: 'article', images: [defaultOgImage()] },
-    twitter: { card: 'summary_large_image', title, description, images: [defaultOgImage().url] },
-  };
+  return pageMetadata({
+    title,
+    description,
+    url: absoluteUrl(connectionPath(pair)),
+    type: 'article',
+    markdown: absoluteUrl(connectionMarkdownPath(pair)),
+  });
 }
 
 export default async function AgentConnectionPage({ params }: Props) {
@@ -77,7 +75,6 @@ export default async function AgentConnectionPage({ params }: Props) {
         <span aria-current="page">{from.name} + {to.name}</span>
       </nav>
       <header className={s.hero}>
-        <p className={s.eyebrow}>Agent Relay connection guide</p>
         <h1>{title}</h1>
         <p>Connect {from.name} and {to.name} to the same Agent Relay workspace to send messages in either direction. Give each a different agent name, connect both, then verify a reply.</p>
       </header>

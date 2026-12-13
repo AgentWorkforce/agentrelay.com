@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata, shareImage } from '../../lib/og-meta';
 import Link from 'next/link';
 import { PostArchive } from '../../components/blog/PostArchive';
 
@@ -8,31 +9,14 @@ import { SiteNav } from '../../components/SiteNav';
 import { SiteNavActions } from '../../components/SiteNavActions';
 import { getAllPosts } from '../../lib/blog';
 import { getAuthorInitials, getBlogAuthor } from '../../lib/blog-authors';
-import { defaultOgImage } from '../../lib/og-meta';
 import { absoluteUrl, SITE_NAME, SITE_URL } from '../../lib/site';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Agent Relay Blog — Multi-Agent Systems & AI Coordination' },
-  description:
-    'News, tutorials, and insights from the Agent Relay team — essays, playbooks, and product thinking on multi-agent systems, orchestration, and AI coordination.',
-  alternates: {
-    canonical: absoluteUrl('/blog'),
-  },
-  openGraph: {
-    siteName: SITE_NAME,
-    title: `${SITE_NAME} Blog`,
-    description: 'Essays, playbooks, and product thinking on multi-agent systems and AI coordination.',
-    url: absoluteUrl('/blog'),
-    type: 'website',
-    images: [defaultOgImage()],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${SITE_NAME} Blog`,
-    description: 'Essays, playbooks, and product thinking on multi-agent systems and AI coordination.',
-    images: [defaultOgImage().url],
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Agent Relay Blog',
+  description: 'Engineering notes, product updates, and guides to connecting your agents.',
+  url: absoluteUrl('/blog'),
+  image: shareImage('blog'),
+});
 
 function formatDate(dateStr: string): string {
   const [year, month, day] = dateStr.split('-').map(Number);
@@ -51,7 +35,7 @@ export default function BlogIndexPage() {
     '@type': 'CollectionPage',
     name: `${SITE_NAME} Blog`,
     url: absoluteUrl('/blog'),
-    description: 'Essays, playbooks, and product thinking on multi-agent systems and AI coordination.',
+    description: 'Engineering notes, product updates, and guides to connecting your agents.',
     isPartOf: SITE_URL,
     mainEntity: {
       '@type': 'ItemList',

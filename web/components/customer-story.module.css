@@ -9,12 +9,6 @@
   align-items: center;
   gap: 60px 8%;
 }
-.copy p {
-  color: var(--primary);
-  font: 500 .86rem var(--font-geist-mono), monospace;
-  text-transform: uppercase;
-  letter-spacing: .12em;
-}
 .copy h2 {
   margin: 18px 0;
   font: 560 clamp(2.15rem, 3.5vw, 3.15rem)/1.13 var(--font-heading), sans-serif;

@@ -25,6 +25,7 @@ const footerColumns: FooterColumn[] = [
     title: 'Product',
     links: [
       { label: 'Sign up', href: teamsGoogleAuthHref('footer'), navigate: true },
+      { label: 'Agent signup', href: '/signup/agent', navigate: true },
       { label: 'Free CLI', href: '/docs/getting-started' },
       { label: 'Enterprise', href: '/enterprise' },
       { label: 'Desktop app', href: '/download' },

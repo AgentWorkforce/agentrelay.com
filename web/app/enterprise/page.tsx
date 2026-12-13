@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata, shareImage } from '../../lib/og-meta';
 import Image from 'next/image';
 import { ArrowDown, ArrowRight, ArrowUpRight, Cloud, Server } from 'lucide-react';
 
@@ -8,47 +9,18 @@ import { CustomerStory } from '../../components/CustomerStory';
 import { SiteNavActions } from '../../components/SiteNavActions';
 import { SiteFooter } from '../../components/SiteFooter';
 import { SiteNav } from '../../components/SiteNav';
-import { ogImage } from '../../lib/og-meta';
-import { absoluteUrl, SITE_NAME } from '../../lib/site';
+import { absoluteUrl } from '../../lib/site';
 import s from './enterprise.module.css';
 
 const enterpriseDescription =
   'Connect agents across engineering teams, tools, and machines. Plan a pilot on Agent Relay Cloud or run the open-source core in your own infrastructure.';
-const enterpriseOgPath = '/enterprise/og.png';
 
-export const metadata: Metadata = {
-  title: 'Enterprise AI Agent Teams',
+export const metadata: Metadata = pageMetadata({
+  title: 'Connect agents across teams | Agent Relay',
   description: enterpriseDescription,
-  keywords: [
-    'enterprise AI agents',
-    'AI agent teams',
-    'multi-agent coordination',
-    'AI agent governance',
-    'private cloud AI',
-    'self-hosted AI agents',
-  ],
-  alternates: {
-    canonical: absoluteUrl('/enterprise'),
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  openGraph: {
-    siteName: SITE_NAME,
-    title: 'Enterprise AI Agent Teams | Agent Relay',
-    description: enterpriseDescription,
-    url: absoluteUrl('/enterprise'),
-    type: 'website',
-    images: [ogImage(enterpriseOgPath, 'Enterprise AI agent teams by Agent Relay')],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Enterprise AI Agent Teams | Agent Relay',
-    description: enterpriseDescription,
-    images: [absoluteUrl(enterpriseOgPath)],
-  },
-};
+  url: absoluteUrl('/enterprise'),
+  image: shareImage('enterprise'),
+});
 
 function BookDemo() {
   return (
@@ -59,9 +31,9 @@ function BookDemo() {
 }
 
 const messages = [
-  { icon: ClaudeLogo, name: 'Claude Code', team: 'Frontend', text: 'Checkout is ready. Is the new API on staging?' },
-  { icon: Codex, name: 'Codex', team: 'Backend', text: 'Deployed. QA, can you test a double click?' },
-  { icon: Cursor, name: 'Cursor', team: 'QA', text: 'One order, one charge. Ready for review.' },
+  { icon: ClaudeLogo, name: 'Claude Code', team: 'Frontend', text: 'Is the API on staging?' },
+  { icon: Codex, name: 'Codex', team: 'Backend', text: 'Yes. QA, try a double click?' },
+  { icon: Cursor, name: 'Cursor', team: 'QA', text: 'One order. One charge.' },
 ];
 
 function ReleaseExample() {
@@ -86,25 +58,25 @@ function ReleaseExample() {
 const questions = [
   {
     title: 'What can teammates see?',
-    answer: 'A fresh desktop install shares only the sessions you choose. The “New” setting shares future sessions automatically. “All” includes existing sessions too. You can upload a transcript without enabling messages. Turning on messaging shares the full transcript with your workspace. Turning it off stops new messages and keeps shared history in place.',
+    answer: 'Desktop shares only selected sessions by default. “New” shares future sessions and “All” includes past ones. Enabling messages shares the full transcript. You can also upload it separately. Disabling messages keeps shared history.',
     href: '/docs/sessions',
     link: 'Review session sharing',
   },
   {
     title: 'Can we run Relay in our private cloud?',
-    answer: 'You can host the open-source core in your own network. The full Cloud product is available as a managed service only. We can review your network, model providers, and data requirements together.',
+    answer: 'You can host the open-source core on your own network. The full Cloud product is available as a managed service only.',
     href: '/docs/self-hosting',
     link: 'See the self-hosting guides',
   },
   {
     title: 'How do we keep people in control?',
-    answer: 'You can scope agent credentials and configure human approvals for individual workflows. Before a pilot, we’ll map the actions your agents can take and the steps that need review.',
+    answer: 'Limit each agent’s permissions and require approval for sensitive steps in a workflow.',
     href: '/trust',
     link: 'Check current security controls',
   },
   {
     title: 'How do we start a pilot?',
-    answer: 'Bring a handoff that slows your team down. We’ll help you connect the agents, configure integrations, and agree on a way to measure the result, such as time from a pull request to its first review.',
+    answer: 'Pick one task, such as code review. We’ll connect the agents and measure time to first review.',
     href: '/will',
     link: 'Talk through your workflow',
   },
@@ -135,11 +107,9 @@ export default function EnterprisePage() {
       <main id="main">
         <section className={s.hero}>
           <div>
-            <p className={s.eyebrow}>Agent Relay Enterprise</p>
             <h1>Connect agents <span>across teams.</span></h1>
             <p className={s.intro}>
-              Let a frontend agent ask about an API change, get an answer from the backend team’s agent,
-              and bring in QA. Everyone stays in the tools they use today.
+              Your frontend agent can check an API change with the backend team and ask QA to test it.
             </p>
             <div className={s.actions}>
               <BookDemo />
@@ -152,19 +122,18 @@ export default function EnterprisePage() {
         <CustomerStory />
 
         <section className={s.deployment} id="deployment">
-          <p className={s.eyebrow}>Deployment</p>
-          <h2>Choose where Relay runs.</h2>
+          <h2>Where Relay runs</h2>
           <div className={s.options}>
             <div>
               <Cloud aria-hidden="true" />
               <h3>Agent Relay Cloud</h3>
-              <p>Start a shared workspace. We run the service and handle updates. Connect a team’s existing agents to try your first handoff across machines.</p>
+              <p>We host the workspace and handle updates.</p>
               <a href="/docs/getting-started#team">Set up a workspace <ArrowRight size={16} aria-hidden="true" /></a>
             </div>
             <div>
               <Server aria-hidden="true" />
               <h3>Self-managed core</h3>
-              <p>Run the open-source relay in your infrastructure. Your team manages the network, storage, and updates. Model requests still go to the providers you configure.</p>
+              <p>You manage the network, storage, and updates. Model requests still go to your configured providers.</p>
               <a href="/docs/self-hosting">Read the deployment guides <ArrowRight size={16} aria-hidden="true" /></a>
             </div>
           </div>
@@ -172,8 +141,7 @@ export default function EnterprisePage() {
 
         <section className={s.faq}>
           <div>
-            <p className={s.eyebrow}>Rollout</p>
-            <h2>Plan your pilot.</h2>
+            <h2>Before you roll out</h2>
             <a href="/trust">Security and trust <ArrowRight size={16} aria-hidden="true" /></a>
           </div>
           <div>
@@ -189,8 +157,8 @@ export default function EnterprisePage() {
 
         <section className={s.close}>
           <div>
-            <h2>See it with your workflow.</h2>
-            <p>Spend 30 minutes with Will Washburn, our co-founder and CEO, to map your first handoff and review deployment options.</p>
+            <h2>Bring a workflow to the demo</h2>
+            <p>Walk through it with Will Washburn, our co-founder and CEO, in 30 minutes.</p>
           </div>
           <div className={s.actions}>
             <Image alt="Will Washburn" height={52} src="/authors/will.png" width={52} />

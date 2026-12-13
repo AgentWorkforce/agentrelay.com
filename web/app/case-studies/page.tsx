@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata, shareImage } from '../../lib/og-meta';
 import Link from 'next/link';
 
 import styles from '../../components/blog/blog.module.css';
@@ -7,33 +8,17 @@ import { SiteNav } from '../../components/SiteNav';
 import { SiteNavActions } from '../../components/SiteNavActions';
 import { getListedCaseStudies } from '../../lib/case-studies';
 import { getAuthorInitials, getBlogAuthor } from '../../lib/blog-authors';
-import { defaultOgImage } from '../../lib/og-meta';
 import { absoluteUrl, SITE_NAME, SITE_URL } from '../../lib/site';
 
 const title = `Customer stories | ${SITE_NAME}`;
 const description = 'How teams connect their agents across tools and machines, and what changes when they do.';
 
-export const metadata: Metadata = {
-  title: { absolute: title },
+export const metadata: Metadata = pageMetadata({
+  title,
   description,
-  alternates: {
-    canonical: absoluteUrl('/case-studies'),
-  },
-  openGraph: {
-    siteName: SITE_NAME,
-    title,
-    description,
-    url: absoluteUrl('/case-studies'),
-    type: 'website',
-    images: [defaultOgImage()],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title,
-    description,
-    images: [defaultOgImage().url],
-  },
-};
+  url: absoluteUrl('/case-studies'),
+  image: shareImage('customers'),
+});
 
 function formatDate(dateStr: string): string {
   const [year, month, day] = dateStr.split('-').map(Number);

@@ -11,7 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 const jiti = createJiti(import.meta.url, { jsx: { runtime: 'automatic' } });
 const { BrandLockup, loadBrandFonts } = await jiti.import('../lib/og/template.tsx');
 const { HOME_HERO_TITLE_LINES } = await jiti.import('../lib/home-copy.ts');
-const { HOME_OG_IMAGE_PATH } = await jiti.import('../lib/og-meta.ts');
+const { HOME_OG_IMAGE_PATH, shareHeadlines, shareImage } = await jiti.import('../lib/og-meta.ts');
 const earth = await readFile(new URL('../public/img/relay-earth.webp', import.meta.url), 'base64');
 
 const { fonts } = await loadBrandFonts();
@@ -26,18 +26,31 @@ try {
     @font-face { font-family: Sora; font-weight: 700; src: url(data:font/woff;base64,${Buffer.from(heading.data).toString('base64')}); }
     body { margin: 0; height: 630px; overflow: hidden; color: white; background: radial-gradient(ellipse at bottom, #0a2250, transparent 75%), #030712; }
     main { display: grid; justify-items: center; padding-top: 64px; text-align: center; }
-    h1 { margin: 49px 0 0; font: 700 94px/1.07 Sora, sans-serif; letter-spacing: -.06em; }
+    h1 { width: 1080px; margin: 49px 0 0; font: 700 94px/1.07 Sora, sans-serif; letter-spacing: -.06em; }
     h1 span { display: block; color: #badbff; }
     img { position: absolute; z-index: -1; top: 273px; width: 100%; mask-image: linear-gradient(transparent, black 32%); }
   </style></head><body><main>
     ${brand}
-    <h1>${HOME_HERO_TITLE_LINES[0]} <span>${HOME_HERO_TITLE_LINES[1]}</span></h1>
+    <h1></h1>
     <img src="data:image/webp;base64,${earth}" alt="" />
   </main></body></html>`);
-  await page.evaluate(() => document.fonts.ready);
-  const box = await page.locator('h1').boundingBox();
-  if (box.x < 40 || box.y + box.height > 390) throw new Error('Headline overflows the OG image');
-  await page.screenshot({ path: fileURLToPath(new URL(`../public${HOME_OG_IMAGE_PATH}`, import.meta.url)) });
+  const cards = { home: HOME_HERO_TITLE_LINES, ...shareHeadlines };
+  for (const [card, lines] of Object.entries(cards)) {
+    await page.locator('h1').evaluate(async (element, [first, second]) => {
+      const accent = document.createElement('span');
+      accent.textContent = second;
+      element.replaceChildren(first, accent);
+      element.style.fontSize = '94px';
+      await document.fonts.load('700 94px Sora');
+      while (element.offsetHeight > parseFloat(element.style.fontSize) * 2.2 && parseFloat(element.style.fontSize) > 64) {
+        element.style.fontSize = parseFloat(element.style.fontSize) - 2 + 'px';
+      }
+    }, lines);
+    const box = await page.locator('h1').boundingBox();
+    if (box.x < 40 || box.height > 210 || box.y + box.height > 390) throw new Error(`Card overflow: ${card}`);
+    const path = card === 'home' ? HOME_OG_IMAGE_PATH : new URL(shareImage(card).url).pathname;
+    await page.screenshot({ path: fileURLToPath(new URL(`../public${path}`, import.meta.url)) });
+  }
 } finally {
   await browser.close();
 }

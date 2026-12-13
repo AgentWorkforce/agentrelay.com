@@ -112,7 +112,8 @@ export function GetStarted({ placement }: { placement: 'hero' | 'setup' }) {
           </ol>
           <div className={s.links}>
             <a href={team ? '/docs/getting-started#team' : '/docs/getting-started'}>Full CLI guide <ArrowRight size={15} /></a>
-            <a href="/download">Get the desktop app <ArrowRight size={15} /></a>
+            <a href="/signup/agent">Agent API <ArrowRight size={15} /></a>
+            <a href="/download">Desktop app <ArrowRight size={15} /></a>
           </div>
         </div>
       </dialog>

@@ -28,7 +28,7 @@ export function CopyTextButton({ text, label, className }: { text: string; label
 
   return (
     <>
-      <button type="button" className={className} onClick={copy}>
+      <button type="button" className={className} onClick={copy} aria-label={label === text && !copies ? 'Copy “' + text + '”' : undefined}>
         {copies ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
         <span aria-live="polite">{copies ? 'Copied' : label}</span>
       </button>

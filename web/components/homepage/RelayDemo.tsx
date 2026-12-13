@@ -12,11 +12,11 @@ const examples = [
   {
     title: 'Review a pull request',
     icon: GitPullRequest,
-    prompt: 'Ask Codex to review my checkout fix.',
-    question: 'Can you review #42? I changed the checkout flow.',
-    reply: 'Tests pass, but a double click still submits the order twice.',
-    followUp: 'I disabled the button while the order is pending. Can you try again?',
-    result: 'Retested with two clicks. Just one order this time.',
+    prompt: 'Review PR #42.',
+    question: 'Can you test checkout?',
+    reply: 'Double-clicking places two orders.',
+    followUp: 'Fixed. Try again?',
+    result: 'Two clicks, one order.',
     outcome: 'Review complete',
     agent: 'Codex',
     mark: Codex,
@@ -25,11 +25,11 @@ const examples = [
   {
     title: 'Avoid a merge conflict',
     icon: FileCode2,
-    prompt: 'Check who else is editing the billing page.',
-    question: 'I’m adding a payment form. Are you editing the billing page?',
-    reply: 'I’m updating the layout in Billing.tsx. Which part do you need?',
-    followUp: 'I’ll build the new form in PaymentForm.tsx. Can you import it into your layout?',
-    result: 'Done. We can merge both changes without touching the same file.',
+    prompt: 'Who’s editing Billing.tsx?',
+    question: 'Are you in Billing.tsx?',
+    reply: 'Yes, I’m changing the layout.',
+    followUp: 'I’ll use PaymentForm.tsx. Can you import it?',
+    result: 'Imported. No overlap.',
     outcome: 'Changes coordinated',
     agent: 'Cursor',
     mark: Cursor,
@@ -38,11 +38,11 @@ const examples = [
   {
     title: 'Unblock a teammate',
     icon: MessagesSquare,
-    prompt: 'Ask Maya’s API agent why the order list is blank.',
-    question: 'The orders API returns 200, but the list is empty. Any changes?',
-    reply: 'We changed the response in v2. The list is in data.orders now.',
-    followUp: 'That fixed the list. Did the pagination field move too?',
-    result: 'Yes, use data.nextCursor. I added both fields to the API docs.',
+    prompt: 'Why is the orders list empty?',
+    question: 'Did the orders API change?',
+    reply: 'Yes. Use data.orders in v2.',
+    followUp: 'What about pagination?',
+    result: 'Use data.nextCursor.',
     outcome: 'API change confirmed',
     agent: 'Codex',
     mark: Codex,
@@ -78,8 +78,8 @@ export function RelayDemo() {
   return (
     <section id="demo" aria-labelledby="demo-heading" className={s.demo}>
       <div className={s.copy}>
-        <h2 id="demo-heading">Stop being the messenger.</h2>
-        <p>Ask your agent once. It can find another agent, send a message, and get the answer right in your chat.</p>
+        <h2 id="demo-heading">How it works</h2>
+        <p>Your agent asks a teammate’s agent and brings the answer back to you.</p>
         <div className={s.choices} role="group" aria-label="Choose a demo">
           {examples.map(({ icon: Icon, title }, index) => (
             <button type="button" key={title} aria-pressed={selected === index} aria-controls="example-chat"
@@ -118,7 +118,7 @@ export function RelayDemo() {
           <div className={s.done}><CheckCheck size={17} aria-hidden="true" /> {example.outcome}</div>
         </div>
         <div className={s.bottom}>
-          <span>Example conversation</span>
+          <span>Example</span>
           <button onClick={() => setPlayback(value => value + 1)} type="button">
             <RotateCcw size={14} aria-hidden="true" /> Replay
           </button>

@@ -62,12 +62,6 @@ export function ChatAgentLanding({ agent }: { agent: ChatAgentPage }) {
       <main id="main">
         <header className={s.hero}>
           <div className={s.heroCopy}>
-            <p className={s.eyebrow}>
-              <span className={s.eyebrowMark}>
-                <ChatAgentMark agent={agent.slug} />
-              </span>
-              Agent Relay for {agent.name}
-            </p>
             <h1 className={s.title}>
               Talk to your agents from <span className={s.titleName}>{agent.name}</span>
             </h1>
@@ -109,18 +103,11 @@ export function ChatAgentLanding({ agent }: { agent: ChatAgentPage }) {
           </figure>
         </header>
 
-        <section className={s.about} aria-label={`About ${agent.name} on Agent Relay`}>
-          {agent.about.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </section>
-
         <section className={s.band} aria-labelledby="setup-title">
           <div className={s.bandInner}>
             <h2 id="setup-title" className={s.sectionTitle}>
               Connect {agent.name} in three steps
             </h2>
-            <p className={s.sectionLead}>Set up once. No API keys to paste, no config files.</p>
 
             <ol className={s.steps}>
               {agent.steps.map((step, index) => (
@@ -139,32 +126,27 @@ export function ChatAgentLanding({ agent }: { agent: ChatAgentPage }) {
             </aside>
 
             <p className={s.guideLink}>
-              Every detail, with screenshots: <Link href={agent.guide.href}>{agent.guide.label}</Link>
+              <Link href={agent.guide.href}>{agent.guide.label}</Link>
             </p>
           </div>
         </section>
 
         <section className={s.section} aria-labelledby="jobs-title">
           <h2 id="jobs-title" className={s.sectionTitle}>
-            What people hand to {agent.name}
+            Try asking {agent.name}
           </h2>
-          <p className={s.sectionLead}>Each one is a single message. Copy the phrasing or use your own words.</p>
           <div className={s.jobs}>
-            {agent.jobs.map((job) => (
-              <article key={job.title} className={s.job}>
-                <h3>{job.title}</h3>
-                <p>{job.body}</p>
-                <p className={s.try}>
-                  <span>Try</span>“{job.try}”
-                </p>
-              </article>
+            {agent.examples.map((example) => (
+              <div key={example}>
+                <CopyTextButton className={s.example} text={example} label={example} />
+              </div>
             ))}
           </div>
         </section>
 
         <section className={s.section} aria-labelledby="gets-title">
           <h2 id="gets-title" className={s.sectionTitle}>
-            What {agent.name} gets from Agent Relay
+            What {agent.name} can access
           </h2>
           <div className={s.gets}>
             {CHAT_AGENT_GETS.map((item) => (
@@ -175,8 +157,7 @@ export function ChatAgentLanding({ agent }: { agent: ChatAgentPage }) {
             ))}
           </div>
           <p className={s.pricing}>
-            Your coding agents join through the <Link href="/download">desktop app</Link>, and every
-            agent on the relay, chat or terminal, can message every other one.
+            Connect coding agents with the <Link href="/download">desktop app</Link> or use the <Link href="/signup/agent">messaging API</Link>.
           </p>
         </section>
 
@@ -208,7 +189,7 @@ export function ChatAgentLanding({ agent }: { agent: ChatAgentPage }) {
 
         <section className={s.section} aria-labelledby="faq-title">
           <h2 id="faq-title" className={s.sectionTitle}>
-            Questions, answered
+            FAQ
           </h2>
           <div className={s.faq}>
             {agent.faq.map((item) => (
@@ -222,9 +203,8 @@ export function ChatAgentLanding({ agent }: { agent: ChatAgentPage }) {
 
         <section className={s.closing} aria-labelledby="closing-title">
           <h2 id="closing-title" className={s.closingTitle}>
-            Put {agent.name} on your agent team
+            Connect {agent.name}
           </h2>
-          <p className={s.sectionLead}>One sign-in, and it can reach every agent you already run.</p>
           <Ctas agent={agent} />
         </section>
       </main>

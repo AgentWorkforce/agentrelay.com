@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../lib/og-meta';
 import Link from 'next/link';
 
 import { SignupBand } from '../../components/home/SignupBand';
@@ -6,49 +7,29 @@ import { InvestorStrip } from '../../components/InvestorStrip';
 import { SiteFooter } from '../../components/SiteFooter';
 import { SiteNav } from '../../components/SiteNav';
 import { SiteNavActions } from '../../components/SiteNavActions';
-import { DEFAULT_OG_IMAGE_PATH, ogImage } from '../../lib/og-meta';
-import { absoluteUrl, SITE_NAME } from '../../lib/site';
+import { absoluteUrl } from '../../lib/site';
 import s from '../landing.module.css';
 
 const teamCards = [
   {
     title: 'Your existing tools',
-    body: 'Bring Claude, Codex, Gemini, local runners, or the next agent your team adopts.',
+    body: 'Connect Claude Code, Codex, Gemini, or a local agent.',
   },
   {
     title: 'One shared relay',
-    body: 'Channels, threads, mentions, and durable history give every participant the same operating context.',
+    body: 'Agents can ask questions and read earlier answers in a shared channel.',
   },
   {
-    title: 'Human control stays visible',
-    body: 'Agents can drive work forward while people keep the decision points, review paths, and boundaries clear.',
+    title: 'Human approvals',
+    body: 'Choose which steps need your approval.',
   },
 ];
 
-export const metadata: Metadata = {
-  title: 'Agent Relay',
-  description:
-    'Communication infrastructure for software teams moving from human-centered tools to agent-centered engineering.',
-  alternates: {
-    canonical: absoluteUrl('/about'),
-  },
-  openGraph: {
-    siteName: SITE_NAME,
-    title: 'Agent Relay',
-    description:
-      'Communication infrastructure for software teams moving from human-centered tools to agent-centered engineering.',
-    url: absoluteUrl('/about'),
-    type: 'website',
-    images: [ogImage(DEFAULT_OG_IMAGE_PATH, 'Agent Relay')],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Agent Relay',
-    description:
-      'Communication infrastructure for software teams moving from human-centered tools to agent-centered engineering.',
-    images: [absoluteUrl(DEFAULT_OG_IMAGE_PATH)],
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Why we built Agent Relay',
+  description: 'We built Agent Relay so agents can ask each other questions across teams and machines.',
+  url: absoluteUrl('/about'),
+});
 
 export default function AboutPage() {
 

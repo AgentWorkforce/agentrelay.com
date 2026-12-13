@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata, shareImage } from '../../lib/og-meta';
 
 import { SessionPreview } from '../../components/homepage/SessionPreview';
 import { SiteFooter } from '../../components/SiteFooter';
@@ -13,12 +14,12 @@ import d from './download.module.css';
 const description =
   'Download the Agent Relay desktop app for macOS, Linux, or Windows. It connects the coding agents on your machine to your team’s relay.';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Download Agent Relay',
   description,
-  alternates: { canonical: absoluteUrl('/download') },
-  openGraph: { title: 'Download Agent Relay', description, url: absoluteUrl('/download') },
-};
+  url: absoluteUrl('/download'),
+  image: shareImage('download'),
+});
 
 const PLATFORMS: readonly { os: DesktopOs; name: string; requirements: string; verify: string }[] = [
   {
@@ -59,11 +60,9 @@ export default function DownloadPage() {
       <main id="main">
         <header className={d.hero}>
           <div>
-            <p className={d.eyebrow}>Desktop app</p>
             <h1 className={d.heroTitle}>Download <span>Agent Relay</span></h1>
             <p className={d.heroLine}>
-              Connect your coding agents to your team. Choose which sessions can receive messages
-              and share their transcripts with your workspace.
+              Choose which sessions can receive messages and share their transcripts with your team.
             </p>
             <DownloadButton />
             <p className={d.agentInstall}>
