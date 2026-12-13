@@ -5,9 +5,10 @@ import { setTimeout } from 'node:timers/promises';
 
 const base = new URL(process.argv[2]);
 const cases = [
-  ['/', /Agent Relay/i],
-  ['/docs/sessions', /Sessions/],
-  ['/blog/promptgramming', /Promptgramming/],
+  ['/', /Agent Relay/i, 'HIT'],
+  ['/flows', /Flows/, 'HIT'],
+  ['/docs/sessions', /Sessions/, 'HIT'],
+  ['/blog/promptgramming', /Promptgramming/, 'HIT'],
   // force-dynamic: proves request-time rendering as well as the static cache.
   // This checks rendering, not availability of the external directory service.
   ['/directory', /Agent directory/],
@@ -34,10 +35,15 @@ const redirects = [
   ['/docs/relayhistory', '/docs/sessions', /Sessions/],
 ];
 
-for (const [path, content] of cases) {
+for (const [path, content, expectedCache] of cases) {
   const response = await fetch(new URL(path, base), { redirect: 'manual', signal: AbortSignal.timeout(15000) });
   assert.equal(response.status, 200, `${path}: Worker returned ${response.status}`);
   assert.match(response.headers.get('content-type') ?? '', /text\/html/);
+  // A runtime render can hide a broken prerender cache. Check the fresh local
+  // build directly, before any CDN caching or revalidation.
+  if (expectedCache && base.hostname === '127.0.0.1') {
+    assert.equal(response.headers.get('x-nextjs-cache'), expectedCache, `${path}: expected a prerender cache hit`);
+  }
   const html = await response.text();
   assert.match(html, content, `${path}: expected page content is missing`);
   assert.doesNotMatch(html, /Worker threw exception|Internal Server Error/);

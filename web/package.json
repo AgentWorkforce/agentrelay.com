@@ -13,9 +13,9 @@
     "start": "next start",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "precf:build": "node scripts/generate-setup-skills.mjs && node scripts/prepare-opennext.mjs",
+    "precf:build": "node scripts/generate-setup-skills.mjs",
     "cf:build": "opennextjs-cloudflare build",
-    "prepreview": "node scripts/generate-setup-skills.mjs && node scripts/prepare-opennext.mjs",
+    "prepreview": "node scripts/generate-setup-skills.mjs",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview"
   },
   "dependencies": {
@@ -43,7 +43,7 @@
     "unified": "^11.0.5"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.20.1",
+    "@opennextjs/cloudflare": "^1.21.0",
     "@playwright/test": "^1.61.1",
     "@types/node": "^22.19.3",
     "@types/react": "^19.2.17",
@@ -52,7 +52,7 @@
     "micromark-extension-gfm": "^3.0.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.0",
-    "wrangler": "^4.91.0",
+    "wrangler": "^4.173.1",
     "esbuild": "0.25.4",
     "@types/hast": "^3.0.4",
     "@types/mdast": "^4.0.4"
