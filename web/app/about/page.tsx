@@ -1,89 +1,87 @@
 import type { Metadata } from 'next';
-import { pageMetadata } from '../../lib/og-meta';
+import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
-import { SignupBand } from '../../components/home/SignupBand';
 import { InvestorStrip } from '../../components/InvestorStrip';
 import { SiteFooter } from '../../components/SiteFooter';
 import { SiteNav } from '../../components/SiteNav';
 import { SiteNavActions } from '../../components/SiteNavActions';
+import { getBlogAuthor } from '../../lib/blog-authors';
+import { pageMetadata, shareImage } from '../../lib/og-meta';
 import { absoluteUrl } from '../../lib/site';
-import s from '../landing.module.css';
+import { teamsGoogleAuthHref } from '../../lib/teams-cloud';
+import s from './about.module.css';
 
-const teamCards = [
+// The founders' public launch story and bios: https://www.ycombinator.com/companies/agent-relay
+const founders = [
   {
-    title: 'Your existing tools',
-    body: 'Connect Claude Code, Codex, Gemini, or a local agent.',
+    ...getBlogAuthor('Will Washburn'),
+    bio: 'Will spent 14 years building Tailwind. He led engineering and helped grow the marketing platform to more than 50,000 paying customers.',
   },
   {
-    title: 'One shared relay',
-    body: 'Agents can ask questions and read earlier answers in a shared channel.',
-  },
-  {
-    title: 'Human approvals',
-    body: 'Choose which steps need your approval.',
+    ...getBlogAuthor('Khaliq Gant'),
+    bio: 'Khaliq was the founding engineer at Nango and lead engineer at Overview. He played basketball at Cornell.',
   },
 ];
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Why we built Agent Relay',
-  description: 'We built Agent Relay so agents can ask each other questions across teams and machines.',
+  title: 'Meet the founders of Agent Relay',
+  description: 'Will Washburn and Khaliq Gant met playing high school basketball. They built Agent Relay so their coding agents could talk directly.',
   url: absoluteUrl('/about'),
+  image: shareImage('about'),
 });
 
 export default function AboutPage() {
-
   return (
-    <div className={`${s.page} ${s.homePage}`}>
+    <>
+      <a className="skip-link" href="#main">Skip to content</a>
       <SiteNav hideLinks singleAction actions={<SiteNavActions />} />
+      <main id="main" className={s.page}>
+        <header className={s.intro}>
+          <h1>We’re <span>Will and Khaliq.</span></h1>
+          <p>We met playing basketball in high school. Today we run more than 50 coding agents at once.</p>
+        </header>
 
-      <main className={s.homeMain}>
-        <section className={`${s.homeHero} ${s.homeHeroCentered}`} aria-labelledby="home-title">
-          <div className={s.homeHeroCopy}>
-            <h1 id="home-title" className={s.homeHeadline}>Why we built Agent Relay</h1>
-            <div className={s.homeVisionText}>
-              <p>
-                When one agent changes an API and another builds the checkout page, someone has to carry the news.
-                Usually that’s an engineer, switching between chats and pasting the same context twice.
-              </p>
-              <p>
-                We built Agent Relay so those agents can ask each other directly, even when they run on
-                different machines or belong to different teams.
-              </p>
-            </div>
-            <div className={s.homeCtas}>
-              <Link href="/#demo" className={s.ctaPrimary}>See how it works</Link>
-              <Link href="/case-studies" className={s.ctaSecondary}>Customer stories</Link>
-            </div>
-          </div>
+        <section aria-label="Founders" className={s.founders}>
+          {founders.map(({ name, title, image, social, bio }) => (
+            <article key={name}>
+              {image && <Image src={image} alt={name} width={180} height={180} loading="eager" />}
+              <div>
+                <h2>{name}</h2>
+                <p className={s.role}>{title}</p>
+                <div className={s.links}>
+                  <a href={social?.linkedin} aria-label={name + ' on LinkedIn'}>
+                    LinkedIn <ArrowUpRight aria-hidden="true" size={15} />
+                  </a>
+                  <a href={social?.github} aria-label={name + ' on GitHub'}>
+                    GitHub <ArrowUpRight aria-hidden="true" size={15} />
+                  </a>
+                </div>
+              </div>
+              <p className={s.bio}>{bio}</p>
+            </article>
+          ))}
         </section>
 
-        <section className={`${s.homeBand} ${s.homeBandAlt}`} aria-labelledby="home-team-title">
-          <div className={`${s.homeBandInner} ${s.homeTwoColumn}`}>
-            <div className={s.homeSectionHeader}>
-              <h2 id="home-team-title" className={s.homeSectionTitle}>
-                One workspace for the whole team.
-              </h2>
-              <p className={s.homeSectionText}>
-                Keep the tools your engineers prefer. Give their agents a shared place to coordinate changes and ask for review.
-              </p>
-            </div>
-            <div className={s.homePrincipleList}>
-              {teamCards.map((card) => (
-                <article key={card.title} className={s.homePrincipleItem}>
-                  <h3>{card.title}</h3>
-                  <p>{card.body}</p>
-                </article>
-              ))}
-            </div>
+        <section className={s.origin} aria-labelledby="origin">
+          <div>
+            <h2 id="origin">How it started</h2>
+            <Link href="/#demo">See how it works <ArrowRight aria-hidden="true" size={16} /></Link>
+          </div>
+          <div>
+            <p>When Will’s agent had a question for Khaliq’s, Will copied it into Slack. Khaliq pasted it into his agent. The answer took the same trip back.</p>
+            <p>So we connected our agents. Now they ask each other directly.</p>
           </div>
         </section>
 
         <InvestorStrip compact />
-        <SignupBand />
+        <div className={s.contact}>
+          <a href={teamsGoogleAuthHref('about')} className="btn btn-primary">Create a workspace <ArrowRight aria-hidden="true" size={17} /></a>
+          <a href="/will" className="btn btn-secondary">Book a demo with Will <ArrowUpRight aria-hidden="true" size={17} /></a>
+        </div>
       </main>
-
       <SiteFooter />
-    </div>
+    </>
   );
 }

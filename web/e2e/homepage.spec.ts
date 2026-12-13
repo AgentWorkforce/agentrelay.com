@@ -324,3 +324,26 @@ test('the site and web theme share the white action color and downloadable asset
   await expect(page.locator('main pre')).toContainText('--bg: #050912;');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
 });
+
+test('About introduces both founders and links their profiles and the demo', async ({ page }) => {
+  await page.goto('/about');
+  const founders = page.getByRole('region', { name: 'Founders' });
+  for (const [name, role, slug] of [
+    ['Will Washburn', 'CEO', 'willwashburn'],
+    ['Khaliq Gant', 'CTO', 'khaliqgant'],
+  ]) {
+    const bio = founders.getByRole('article').filter({ hasText: name });
+    await expect(bio.getByRole('heading', { name })).toBeVisible();
+    await expect(bio).toContainText('Co-founder, ' + role);
+    await expect(bio.getByRole('link', { name: name + ' on LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/' + slug);
+    await expect(bio.getByRole('link', { name: name + ' on GitHub' })).toHaveAttribute('href', 'https://github.com/' + slug);
+    await expect(bio.getByRole('img', { name })).toHaveJSProperty('complete', true);
+    expect(await bio.getByRole('img', { name }).evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/agent-relay-about-.*\.png$/);
+  await page.setViewportSize({ width: 320, height: 790 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.getByRole('link', { name: 'See how it works', exact: true }).click();
+  await expect(page).toHaveURL(/\/#demo$/);
+});

@@ -67,6 +67,7 @@ export const shareHeadlines = {
   enterprise: ['Connect agents', 'across teams.'],
   download: ['Agent Relay', 'for desktop'],
   brand: ['Agent Relay', 'Brand kit'],
+  about: ['Meet the founders', 'Will and Khaliq'],
   blog: ['Agent Relay', 'Blog'],
   customers: ['Customer', 'stories'],
   muse: ['Connect Muse', 'to Agent Relay'],
