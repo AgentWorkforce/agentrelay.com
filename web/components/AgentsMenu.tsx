@@ -29,6 +29,7 @@ export const AGENT_MENU_ITEMS = [
  */
 export function AgentsMenu() {
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   // Hover opens the menu first, so the click that follows must not close it.
   const openedByHover = useRef(false);
@@ -45,7 +46,9 @@ export function AgentsMenu() {
       if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key !== 'Escape') return;
+      if (rootRef.current?.contains(document.activeElement)) triggerRef.current?.focus();
+      setOpen(false);
     };
     document.addEventListener('pointerdown', onPointer);
     document.addEventListener('keydown', onKey);
@@ -70,20 +73,19 @@ export function AgentsMenu() {
         setOpen(false);
       }}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
     >
       <button
         type="button"
+        ref={triggerRef}
         className={s.trigger}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => {
-          if (openedByHover.current) {
-            openedByHover.current = false;
-            return;
-          }
-          setOpen((value) => !value);
+          const keepOpen = open && openedByHover.current;
+          openedByHover.current = false;
+          setOpen(keepOpen || !open);
         }}
       >
         Agents

@@ -1,5 +1,4 @@
 .demo {
-  scroll-margin-top: -52px;
   width: min(88%, 1130px);
   margin-inline: auto;
   padding: clamp(72px, 8.4vw, 126px) 0;

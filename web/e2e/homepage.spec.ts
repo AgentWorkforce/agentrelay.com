@@ -90,6 +90,7 @@ test('buyers can compare deployments, verify the case study and find the setup g
   await expect(page.getByText('The full Cloud product', { exact: false })).toBeVisible();
   await page.getByRole('link', { name: 'Read the case study' }).click();
   await expect(page).toHaveURL(/\/case-studies\/pomerado$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pomerado');
   await nav.getByRole('link', { name: 'Download', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Download Agent Relay' })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Setup guide' })).toHaveAttribute('href', '/docs/quickstart');
@@ -129,4 +130,47 @@ test('the desktop CTA starts the selected build once and offers a manual retry',
   await page.reload();
   await expect(page.getByText('Check your Downloads folder')).toBeVisible();
   expect(downloads).toHaveLength(1);
+});
+
+test('the Agents menu restores focus and reopens after Escape', async ({ page }) => {
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'Agents', exact: true });
+  await trigger.hover();
+  const menu = page.getByRole('navigation', { name: 'Main' });
+  const coding = menu.getByRole('link', { name: /Coding agents/ });
+  await coding.focus();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(coding).toBeHidden();
+  await trigger.click();
+  await expect(coding).toBeVisible();
+});
+
+test('chat setup offers a selectable prompt when clipboard access is denied', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async () => { throw new Error('Permission denied'); } },
+    });
+  });
+  await page.goto('/agents/muse');
+  await page.getByRole('button', { name: 'Copy the setup prompt' }).first().click();
+  const prompt = page.getByRole('textbox', { name: /Clipboard unavailable/ });
+  await expect(prompt).toHaveValue(/relay:events and relay:mcp/);
+  await expect(page.getByRole('link', { name: 'Create a workspace' }).first())
+    .toHaveAttribute('href', /\/api\/auth\/google\/start\?.*next=%2Fteams%2Fconnect/);
+});
+
+test('docs keeps navigation and search available at narrow desktop widths', async ({ page }) => {
+  await page.setViewportSize({ width: 1001, height: 850 });
+  await page.goto('/docs');
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  await expect(nav.getByRole('link', { name: 'Blog' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'How it works' })).toBeVisible();
+  const search = nav.getByRole('button', { name: /Search docs/ });
+  await search.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(search).toBeFocused();
+  await nav.getByRole('link', { name: 'Blog' }).click();
+  await expect(page.getByRole('searchbox', { name: 'Search posts' })).toBeVisible();
 });

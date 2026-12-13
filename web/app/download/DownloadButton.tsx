@@ -35,7 +35,8 @@ export function DownloadButton() {
             const asset = primaryDesktopAsset(choice);
             const Icon = DESKTOP_OS_ICONS[choice.os];
             return (
-              <a key={asset.file} className={`btn btn-secondary ${s.choice}`} href={desktopAssetUrl(asset.file)}>
+              <a key={asset.file} className={`btn btn-secondary ${s.choice}`} href={desktopAssetUrl(asset.file)}
+                onClick={() => captureDesktopDownload(ph, 'clicked', asset, { placement: 'hero' })}>
                 <Icon size={19} />
                 {DESKTOP_OS_NAMES[choice.os]}
                 <span className={s.choiceKind}>{choice.os === 'macos' ? 'Apple silicon' : choice.arch}</span>
@@ -64,7 +65,8 @@ export function DownloadButton() {
       </a>
       <p className={s.heroNote}>
         {asset.kind} · <a href={desktopAssetUrl(`${asset.file}.sha256`)}>SHA-256</a> · Not your machine?{' '}
-        <a href={desktopAssetUrl(alternate.file)}>
+        <a href={desktopAssetUrl(alternate.file)}
+          onClick={() => captureDesktopDownload(ph, 'clicked', alternate, { placement: 'hero' })}>
           {alternate.label} {alternate.kind}
         </a>{' '}
         or <a href="#all-downloads">all downloads</a>

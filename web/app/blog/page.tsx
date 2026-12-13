@@ -82,13 +82,13 @@ export default function BlogIndexPage() {
         </section>
 
         {posts.length > 0 && (
-          <PostArchive searchText={posts.map(({ frontmatter: post }) =>
-            [post.title, post.description, post.category, getBlogAuthor(post.author).name].join(' ')
-          )}>
-            {posts.map((post) => {
-              const postAuthor = getBlogAuthor(post.frontmatter.author);
+          <PostArchive entries={posts.map(post => {
+            const { title, description, category, author } = post.frontmatter;
+            const postAuthor = getBlogAuthor(author);
 
-              return (
+            return {
+              searchText: [title, description, category, postAuthor.name].join(' ').toLowerCase(),
+              node: (
                 <article key={post.slug} className={styles.postListRow} role="listitem">
                   <Link href={`/blog/${encodeURIComponent(post.slug)}`} className={styles.postListRowLink}>
                     <div className={styles.postListTopline}>
@@ -121,9 +121,9 @@ export default function BlogIndexPage() {
                     <p className={styles.postListDescription}>{post.frontmatter.description}</p>
                   </Link>
                 </article>
-              );
-            })}
-          </PostArchive>
+              ),
+            };
+          })} />
         )}
       </main>
 

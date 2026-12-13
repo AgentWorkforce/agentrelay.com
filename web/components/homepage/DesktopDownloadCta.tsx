@@ -13,15 +13,16 @@ type DesktopDownloadCtaProps = Omit<ComponentProps<'a'>, 'href' | 'children'> & 
   /** Reported with `desktop_download_clicked`. */
   placement: DownloadPlacement;
   iconSize?: number;
-  /** What the link says on the server and on devices without a desktop build; it opens the getting-started guide. */
+  /** Link text for devices without a desktop build and for server rendering. */
   fallback: ReactNode;
+  /** Defaults to the getting-started guide. */
   fallbackHref?: string;
 };
 
 /**
  * "Download for macOS / Windows / Linux" with that OS’s logo, opening the
  * download page for the visitor’s build. Phones, tablets and unknown systems keep the
- * getting-started link. Until the OS is read, the label stays invisible so the
+ * fallback link. Until the OS is read, the label stays invisible so the
  * button never flashes one label and then swaps to another.
  */
 export function DesktopDownloadCta({

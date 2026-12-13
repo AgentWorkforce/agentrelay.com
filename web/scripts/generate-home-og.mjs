@@ -1,5 +1,6 @@
 // Run from web: node scripts/generate-home-og.mjs
-// Local asset rendering only; no server or deployed preview is needed.
+// Set PLAYWRIGHT_CHANNEL=chrome to use an installed Chrome instead of bundled Chromium.
+// Local asset rendering only. No deployed preview is needed.
 import { chromium } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';

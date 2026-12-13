@@ -14,8 +14,11 @@
   box-shadow: 0 1px #acccf8, 0 5px 24px #2159a333, inset 0 1px 3px white;
   transition: transform .2s, background .2s;
 }
-.start:hover { background: var(--cta-hover); transform: translateY(-2px); }
-.start:active { transform: translateY(2px); }
+.start:hover { background: var(--cta-hover); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .start:hover { transform: translateY(-2px); }
+  .start:active { transform: translateY(2px); }
+}
 
 .dialog {
   position: fixed;
@@ -41,7 +44,7 @@
 .panel button { display: grid; width: 44px; height: 44px; place-items: center; cursor: pointer; color: #afcefc; }
 .panel button:hover, .links a:hover { color: white; }
 .close { position: absolute; right: 12px; top: 12px; border-radius: var(--r-xs); }
-.close:focus-visible { outline: 1px solid #89bdff; outline-offset: -6px; }
+.close:focus-visible { outline-offset: -6px; }
 .terminal { color: #a9d7ff; margin-bottom: 16px; }
 .panel h2 { margin: 0; font: 570 1.75rem/1.2 var(--font-heading), sans-serif; letter-spacing: -.055em; }
 .panel p { font: 400 .94rem/1.55 var(--font-geist-sans), sans-serif; margin: 6px 0 0; color: #bdcce4; text-wrap: pretty; }

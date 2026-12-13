@@ -1,16 +1,18 @@
 'use client';
 
-import { Children, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Rss, Search } from 'lucide-react';
 
 import styles from './blog.module.css';
 
-export function PostArchive({ children, searchText }: { children: ReactNode; searchText: string[] }) {
+type ArchiveEntry = { searchText: string; node: ReactNode };
+
+export function PostArchive({ entries }: { entries: ArchiveEntry[] }) {
   const [query, setQuery] = useState('');
   const terms = query.trim().toLowerCase().split(/\s+/);
-  const visible = Children.toArray(children).filter((_, i) =>
-    terms.every(term => searchText[i].toLowerCase().includes(term))
-  );
+  const visible = entries
+    .filter(({ searchText }) => terms.every(term => searchText.includes(term)))
+    .map(({ node }) => node);
 
   return (
     <section className={`${styles.blogSection} ${styles.archiveSection}`} aria-labelledby="all-posts-heading">

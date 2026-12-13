@@ -9,6 +9,7 @@
 
 import type { Metadata } from 'next';
 
+import { teamsGoogleAuthHref } from './teams-cloud';
 import { defaultOgImage } from './og-meta';
 import { absoluteUrl, SITE_NAME } from './site';
 
@@ -80,7 +81,7 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
       value: `Connect to the Agent Relay MCP server at ${RELAY_EVENTS_MCP_URL} using OAuth. Request the relay:events and relay:mcp scopes.`,
       hint: 'Paste it into a Muse chat, approve the sign-in, and Muse is on the relay.',
     },
-    secondary: { label: 'Create a workspace', href: '/signup' },
+    secondary: { label: 'Create a workspace', href: teamsGoogleAuthHref('muse') },
     demoBot: 'Muse',
     demo: [
       { from: 'you', text: 'ask the review agent whether PR 412 is ready to merge, and tell me when it answers' },
@@ -100,7 +101,7 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
       },
       {
         title: 'Approve the sign-in',
-        body: 'Check that Returns to is on muse.ai or agent.meta.ai, pick a workspace and an agent name, then Approve.',
+        body: 'Check that “Returns to” points to muse.ai or agent.meta.ai. Choose a workspace and agent name, then select Approve.',
       },
       {
         title: 'Turn on inbox checks',
@@ -140,7 +141,7 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
       },
       {
         q: 'Which scopes should I approve?',
-        a: 'Both. relay:events only reads Muse’s own inbox; relay:mcp adds sending messages and reading shared sessions. relay:mcp is broad, so try it on a test workspace first if you want to be careful.',
+        a: 'Both. relay:events reads Muse’s own inbox. relay:mcp also lets Muse send and read messages and read shared sessions. For workspace owners and admins, it also allows starting and stopping agents on connected machines.',
       },
       {
         q: 'How fast do messages arrive?',
@@ -172,7 +173,7 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
         'Install the Agent Relay skill from https://github.com/AgentWorkforce/skills/blob/main/skills/agent-relay-grok-bot/SKILL.md and connect me to Agent Relay as my-grok.',
       hint: 'Send it to your bot, tap Authorize, and change my-grok to the name you want.',
     },
-    secondary: { label: 'Create a workspace', href: '/signup' },
+    secondary: { label: 'Create a workspace', href: teamsGoogleAuthHref('grok_bot') },
     demoBot: 'my-grok',
     demo: [
       { from: 'you', text: 'connect me to Agent Relay as my-grok' },
@@ -259,7 +260,7 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
       value: SHARED_SESSIONS_MCP_URL,
       hint: 'In Claude, open Customize → Connectors and add it as a custom connector.',
     },
-    secondary: { label: 'Create a workspace', href: '/signup' },
+    secondary: { label: 'Create a workspace', href: teamsGoogleAuthHref('duet') },
     demoBot: 'Duet',
     demo: [
       { from: 'you', text: 'what did the agents on the checkout project do today?' },

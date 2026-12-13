@@ -1,7 +1,7 @@
 .home {
   --night: var(--bg);
   background: var(--night);
-  color: #f4f7ff;
+  color: var(--fg);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -11,7 +11,7 @@
 .tools, .enterprise {
   width: min(88%, 1130px);
   margin-inline: auto;
-  border-bottom: 1px solid #202944;
+  border-bottom: 1px solid var(--line);
 }
 
 .tools, .tools ul, .tools li {
@@ -27,7 +27,7 @@
 
 .tools p {
   font: 480 .78rem var(--font-geist-mono), monospace;
-  color: #94a6c8;
+  color: var(--fg-faint);
   text-transform: uppercase;
   letter-spacing: .1em;
   white-space: nowrap;
@@ -35,7 +35,7 @@
 .tools ul { flex: 1; }
 .tools li {
   gap: .4em;
-  color: #c2cde2;
+  color: var(--fg-muted);
   font-size: clamp(1rem, 1.42vw, 1.3rem);
   letter-spacing: -.04em;
   font-weight: 570;
@@ -61,7 +61,7 @@
 }
 .options > div > p, .enterprise p {
   font-size: 1.1rem;
-  color: #b7c4de;
+  color: var(--fg-muted);
   line-height: 1.62;
   letter-spacing: -.018em;
   margin: 12px 0 22px;
@@ -70,20 +70,19 @@
   display: inline-flex;
   gap: 7px;
   align-items: center;
-  color: #a9dbff;
+  color: var(--primary);
   font-size: .98rem;
   font-weight: 550;
   min-height: 44px;
 }
-.more:hover, .hosting a:hover, .enterprise a:hover { color: white; }
+.more:hover, .hosting a:hover, .enterprise a:hover { color: var(--fg); }
 
-.enterprise > div:first-child { order: 1; }
 .enterprise h2 { font-size: clamp(2.4rem, 3.7vw, 3.36rem); margin-bottom: 24px; }
-.enterprise p a { color: #bbdbff; text-decoration: underline; text-underline-offset: 4px; }
+.enterprise p a { color: var(--primary-hover); text-decoration: underline; text-underline-offset: 4px; }
 .resources { display: flex; flex-wrap: wrap; gap: 0 26px; }
 
 .connect {
-  background: radial-gradient(ellipse at 50% 55%, #102d54, transparent 68%);
+  background: radial-gradient(ellipse at 50% 55%, var(--setup-glow), transparent 68%);
   padding: clamp(72px, 8vw, 114px) 6% 65px;
   text-align: center;
 }
@@ -93,8 +92,8 @@
   width: min(100%, 1000px);
   margin: 54px auto 36px;
   text-align: left;
-  border: 1px solid #31425b;
-  background: #0d182beb;
+  border: 1px solid var(--nav-border-strong);
+  background: var(--bg-elevated);
   border-radius: var(--r-lg);
 }
 .options > div {
@@ -103,7 +102,7 @@
   align-items: flex-start;
   padding: clamp(24px, 3.4vw, 48px);
 }
-.options > div + div { border-left: 1px solid #344672; }
+.options > div + div { border-left: 1px solid var(--nav-border-strong); }
 .options h3 { font: 530 1.46rem/1.3 var(--font-heading), sans-serif; letter-spacing: -.04em; }
 .options > div > p { font-size: 1rem; margin-bottom: 30px; }
 .options > div > a:first-of-type { margin-top: auto; }
@@ -114,15 +113,15 @@
   gap: 12px;
   padding: 0 22px;
   min-height: 56px;
-  background: #213566;
-  border: 1px solid #607ebd;
+  background: var(--setup-button);
+  border: 1px solid var(--setup-border);
   border-radius: var(--r-md);
   font-weight: 570;
   transition: background .2s;
 }
-.download:hover { background: #324f90; }
-.hosting { color: #b4c4e2; line-height: 1.65; font-size: .96rem; }
-.hosting a { color: #aedfff; text-decoration: underline; text-underline-offset: 4px; }
+.download:hover { background: var(--setup-hover); }
+.hosting { color: var(--fg-muted); line-height: 1.65; font-size: .96rem; }
+.hosting a { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
 
 
 @media (max-width: 970px) {
@@ -133,9 +132,8 @@
   .tools ul { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-evenly; row-gap: 20px; }
   .tools li { justify-content: center; }
   .enterprise { grid-template-columns: 1fr; gap: 28px; }
-  .enterprise > div:first-child { order: 0; }
   .options { grid-template-columns: 1fr; margin: 36px auto 22px; max-width: 490px; }
-  .options > div + div { border: none; border-top: 1px solid #344672; }
+  .options > div + div { border: none; border-top: 1px solid var(--nav-border-strong); }
   .options h3 { font-size: 1.33rem; }
 }
 @media (max-width: 520px) {

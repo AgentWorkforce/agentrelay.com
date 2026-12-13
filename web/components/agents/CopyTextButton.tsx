@@ -2,32 +2,42 @@
 
 import { useEffect, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
+import s from './chat-agent-landing.module.css';
 
 /** Copies a fixed string and confirms for two seconds. */
 export function CopyTextButton({ text, label, className }: { text: string; label: string; className?: string }) {
-  const [copied, setCopied] = useState(false);
+  const [copies, setCopies] = useState(0);
+  const [manual, setManual] = useState(false);
 
   useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
+    if (!copies) return;
+    const timer = setTimeout(() => setCopies(0), 2000);
     return () => clearTimeout(timer);
-  }, [copied]);
+  }, [copies]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setManual(false);
+      setCopies(value => value + 1);
+    } catch {
+      setCopies(0);
+      setManual(true);
+    }
+  }
 
   return (
-    <button
-      type="button"
-      className={className}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          setCopied(true);
-        } catch {
-          // Clipboard blocked: the text is visible on the page to copy by hand.
-        }
-      }}
-    >
-      {copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
-      <span aria-live="polite">{copied ? 'Copied' : label}</span>
-    </button>
+    <>
+      <button type="button" className={className} onClick={copy}>
+        {copies ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
+        <span aria-live="polite">{copies ? 'Copied' : label}</span>
+      </button>
+      {manual && (
+        <label className={s.manualCopy}>
+          <span role="status">Clipboard unavailable. Select and copy this text.</span>
+          <textarea readOnly value={text} rows={3} onFocus={event => event.currentTarget.select()} />
+        </label>
+      )}
+    </>
   );
 }

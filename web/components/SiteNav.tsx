@@ -57,13 +57,14 @@ export function SiteNav({
   center,
   actions,
   mobileMenuContent,
-  hideLinks,
+  hideLinks: hideDesktopLogin,
   hideMobileDocsLink,
   singleAction = false,
 }: {
   center?: React.ReactNode;
   actions?: React.ReactNode;
   mobileMenuContent?: React.ReactNode;
+  /** Legacy prop. Custom actions supply their own desktop login. All pages share the main links. */
   hideLinks?: boolean;
   hideMobileDocsLink?: boolean;
   singleAction?: boolean;
@@ -129,7 +130,7 @@ export function SiteNav({
         {center && <div className={s.center}>{center}</div>}
         <div className={s.links}>{links(false)}</div>
         <div className={s.actions} data-pinned={singleAction || undefined}>
-          {!hideLinks && <a className={s.login} href="/login">Log in</a>}
+          {!hideDesktopLogin && <a className={s.login} href="/login">Log in</a>}
           {actions}
         </div>
         <button ref={toggle} className={s.menu} type="button" aria-label={open ? 'Close menu' : 'Open menu'}

@@ -13,9 +13,7 @@
 
 .homePage {
   isolation: isolate;
-  background:
-    radial-gradient(circle at 14% 7%, rgba(116, 184, 226, 0.12), transparent 32%),
-    linear-gradient(180deg, #14344a 0%, var(--bg) 520px, var(--bg) 100%);
+  background: var(--page-glow), var(--bg);
 }
 
 .homePage > footer {
@@ -24,7 +22,6 @@
 }
 
 .homeMain {
-  background: var(--page-glow), var(--bg);
   position: relative;
   overflow: clip;
 }
@@ -1392,14 +1389,10 @@
 }
 
 .aboutPage {
-  background:
-    radial-gradient(circle at 72% 18%, rgba(116, 184, 226, 0.16), transparent 30%),
-    radial-gradient(circle at 12% 72%, rgba(193, 103, 75, 0.09), transparent 34%),
-    linear-gradient(180deg, #07111b 0%, #0d2335 44%, #08111a 100%);
+  background: var(--page-glow), var(--bg);
 }
 
 .aboutMain {
-  background: var(--page-glow), var(--bg);
   position: relative;
   overflow: clip;
   min-height: calc(100dvh - 80px);

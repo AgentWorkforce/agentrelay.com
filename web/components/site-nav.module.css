@@ -43,8 +43,10 @@
 }
 .nav .links button { font: inherit; padding: 0; text-transform: none; letter-spacing: inherit; }
 .links button svg { margin-top: 1px; }
-.links > a:hover, .login:hover, .nav .links button:hover, .links > a[aria-current], .mobile a:hover {
-  color: var(--primary);
+.links > a[aria-current] { color: var(--primary); }
+@media (hover: hover) and (pointer: fine) {
+  .links > a:hover, .login:hover, .nav .links button:hover, .mobile a:hover { color: var(--primary); }
+  .nav .download:hover { background: var(--cta-hover); }
 }
 .actions a[href^="https://github.com/"] {
   background: none;
@@ -65,8 +67,10 @@
   border-radius: var(--r-sm);
   transition: background .2s, transform .2s;
 }
-.nav .download:hover { background: var(--cta-hover); transform: translateY(-1px); }
-.nav .download:active { transform: translateY(1px); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .nav .download:hover { transform: translateY(-1px); }
+  .nav .download:active { transform: translateY(1px); }
+}
 .menu, .mobile, .backdrop { display: none; }
 
 @media (max-width: 1320px) {
@@ -78,7 +82,7 @@
 @media (max-width: 1150px) {
   .nav { padding-inline: 3%; gap: 16px; }
   .links { gap: 16px; }
-  .center ~ .links > a:first-child, .center ~ .links > a:last-child { display: none; }
+  .center ~ .links { gap: 12px; }
 }
 
 @media (max-width: 1000px) {

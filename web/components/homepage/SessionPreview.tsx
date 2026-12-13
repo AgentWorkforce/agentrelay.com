@@ -27,7 +27,7 @@ export function SessionPreview() {
         <span>Session</span><span>Receives messages</span>
       </div>
       {sessions.map(({ icon: Icon, name, address }, index) => (
-        <div key={address} className={s.session}>
+        <div key={address} className={s.session} data-codex={Icon === Codex || undefined}>
           <div className={s.icon}><Icon aria-hidden="true" /></div>
           <div>{name}<small>{address}</small></div>
           <button type="button" role="switch" aria-checked={online[index]}

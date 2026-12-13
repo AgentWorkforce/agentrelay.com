@@ -97,6 +97,7 @@ export function ChatAgentLanding({ agent }: { agent: ChatAgentPage }) {
             <ol className={s.demoLines}>
               {agent.demo.map((line, index) => (
                 <li key={index} className={line.from === 'you' ? s.lineYou : s.lineAgent}>
+                  <span className="sr-only">{line.from === 'you' ? 'You' : agent.name} says </span>
                   {line.text}
                 </li>
               ))}

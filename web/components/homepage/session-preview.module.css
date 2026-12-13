@@ -35,7 +35,7 @@
   background: #ffffff0e;
 }
 .icon svg { width: 22px; height: 22px; }
-.session:nth-child(4) svg { color: #9acaff; }
+.session[data-codex] svg { color: #9acaff; }
 .session small {
   display: block;
   margin-top: 4px;

@@ -2,7 +2,7 @@ import type { usePostHog } from '@posthog/next';
 
 import type { DesktopAsset } from './desktop-downloads';
 
-/** Where a download button sits on a landing page. */
+/** Where a download button appears on the site. */
 export type DownloadPlacement = 'hero' | 'nav' | 'setup';
 
 /**

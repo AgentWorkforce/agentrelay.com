@@ -46,7 +46,7 @@
   color: var(--footer-fg);
 }
 
-.logo svg:first-child { height: 28px; color: var(--nav-logo-mark); }
+.logo svg:first-child { height: 28px; }
 
 .logo svg path,
 .logo svg rect {
