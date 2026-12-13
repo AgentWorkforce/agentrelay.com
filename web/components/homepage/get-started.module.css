@@ -1,20 +1,17 @@
 .start {
+  composes: btn-primary from global;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  background: var(--cta-bg);
   min-height: 54px;
   padding: 0 25px;
-  color: var(--cta-fg);
   border-radius: var(--r-sm);
   font-size: 1rem;
   font-weight: 640;
   letter-spacing: -.023em;
-  box-shadow: 0 1px #acccf8, 0 5px 24px #2159a333, inset 0 1px 3px white;
   transition: transform .2s, background .2s;
 }
-.start:hover { background: var(--cta-hover); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .start:hover { transform: translateY(-2px); }
   .start:active { transform: translateY(2px); }

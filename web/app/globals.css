@@ -148,7 +148,8 @@ a {
 .btn-primary {
   background: var(--cta-bg);
   color: var(--cta-fg);
-  border: 1.5px solid var(--cta-line);
+  border: 1px solid var(--cta-line);
+  box-shadow: var(--cta-shadow);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -156,6 +157,10 @@ a {
     background: var(--cta-hover);
     border-color: var(--cta-line);
   }
+}
+
+.btn-primary:active {
+  background: var(--cta-active);
 }
 
 .btn-secondary {

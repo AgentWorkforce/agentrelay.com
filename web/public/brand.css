@@ -3,8 +3,9 @@
 
   Reuse guidance:
   - Copy the whole file into another project.
-  - Use the :root block for the standard Agent Relay look.
-  - Keep the semantic token names; that is the main design pattern in the current site.
+  - Set data-theme="dark" on the html element for the marketing site.
+  - Use --cta-bg with --cta-fg for the main action, --primary for text links.
+  - The logo files keep their own two blues on both light and dark surfaces.
 */
 
 :root {
@@ -29,8 +30,8 @@
   --focus-ring: #1c1512;
 
   /* Logo */
-  --logo-primary: #4a90c2;
-  --logo-secondary: rgba(74, 144, 194, 0.5);
+  --logo-primary: #75b8e2;
+  --logo-secondary: #3f6a86;
 
   /* Brand accents */
   --accent-warm: #c1674b;
@@ -110,13 +111,15 @@
   --fg-faint: #9ca3af;
   --primary: var(--primary-500);
   --primary-hover: var(--primary-600);
-  --primary-bg: var(--primary-500);
+  --primary-bg: var(--cta-bg);
   --primary-fg: #ffffff;
   /* The primary button: Curious Blue deepened for 6.5:1 white text, saturated enough to lift off the navy. */
   --cta-fg: var(--primary-fg);
   --cta-bg: #265caa;
   --cta-hover: #204c8f;
+  --cta-active: #1e447e;
   --cta-line: #1e447e;
+  --cta-shadow: none;
   --secondary-bg: var(--secondary-100);
   --secondary-fg: var(--secondary-600);
   --line: rgba(74, 144, 194, 0.1);
@@ -153,8 +156,8 @@
   --footer-muted: rgba(255, 255, 255, 0.7);
   --footer-faint: rgba(255, 255, 255, 0.4);
   --footer-line: rgba(255, 255, 255, 0.12);
-  --btn-bg: var(--primary-500);
-  --btn-hover: var(--primary-600);
+  --btn-bg: var(--cta-bg);
+  --btn-hover: var(--cta-hover);
   --hero-gradient: linear-gradient(180deg, var(--bg) 0%, var(--primary-50) 100%);
   --landing-hero-bg: linear-gradient(180deg, #f3f8fc 0%, #e8f1f8 18%, #d4e4f1 54%, #b5cee2 100%);
   --secondary-surface: #ebf3f8;
@@ -184,24 +187,23 @@
 }
 
 :root[data-theme='dark'] {
-  --focus-ring: #ffd9c4;
+  --focus-ring: #ceebff;
   --bg: #050912;
   --setup-glow: #102d54;
   --setup-button: #213566;
   --setup-border: #607ebd;
   --setup-hover: #324f90;
-  --bg-elevated: rgba(12, 20, 30, 0.82);
+  --bg-elevated: rgba(13, 22, 39, 0.82);
   --fg: #f4f7ff;
   --fg-muted: #b4c3dc;
   --fg-faint: #92a4c0;
   --primary: #a3d5ff;
   --primary-hover: #ceebff;
-  --primary-bg: #3b789f;
-  --primary-fg: #ffffff;
-  --cta-bg: #f7fbff;
-  --cta-fg: #09173a;
-  --cta-hover: #daedff;
-  --cta-line: #c5dcfc;
+  /* Keep the original action blue. A lighter edge separates it from navy. */
+  --cta-hover: #2c69c3;
+  --cta-active: #204c8f;
+  --cta-line: #548ddd;
+  --cta-shadow: inset 0 1px 0 #cde6ff2b, 0 4px 18px #175fce30;
   --page-glow: radial-gradient(ellipse 75% 610px at 72% 0%, #10264a, transparent 75%);
   --secondary-bg: rgba(193, 103, 75, 0.14);
   --secondary-fg: #f0b39f;
@@ -214,7 +216,7 @@
   --code-fg: #dbe5f0;
   --inline-code-bg: rgba(116, 184, 226, 0.14);
   --inline-code-fg: #c6e6fa;
-  --card-bg: rgba(15, 27, 41, 0.84);
+  --card-bg: rgba(13, 22, 39, 0.84);
   --card-border: rgba(116, 184, 226, 0.16);
   --card-hover-border: rgba(116, 184, 226, 0.32);
   --note-bg: rgba(116, 184, 226, 0.1);
@@ -238,8 +240,6 @@
   --footer-muted: rgba(237, 244, 251, 0.72);
   --footer-faint: #96a8c4;
   --footer-line: rgba(116, 184, 226, 0.18);
-  --btn-bg: #3b789f;
-  --btn-hover: #366d98;
   --hero-gradient: linear-gradient(180deg, #050912 0%, #10263a 56%, #0a1724 100%);
   --landing-hero-bg: linear-gradient(180deg, #050912 0%, #10263a 56%, #0a1724 100%);
   --secondary-surface: #121e33;

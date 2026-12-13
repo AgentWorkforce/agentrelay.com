@@ -59,6 +59,7 @@
 .owner span { margin-top: 4px; color: var(--fg-muted); font-size: .85rem; }
 
 .bookCall {
+  composes: btn-primary from global;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -66,13 +67,7 @@
   min-height: 46px;
   padding: 0 20px;
   border-radius: var(--r-sm);
-  color: var(--cta-fg);
-  background: var(--cta-bg);
   font-weight: 600;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .bookCall:hover { background: var(--cta-hover); }
 }
 
 @media (max-width: 960px) {

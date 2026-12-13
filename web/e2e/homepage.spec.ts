@@ -236,3 +236,33 @@ test('link previews and agent signup are discoverable without JavaScript', async
   const manifest = await request.get(new URL(manifestUrl).pathname);
   expect(await manifest.json()).toMatchObject({ requires_human_sign_in: false, billing: { agent_checkout_available: false } });
 });
+
+test('the site and web theme share the blue action color and downloadable assets', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text: string) => { document.body.dataset.copied = text; } },
+    });
+  });
+  const blue = 'rgb(38, 92, 170)';
+  await page.goto('/');
+  const primary = page.getByRole('link', { name: 'Get started free' }).first();
+  await expect(primary).toHaveCSS('background-color', blue);
+  await expect(primary).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(page.getByRole('link', { name: 'Download', exact: true }).first()).toHaveCSS('background-color', blue);
+  await primary.hover();
+  await expect(primary).toHaveCSS('background-color', 'rgb(44, 105, 195)');
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/brand');
+  const downloads = await page.locator('main a[download]').evaluateAll(links => links.map(a => a.getAttribute('href')));
+  expect(new Set(downloads).size).toBe(17);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  await page.getByRole('link', { name: 'Web theme', exact: true }).click();
+  const swatch = page.getByRole('button', { name: 'Copy Action blue #265CAA' });
+  await swatch.click();
+  await expect(page.locator('body')).toHaveAttribute('data-copied', '#265CAA');
+  await page.getByRole('button', { name: 'Copy CSS', exact: true }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-copied', /--cta-bg: #265CAA;/);
+  await expect(page.locator('main pre')).toContainText('--bg: #050912;');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+});

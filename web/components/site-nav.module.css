@@ -46,7 +46,6 @@
 .links > a[aria-current] { color: var(--primary); }
 @media (hover: hover) and (pointer: fine) {
   .links > a:hover, .login:hover, .nav .links button:hover, .mobile a:hover { color: var(--primary); }
-  .nav .download:hover { background: var(--cta-hover); }
 }
 .actions a[href^="https://github.com/"] {
   background: none;
@@ -56,14 +55,13 @@
 }
 .actions a[href^="https://github.com/"] svg { width: 20px; height: 20px; }
 
+.download { composes: btn-primary from global; }
 .nav .download {
   gap: 9px;
   min-height: 40px;
   font-size: .9rem;
   font-weight: 600;
   padding: 0 17px;
-  background: var(--cta-bg);
-  color: var(--cta-fg);
   border-radius: var(--r-sm);
   transition: background .2s, transform .2s;
 }
