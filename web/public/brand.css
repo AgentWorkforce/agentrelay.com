@@ -101,10 +101,6 @@
   /* Semantic tokens */
   --bg: #f9fafb;
   --page-glow: radial-gradient(ellipse 75% 610px at 72% 0%, var(--primary-100), transparent 75%);
-  --setup-glow: var(--primary-100);
-  --setup-button: var(--primary-100);
-  --setup-border: var(--primary-300);
-  --setup-hover: var(--primary-200);
   --bg-elevated: rgba(255, 255, 255, 0.8);
   --fg: #111827;
   --fg-muted: #4b5563;
@@ -113,13 +109,12 @@
   --primary-hover: var(--primary-600);
   --primary-bg: var(--cta-bg);
   --primary-fg: #ffffff;
-  /* The primary button: Curious Blue deepened for 6.5:1 white text, saturated enough to lift off the navy. */
+  /* Light surfaces use Curious Blue with white text. */
   --cta-fg: var(--primary-fg);
   --cta-bg: #265caa;
   --cta-hover: #204c8f;
   --cta-active: #1e447e;
   --cta-line: #1e447e;
-  --cta-shadow: none;
   --secondary-bg: var(--secondary-100);
   --secondary-fg: var(--secondary-600);
   --line: rgba(74, 144, 194, 0.1);
@@ -189,22 +184,19 @@
 :root[data-theme='dark'] {
   --focus-ring: #ceebff;
   --bg: #050912;
-  --setup-glow: #102d54;
-  --setup-button: #213566;
-  --setup-border: #607ebd;
-  --setup-hover: #324f90;
   --bg-elevated: rgba(13, 22, 39, 0.82);
   --fg: #f4f7ff;
   --fg-muted: #b4c3dc;
   --fg-faint: #92a4c0;
   --primary: #a3d5ff;
   --primary-hover: #ceebff;
-  /* Keep the original action blue. A lighter edge separates it from navy. */
-  --cta-hover: #2c69c3;
-  --cta-active: #204c8f;
-  --cta-line: #548ddd;
-  --cta-shadow: inset 0 1px 0 #cde6ff2b, 0 4px 18px #175fce30;
-  --page-glow: radial-gradient(ellipse 75% 610px at 72% 0%, #10264a, transparent 75%);
+  /* White actions keep the strongest contrast against the night background. */
+  --cta-bg: #f7fbff;
+  --cta-fg: #09173a;
+  --cta-hover: #daedff;
+  --cta-active: #bfdcff;
+  --cta-line: #c5dcfc;
+  --page-glow: none;
   --secondary-bg: rgba(193, 103, 75, 0.14);
   --secondary-fg: #f0b39f;
   --line: rgba(116, 184, 226, 0.18);

@@ -53,7 +53,7 @@ export function DesktopDownloadCta({
       href={desktopStartHref(asset.file)}
       onClick={() => captureDesktopDownload(ph, 'clicked', asset, { placement })}
     >
-      Download for {DESKTOP_OS_NAMES[platform.os]}
+      <span>Download<span> for {DESKTOP_OS_NAMES[platform.os]}</span></span>
       <Icon size={iconSize} />
     </a>
   );

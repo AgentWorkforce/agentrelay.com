@@ -79,7 +79,7 @@ export function HomeLandingPage() {
   return (
     <div className={s.home}>
       <a className="skip-link" href="#main">Skip to content</a>
-      <SiteNav hideLinks singleAction actions={<SiteNavActions />} />
+      <SiteNav hideLinks singleAction actions={<SiteNavActions download="platform" />} />
       <main id="main">
         <HomeHero />
         <CompatibleAgents />

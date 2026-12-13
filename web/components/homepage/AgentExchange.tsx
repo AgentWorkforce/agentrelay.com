@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Mail, Pause, Play, SkipForward } from 'lucide-react';
 
 import { ClaudeLogo } from '../AgentToolLogos';
 import { Codex, Cursor, OpenCode } from '../brand-icons';
 import { LogoIcon } from '../SiteNav';
+import { useExchange } from './use-exchange';
 import s from './home-hero.module.css';
 
 const agents = [
@@ -16,9 +17,9 @@ const agents = [
 ];
 
 const handoffs = [
-  { team: 'Review', question: 'Can you check my fix in #42?', reply: 'Approved. All 12 tests pass.' },
+  { team: 'Review', question: 'Can you review checkout?', reply: 'Approved. All 12 tests pass.' },
   { team: 'Backend', question: 'Is the new payments API live?', reply: <>Yes. Use <code>POST /v2/payments</code></> },
-  { team: 'Design', question: 'Which button style ships?', reply: <>Use <code>Button.Primary</code> in v3.</> },
+  { team: 'Frontend', question: 'Can you hook up the form?', reply: 'Done. Ready for testing.' },
   { team: 'QA', question: 'Did checkout pass on mobile?', reply: 'Yes, on iOS and Android.' },
 ];
 
@@ -32,7 +33,7 @@ function ToolPicker({ index, onChange, team, label }: {
   return (
     <div className={s.agent}>
       <label>
-        <Icon aria-hidden="true" /> {name}
+        <Icon key={name} aria-hidden="true" /> <span key={index}>{name}</span>
         <ChevronDown size={14} aria-hidden="true" />
         <select aria-label={label} value={index} onChange={event => onChange(Number(event.target.value))}>
           {agents.map((agent, i) => <option key={agent.name} value={i}>{agent.name}</option>)}
@@ -44,15 +45,30 @@ function ToolPicker({ index, onChange, team, label }: {
 }
 
 export function AgentExchange() {
-  const [sender, setSender] = useState(0);
-  const [recipient, setRecipient] = useState(1);
+  const { canvas, pulse, packet, step, sending, next, playing, setPlaying } = useExchange();
+  const [custom, setCustom] = useState<{ sender: number; recipient: number }>();
+  const sender = custom?.sender ?? step % agents.length;
+  const recipient = custom?.recipient ?? (step + 1) % agents.length;
+  const PlaybackIcon = playing ? Pause : Play;
+
+  function choose(pair: { sender: number; recipient: number }) {
+    setPlaying(false);
+    setCustom(pair);
+  }
+
+  function advance() {
+    setCustom(undefined);
+    next();
+  }
+
   const example = handoffs[recipient];
-  const route = 'M0 180 Q360 -155 720 180';
+  const route = 'M0 180 C72 -43 648 -43 720 180';
 
   return (
-    <div className={s.scene} role="group" aria-label="Example exchange between two agents. Choose either tool to try another pairing.">
+    <div className={s.scene} role="group" aria-label="Example exchange between two agents">
+      <canvas className={s.globe} ref={canvas} aria-hidden="true" />
       <img src="/img/relay-earth.webp" fetchPriority="high" alt="" width="2172" height="724" />
-      <div className={s.network}>
+      <div className={s.network} onFocus={() => setPlaying(false)}>
         <svg className={s.route} viewBox="0 0 720 180" preserveAspectRatio="none" fill="none" aria-hidden="true">
           <g className={s.branches}>
             <path d="M-355 204 Q-148 48 0 180 Q112 74 250 158 Q403 234 544 160 Q840 -20 1065 234" />
@@ -63,22 +79,43 @@ export function AgentExchange() {
             <circle cx="-217" cy="238" r="3" />
           </g>
           <path d={route} />
-          <path key={sender + '-' + recipient} className={s.pulse} d={route} pathLength="1" />
+          <path ref={pulse} className={s.pulse} d={route} pathLength="1" />
         </svg>
+        <span ref={packet} className={s.packet} aria-hidden="true"><Mail size={13} strokeWidth={2.25} /></span>
         <span className={s.hub} aria-hidden="true"><LogoIcon /></span>
         <div className={s.question}>
           <div className={s.message}>
-            <ToolPicker index={sender} onChange={setSender} team="Frontend" label="Sending agent" />
+            <ToolPicker index={sender} onChange={value => choose({ sender: value, recipient })} team={handoffs[sender].team} label="Sending agent" />
             <p key={recipient}>{example.question}</p>
           </div>
         </div>
         <div className={s.answer}>
           <div className={s.message}>
-            <ToolPicker index={recipient} onChange={setRecipient} team={example.team} label="Replying agent" />
-            <div aria-live="polite" aria-atomic="true"><p key={recipient}>{example.reply}</p></div>
+            <ToolPicker index={recipient} onChange={value => choose({ sender, recipient: value })} team={example.team} label="Replying agent" />
+            <div aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
+              {sending ? <span className={s.typing} role="img" aria-label="Waiting for reply"><i /><i /><i /></span>
+                : <p key={recipient}>{example.reply}</p>}
+            </div>
           </div>
         </div>
       </div>
+      <div className={s.playback}>
+        <button type="button" aria-label={playing ? 'Pause exchanges' : 'Play exchanges'} onClick={() => {
+          if (custom) advance();
+          setPlaying(!playing);
+        }}>
+          <PlaybackIcon size={14} fill="currentColor" aria-hidden="true" />
+        </button>
+        <span aria-hidden="true" className={s.steps}>
+          {agents.map(({ name }, index) => <i key={name} data-current={index === sender || undefined} />)}
+        </span>
+        <button type="button" aria-label="Next exchange" onClick={advance}>
+          <SkipForward size={15} fill="currentColor" aria-hidden="true" />
+        </button>
+      </div>
+      <a className={s.credit} href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/" target="_blank" rel="noopener noreferrer">
+        Earth imagery by NASA
+      </a>
     </div>
   );
 }

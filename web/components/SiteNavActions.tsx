@@ -18,12 +18,20 @@ export function NavDownloadButton() {
   );
 }
 
-export function SiteNavActions({ download = true }: { download?: boolean } = {}) {
+export function SiteNavActions({ download = true }: { download?: boolean | 'platform' } = {}) {
   return (
     <>
       <GitHubStarsBadge />
       <a className={s.login} href="/login">Log in</a>
-      {download ? (
+      {download === 'platform' ? (
+        <DesktopDownloadCta
+          className={s.download}
+          placement="nav"
+          iconSize={16}
+          fallback="Download"
+          fallbackHref="/download"
+        />
+      ) : download ? (
         <Link href="/download" className={s.download}>
           <Download size={16} aria-hidden="true" /> Download
         </Link>

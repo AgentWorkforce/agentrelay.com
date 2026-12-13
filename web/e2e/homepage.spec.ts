@@ -25,16 +25,16 @@ test('demo illustrates coordination and per-session control without connecting l
   await page.getByRole('link', { name: 'How it works' }).click();
   await expect(page).toHaveURL(/#demo$/);
   for (const [name, reply] of [
-    ['Review a pull request', 'Review complete'],
-    ['Avoid a merge conflict', 'Changes coordinated'],
-    ['Unblock a teammate', 'API change confirmed'],
+    ['Review a pull request', 'Two clicks, one order.'],
+    ['Avoid a merge conflict', 'Imported. No conflicts.'],
+    ['Unblock a teammate', 'Use data.nextCursor.'],
   ]) {
     const choice = page.getByRole('button', { name });
     await choice.click();
     await expect(choice).toHaveAttribute('aria-pressed', 'true');
-    const demo = page.getByRole('region', { name: 'Demo: ' + name });
-    await expect(demo.locator('[aria-live="polite"]')).toHaveText(name + '. ' + reply + '.');
-    await expect(demo).toContainText(reply);
+    const demo = page.getByRole('region', { name, exact: true });
+    await expect(demo.locator('[aria-live="polite"]')).toHaveText(name + '. ' + reply);
+    await expect(demo.locator('p').last()).toHaveText(reply);
   }
   const toggle = page.getByRole('switch', { name: 'Reporting dashboard receives messages' });
   await expect(toggle).not.toBeChecked();
@@ -237,20 +237,78 @@ test('link previews and agent signup are discoverable without JavaScript', async
   expect(await manifest.json()).toMatchObject({ requires_human_sign_in: false, billing: { agent_checkout_available: false } });
 });
 
-test('the site and web theme share the blue action color and downloadable assets', async ({ page }) => {
+test('one agent’s reply leads into the next exchange until paused', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const example = page.getByRole('group', { name: 'Example exchange between two agents' });
+  const sender = example.getByLabel('Sending agent');
+  const recipient = example.getByLabel('Replying agent');
+  await expect(example.getByRole('button', { name: 'Pause exchanges' })).toBeVisible();
+  await expect(sender).toHaveValue('0');
+  await expect(recipient).toHaveValue('1');
+  await expect(example).toContainText('POST /v2/payments');
+  await expect(sender).toHaveValue('1', { timeout: 15000 });
+  await example.getByRole('button', { name: 'Pause exchanges' }).click();
+  await expect(recipient).toHaveValue('2');
+  await expect(example).toContainText('Ready for testing.');
+  await example.getByRole('button', { name: 'Next exchange' }).click();
+  await expect(sender).toHaveValue('2');
+  await expect(recipient).toHaveValue('3');
+  await expect(example.getByRole('button', { name: 'Play exchanges' })).toBeVisible();
+  await example.getByRole('button', { name: 'Play exchanges' }).click();
+  await sender.selectOption({ label: 'Claude Code' });
+  await expect(example.getByRole('button', { name: 'Play exchanges' })).toBeVisible();
+  await expect(sender).toHaveValue('0');
+});
+
+test('reduced motion keeps the poster and complete messages until a visitor advances', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  const example = page.getByRole('group', { name: 'Example exchange between two agents' });
+  await expect(example.getByRole('button', { name: 'Play exchanges' })).toBeVisible();
+  await expect(example).toContainText('POST /v2/payments');
+  await expect(example.locator('canvas')).not.toHaveAttribute('data-ready', 'true');
+  await example.getByRole('button', { name: 'Next exchange' }).click();
+  await expect(example).toContainText('Ready for testing.');
+  await expect(example.getByRole('button', { name: 'Play exchanges' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+});
+
+test('the homepage navigation picks the desktop installer and keeps mobile downloads browsable', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'userAgent', { value: location.search.slice(1) });
+    Object.defineProperty(navigator, 'userAgentData', { value: undefined });
+  });
+  const link = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /^Download/ });
+  for (const [ua, name, file] of [
+    ['Macintosh', 'macOS', 'AgentRelay-macOS-arm64.dmg'],
+    ['Windows', 'Windows', 'AgentRelay-Windows-x64-Setup.exe'],
+    ['Linux', 'Linux', 'AgentRelay-Linux-x64.deb'],
+  ]) {
+    await page.goto('/?' + ua);
+    await expect(link).toHaveAccessibleName('Download for ' + name);
+    await expect(link).toHaveAttribute('href', '/download/start?build=' + file);
+  }
+  await page.goto('/?iPhone');
+  await expect(link).toHaveAccessibleName('Download');
+  await expect(link).toHaveAttribute('href', '/download');
+});
+
+test('the site and web theme share the white action color and downloadable assets', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: async (text: string) => { document.body.dataset.copied = text; } },
     });
   });
-  const blue = 'rgb(38, 92, 170)';
+  const white = 'rgb(247, 251, 255)';
   await page.goto('/');
   const primary = page.getByRole('link', { name: 'Get started free' }).first();
-  await expect(primary).toHaveCSS('background-color', blue);
-  await expect(primary).toHaveCSS('color', 'rgb(255, 255, 255)');
-  await expect(page.getByRole('link', { name: 'Download', exact: true }).first()).toHaveCSS('background-color', blue);
+  await expect(primary).toHaveCSS('background-color', white);
+  await expect(primary).toHaveCSS('color', 'rgb(9, 23, 58)');
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /^Download/ })).toHaveCSS('background-color', white);
   await primary.hover();
-  await expect(primary).toHaveCSS('background-color', 'rgb(44, 105, 195)');
+  await expect(primary).toHaveCSS('background-color', 'rgb(218, 237, 255)');
 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/brand');
@@ -258,11 +316,11 @@ test('the site and web theme share the blue action color and downloadable assets
   expect(new Set(downloads).size).toBe(17);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   await page.getByRole('link', { name: 'Web theme', exact: true }).click();
-  const swatch = page.getByRole('button', { name: 'Copy Action blue #265CAA' });
+  const swatch = page.getByRole('button', { name: 'Copy Primary action #F7FBFF' });
   await swatch.click();
-  await expect(page.locator('body')).toHaveAttribute('data-copied', '#265CAA');
+  await expect(page.locator('body')).toHaveAttribute('data-copied', '#F7FBFF');
   await page.getByRole('button', { name: 'Copy CSS', exact: true }).click();
-  await expect(page.locator('body')).toHaveAttribute('data-copied', /--cta-bg: #265CAA;/);
+  await expect(page.locator('body')).toHaveAttribute('data-copied', /--cta-bg: #F7FBFF;/);
   await expect(page.locator('main pre')).toContainText('--bg: #050912;');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
 });

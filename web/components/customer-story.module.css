@@ -2,7 +2,6 @@
   width: min(88%, 1130px);
   margin-inline: auto;
   border-block: 1px solid var(--line);
-  background: radial-gradient(ellipse at 50% 112%, #18438152, transparent 63%);
   padding: clamp(60px, 7vw, 100px) 0 clamp(48px, 5vw, 76px);
   display: grid;
   grid-template-columns: 1fr 1.08fr;

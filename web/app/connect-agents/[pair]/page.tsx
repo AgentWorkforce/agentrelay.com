@@ -3,7 +3,7 @@ import { pageMetadata } from '../../../lib/og-meta';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 
-import { SiteNav } from '../../../components/SiteNav';
+import { LogoWordmark, SiteNav } from '../../../components/SiteNav';
 import { SiteFooter } from '../../../components/SiteFooter';
 import {
   connectionDescription, connectionFaqs, connectionGuideLabel, connectionMarkdownPath, connectionPath, connectionTitle,
@@ -79,7 +79,7 @@ export default async function AgentConnectionPage({ params }: Props) {
         <p>Connect {from.name} and {to.name} to the same Agent Relay workspace to send messages in either direction. Give each a different agent name, connect both, then verify a reply.</p>
       </header>
       <div className={s.flow} role="img" aria-label={`${from.name} and ${to.name} communicate through Agent Relay`}>
-        <span>{from.name}</span><span aria-hidden="true">↔</span><span>Agent Relay</span><span aria-hidden="true">↔</span><span>{to.name}</span>
+        <span>{from.name}</span><span aria-hidden="true">↔</span><span><LogoWordmark /></span><span aria-hidden="true">↔</span><span>{to.name}</span>
       </div>
       <div className={s.layout}>
         <article className={s.article}>

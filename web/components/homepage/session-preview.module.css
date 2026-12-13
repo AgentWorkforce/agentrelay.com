@@ -1,29 +1,10 @@
-.preview {
-  background: linear-gradient(155deg, #152132, #0b111d 80%);
-  border: 1px solid #374458;
-  border-radius: 18px;
-  box-shadow: 0 0 0 6px #8ab1ff0a, 0 28px 94px #1a467c26;
-  padding: 0 26px;
-}
-.heading, .labels, .session {
+.labels, .session {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.heading {
-  padding: 22px 0;
-  font-weight: 580;
-  letter-spacing: -.025em;
-  font-size: 1.05rem;
-}
-.heading svg { color: #9ad2ff; }
-.heading span {
-  margin-left: auto;
-  color: #9ab1cb;
-  font: .78rem var(--font-geist-mono), monospace;
-}
 .labels, .summary { color: #9bafc7; font-size: .82rem; }
-.labels { justify-content: space-between; margin: 14px 0 12px; }
+.labels { justify-content: space-between; margin-bottom: 12px; }
 .session, .summary { padding: 18px 0; border-top: 1px solid #ffffff17; }
 .session { font-weight: 520; letter-spacing: -.018em; }
 .icon {
@@ -67,12 +48,11 @@
   box-shadow: 0 1px 3px #0006;
   transition: transform .2s;
 }
-.session [aria-checked=true] span { background: #257ce9; }
+.session [aria-checked=true] span { background: #237daf; }
 .session [aria-checked=true] span::after { transform: translateX(19px); }
 .session button:hover span { filter: brightness(1.22); }
 @media (max-width: 520px) {
-  .preview { padding: 0 14px; }
-  .session, .heading { font-size: .9rem; gap: 8px; }
+  .session { font-size: .9rem; gap: 8px; }
   .session small, .summary, .labels { font-size: .75rem; }
   .icon { width: 30px; height: 30px; flex: none; }
   .icon svg { width: 17px; height: 17px; }

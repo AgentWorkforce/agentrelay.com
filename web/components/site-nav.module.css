@@ -83,6 +83,10 @@
   .center ~ .links { gap: 12px; }
 }
 
+@media (min-width: 1001px) and (max-width: 1100px) {
+  .actions a[href^="https://github.com/"] { display: none; }
+}
+
 @media (max-width: 1000px) {
   .header .nav { gap: 12px; padding: 12px 4%; }
   .actions { margin-left: auto; }
@@ -115,6 +119,9 @@
   .logoIcon { width: 26px; }
   .logoWordmark { height: 18px; }
   .nav .download { min-height: 36px; padding: 0 12px; font-size: .8rem; gap: 6px; }
+}
+@media (max-width: 480px) {
+  .download > span > span { display: none; }
 }
 @media (max-width: 365px) {
   .download svg { display: none; }

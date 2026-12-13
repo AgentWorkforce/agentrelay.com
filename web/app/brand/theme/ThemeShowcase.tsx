@@ -11,7 +11,7 @@ import { Input } from '../../../components/ui/input';
 import s from '../brand.module.css';
 
 const palette = [
-  ['cta-bg', 'Action blue'], ['logo-primary', 'Logo'], ['logo-secondary', 'Logo facet'], ['primary', 'Links'],
+  ['cta-bg', 'Primary action'], ['logo-primary', 'Logo'], ['logo-secondary', 'Logo facet'], ['primary', 'Links'],
   ['bg', 'Background'], ['surface', 'Surface'], ['surface-strong', 'Raised surface'], ['fg', 'Text'],
 ];
 
@@ -96,7 +96,7 @@ export function ThemeShowcase() {
       <section className={s.duo}>
         <div>
           <h2>Primary action</h2>
-          <p>Use white text on blue for the main action. Outline the second choice.</p>
+          <p>Use a white button with navy text. Outline the secondary action.</p>
           <div className={s.example}>
             <Link href="/docs/getting-started" className="btn btn-primary">Get started free <ArrowRight size={17} /></Link>
             <a href="/will" className="btn btn-secondary">Book a demo <ArrowUpRight size={16} /></a>

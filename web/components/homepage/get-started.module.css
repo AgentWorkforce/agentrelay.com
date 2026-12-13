@@ -33,8 +33,8 @@
 :global(html):has(.dialog[open]) { overflow: hidden; }
 
 .panel {
-  background: linear-gradient(155deg, #142647, #0b1323 48%);
-  border: 1px solid #394b74;
+  background: var(--terminal-panel);
+  border: 1px solid var(--nav-border-strong);
   border-radius: inherit;
   padding: clamp(20px, 5vw, 34px);
 }
@@ -55,7 +55,7 @@
   justify-content: space-between;
   border-radius: var(--r-sm);
   background: #040a1c;
-  border: 1px solid #293a5c;
+  border: 1px solid var(--nav-border);
   padding-left: 14px;
   margin-top: 12px;
 }
@@ -64,19 +64,19 @@
 .command + div:not(:empty) { padding-top: 6px; }
 .command + div { color: #9adcc7; font-size: .8rem; }
 .links, .links a { display: flex; align-items: center; }
-.links { gap: 2px 16px; flex-wrap: wrap; justify-content: space-between; padding-top: 10px; border-top: 1px solid #263656; }
+.links { gap: 2px 16px; flex-wrap: wrap; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--line); }
 .links a { min-height: 44px; gap: 6px; color: #addaff; font-size: .9rem; font-weight: 550; }
 
 .modes {
   display: flex;
   margin-block: 18px 12px;
   padding: 3px;
-  background: #050c1c;
-  border: 1px solid #314263;
+  background: var(--bg);
+  border: 1px solid var(--nav-border);
   border-radius: 12px;
 }
 .modes button { width: 50%; font-weight: 550; font-size: .92rem; border-radius: 9px; }
-.modes [aria-pressed=true] { color: white; background: #223a60; }
+.modes [aria-pressed=true] { color: white; background: var(--nav-surface-hover); }
 @media (max-width: 480px) {
   .command { margin-left: -26px; padding-left: 10px; }
   .terminal { display: none; }

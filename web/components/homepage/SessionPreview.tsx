@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Radio } from 'lucide-react';
 
 import { ClaudeLogo } from '../AgentToolLogos';
 import { Codex, Cursor } from '../brand-icons';
@@ -18,11 +17,7 @@ export function SessionPreview() {
   const [online, setOnline] = useState(() => sessions.map(session => session.online));
 
   return (
-    <div className={s.preview} role="group" aria-label="Interactive preview of messaging controls">
-      <div className={s.heading}>
-        <Radio size={19} aria-hidden="true" /> Shared sessions
-        <span>Preview</span>
-      </div>
+    <div role="group" aria-label="Interactive preview of messaging controls">
       <div className={s.labels}>
         <span>Session</span><span>Receives messages</span>
       </div>

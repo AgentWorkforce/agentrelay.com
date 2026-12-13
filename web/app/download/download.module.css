@@ -16,7 +16,7 @@
   letter-spacing: -.06em;
 }
 
-.heroTitle span { display: block; color: #b5daff; }
+.heroTitle svg { display: block; height: auto; width: min(5.1em, 100%); margin-top: .1em; }
 
 .heroLine {
   max-width: 46ch;

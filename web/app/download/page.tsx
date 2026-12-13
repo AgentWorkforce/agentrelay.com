@@ -3,7 +3,7 @@ import { pageMetadata, shareImage } from '../../lib/og-meta';
 
 import { SessionPreview } from '../../components/homepage/SessionPreview';
 import { SiteFooter } from '../../components/SiteFooter';
-import { SiteNav } from '../../components/SiteNav';
+import { LogoWordmark, SiteNav } from '../../components/SiteNav';
 import { SiteNavActions } from '../../components/SiteNavActions';
 import { DESKTOP_ASSETS, type DesktopAsset, type DesktopOs, desktopAssetUrl } from '../../lib/desktop-downloads';
 import { absoluteUrl } from '../../lib/site';
@@ -60,7 +60,10 @@ export default function DownloadPage() {
       <main id="main">
         <header className={d.hero}>
           <div>
-            <h1 className={d.heroTitle}>Download <span>Agent Relay</span></h1>
+            <h1 className={d.heroTitle}>
+              Download <span className="sr-only">Agent Relay</span>
+              <LogoWordmark />
+            </h1>
             <p className={d.heroLine}>
               Choose which sessions can receive messages and share their transcripts with your team.
             </p>

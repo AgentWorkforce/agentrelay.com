@@ -85,7 +85,6 @@
 .resources { display: flex; flex-wrap: wrap; gap: 0 26px; }
 
 .connect {
-  background: radial-gradient(ellipse at 50% 55%, var(--setup-glow), transparent 68%);
   padding: clamp(72px, 8vw, 114px) 6% 65px;
   text-align: center;
 }
@@ -96,7 +95,7 @@
   margin: 54px auto 36px;
   text-align: left;
   border: 1px solid var(--nav-border-strong);
-  background: var(--bg-elevated);
+  background: var(--terminal-bg);
   border-radius: var(--r-lg);
 }
 .options > div {
@@ -111,18 +110,10 @@
 .options > div > a:first-of-type { margin-top: auto; }
 .options .more { margin-top: 12px; font-size: .9rem; }
 .download {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 22px;
-  min-height: 56px;
-  background: var(--setup-button);
-  border: 1px solid var(--setup-border);
-  border-radius: var(--r-md);
-  font-weight: 570;
-  transition: background .2s;
+  composes: btn btn-primary from global;
+  min-height: 54px;
+  padding-inline: 22px;
 }
-.download:hover { background: var(--setup-hover); }
 .hosting { color: var(--fg-muted); line-height: 1.65; font-size: .96rem; }
 .hosting a { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
 
