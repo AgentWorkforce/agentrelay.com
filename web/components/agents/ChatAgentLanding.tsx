@@ -17,19 +17,25 @@ function isExternal(href: string) {
 
 function Ctas({ agent }: { agent: ChatAgentPage }) {
   const external = isExternal(agent.secondary.href);
-  return (
-    <div className={s.ctas}>
-      <CopyTextButton className={`btn btn-primary ${s.copyButton}`} text={agent.copy.value} label={agent.copy.label} />
-      <a
-        className="btn btn-secondary"
-        href={agent.secondary.href}
-        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      >
-        {agent.secondary.label}
-        {external ? <ArrowUpRight size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
-      </a>
-    </div>
+  const pluginFirst = agent.slug === 'dots';
+  const copy = (
+    <CopyTextButton
+      className={pluginFirst ? 'btn btn-secondary' : 'btn btn-primary'}
+      text={agent.copy.value}
+      label={agent.copy.label}
+    />
   );
+  const link = (
+    <a
+      className={pluginFirst ? 'btn btn-primary' : 'btn btn-secondary'}
+      href={agent.secondary.href}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+    >
+      {agent.secondary.label}
+      {external ? <ArrowUpRight size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
+    </a>
+  );
+  return <div className={s.ctas}>{pluginFirst ? <>{link}{copy}</> : <>{copy}{link}</>}</div>;
 }
 
 /**
@@ -114,6 +120,11 @@ export function ChatAgentLanding({ agent }: { agent: ChatAgentPage }) {
                 <li key={step.title} className={s.step}>
                   <span className={s.stepNumber}>{index + 1}</span>
                   <h3>{step.title}</h3>
+                  {step.link && (
+                    <a className={s.stepLink} href={step.link.href} target="_blank" rel="noopener noreferrer">
+                      {step.link.label} <ArrowUpRight size={15} aria-hidden="true" />
+                    </a>
+                  )}
                   <p>{step.body}</p>
                   {step.code && <code className={s.stepCode}>{step.code}</code>}
                 </li>

@@ -71,8 +71,14 @@
   resize: vertical;
 }
 
-.copyButton {
-  font-family: inherit;
+.stepLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .hint {

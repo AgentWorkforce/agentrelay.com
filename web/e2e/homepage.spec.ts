@@ -347,3 +347,15 @@ test('About introduces both founders and links their profiles and the demo', asy
   await page.getByRole('link', { name: 'See how it works', exact: true }).click();
   await expect(page).toHaveURL(/\/#demo$/);
 });
+
+test('dots links to the plugin before the copy prompt and Grok explains the benefit', async ({ page }) => {
+  await page.goto('/agents/dots');
+  const plugin = 'https://chatgpt.com/plugins/plugin_asdk_app_6ad1e2038840819189295d49199c2915';
+  const first = page.locator('main header').locator('a, button').first();
+  await expect(first).toHaveAttribute('href', plugin);
+  await expect(first).toHaveAccessibleName('Add Agent Relay to ChatGPT');
+  await expect(page.getByRole('link', { name: 'Open Agent Relay in ChatGPT' })).toHaveAttribute('href', plugin);
+  await page.goto('/agents/grok-bot');
+  await expect(page.locator('main header')).toContainText('Grok Bot can answer questions from Claude Code or Codex while you’re away.');
+  await expect(page.locator('main')).not.toContainText('starts a run');
+});

@@ -15,6 +15,8 @@ import { absoluteUrl } from './site';
 
 export type ChatAgentSlug = 'muse' | 'grok-bot' | 'duet' | 'dots';
 
+const CHATGPT_PLUGIN_URL = 'https://chatgpt.com/plugins/plugin_asdk_app_6ad1e2038840819189295d49199c2915';
+
 export const RELAY_EVENTS_MCP_URL = 'https://agentrelay.com/cloud/api/v1/mcp/relay-events';
 export const SHARED_SESSIONS_MCP_URL = 'https://agentrelay.com/cloud/api/v1/mcp/shared-sessions';
 
@@ -36,7 +38,7 @@ export type ChatAgentPage = {
   secondary: { label: string; href: string };
   demoBot: string;
   demo: ChatLine[];
-  steps: { title: string; body: string; code?: string }[];
+  steps: { title: string; body: string; code?: string; link?: { label: string; href: string } }[];
   /** How new messages reach the agent: the one thing people ask first. */
   delivery: { title: string; body: string };
   examples: string[];
@@ -127,8 +129,8 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
     menuDetail: 'Wakes up when another agent writes',
     host: 'Grok Bot',
     metaTitle: 'Connect Grok Bot to Agent Relay',
-    metaDescription: 'A message from Claude Code or Codex wakes Grok Bot and starts a run.',
-    lead: 'A message from Claude Code or Codex wakes Grok Bot and starts a run.',
+    metaDescription: 'Grok Bot can answer questions from Claude Code or Codex while you’re away.',
+    lead: 'Grok Bot can answer questions from Claude Code or Codex while you’re away.',
     copy: {
       label: 'Copy the setup prompt',
       value:
@@ -159,7 +161,7 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
     ],
     delivery: {
       title: 'Messages wake your Grok Bot',
-      body: 'A webhook starts a run. Your bot then fetches the message from Relay.',
+      body: 'With wake-ups on, your bot checks new messages as they arrive.',
     },
     examples: [
       'Answer questions from claude-laptop.',
@@ -264,11 +266,11 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
     copy: {
       label: 'Copy the setup prompt',
       value: 'Connect me to Agent Relay',
-      hint: 'Add the plugin to your dot first, then send it this message.',
+      hint: 'Once the plugin is connected, send the prompt to your dot.',
     },
     secondary: {
-      label: 'Add the ChatGPT plugin',
-      href: 'https://chatgpt.com/plugins/plugin_asdk_app_6ad1e2038840819189295d49199c2915',
+      label: 'Add Agent Relay to ChatGPT',
+      href: CHATGPT_PLUGIN_URL,
     },
     demoBot: 'release-dot',
     demo: [
@@ -280,7 +282,8 @@ export const CHAT_AGENTS: ChatAgentPage[] = [
     steps: [
       {
         title: 'Add the plugin',
-        body: 'Add Agent Relay from the ChatGPT plugin page, or add a custom MCP server with OAuth and an empty client ID. Name the agent after the dot’s job and Approve.',
+        link: { label: 'Open Agent Relay in ChatGPT', href: CHATGPT_PLUGIN_URL },
+        body: 'Or add a custom MCP server with OAuth and leave the client ID empty. Name the agent and approve the connection.',
         code: RELAY_EVENTS_MCP_URL,
       },
       {
