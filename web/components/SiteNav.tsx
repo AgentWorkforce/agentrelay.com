@@ -8,7 +8,6 @@ import { usePathname } from 'next/navigation';
 
 import s from './site-nav.module.css';
 import { RELAY_MARK_PATHS } from '../lib/relay-mark';
-import { AGENT_MENU_ITEMS, AgentsMenu } from './AgentsMenu';
 
 export function LogoIcon() {
   return (
@@ -91,12 +90,7 @@ export function SiteNav({
   function links(mobile: boolean) {
     return (
       <>
-        <a href="/#demo">How it works</a>
-        {!mobile && <AgentsMenu />}
         <Link href="/enterprise" aria-current={pathname === '/enterprise' ? 'page' : undefined}>Enterprise</Link>
-        {(!center || mobile) && (
-          <Link href="/case-studies" aria-current={pathname.startsWith('/case-studies') ? 'location' : undefined}>Customers</Link>
-        )}
         {(!mobile || !hideMobileDocsLink) && (
           <Link href="/docs" aria-current={pathname.startsWith('/docs') ? 'location' : undefined}>Docs</Link>
         )}
@@ -142,13 +136,6 @@ export function SiteNav({
             {mobileMenuContent}
             {links(true)}
             <a href="/login">Log in</a>
-            <div className={s.agents}>
-              {AGENT_MENU_ITEMS.map(item => (
-                <Link key={item.href} href={item.href}>
-                  <span>{item.mark}</span>{item.label}
-                </Link>
-              ))}
-            </div>
             <a href="https://github.com/agentworkforce/relay">GitHub</a>
           </div>
         )}

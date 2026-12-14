@@ -34,18 +34,16 @@
 .center { flex: 1; min-width: 0; max-width: 360px; }
 .links { gap: clamp(20px, 2.35vw, 44px); }
 .actions { gap: clamp(16px, 1.8vw, 32px); }
-.links > a, .login, .nav .links button {
+.links > a, .login {
   display: inline-flex;
   align-items: center;
   color: var(--nav-muted);
   min-height: 44px;
   transition: color .2s;
 }
-.nav .links button { font: inherit; padding: 0; text-transform: none; letter-spacing: inherit; }
-.links button svg { margin-top: 1px; }
 .links > a[aria-current] { color: var(--primary); }
 @media (hover: hover) and (pointer: fine) {
-  .links > a:hover, .login:hover, .nav .links button:hover, .mobile a:hover { color: var(--primary); }
+  .links > a:hover, .login:hover, .mobile a:hover { color: var(--primary); }
 }
 .actions a[href^="https://github.com/"] {
   background: none;
@@ -108,10 +106,7 @@
     box-shadow: 0 22px 55px rgb(0 0 0 / 40%);
     border-radius: 0 0 20px 20px;
   }
-  .mobile > a, .agents a { display: flex; align-items: center; gap: 10px; min-height: 44px; }
-  .agents { display: grid; grid-template-columns: 1fr 1fr; padding-block: 10px; margin-block: 8px; border-block: 1px solid var(--line); }
-  .agents a:first-child { grid-column: 1 / -1; }
-  .agents span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; background: white; color: #071125; }
+  .mobile > a { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 }
 @media (max-width: 520px) {
   .header .nav { gap: 6px; }

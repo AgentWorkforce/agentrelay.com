@@ -21,9 +21,8 @@ test('visitors can copy the local setup command and return to the homepage', asy
 });
 
 test('demo illustrates coordination and per-session control without connecting live agents', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('link', { name: 'How it works' }).click();
-  await expect(page).toHaveURL(/#demo$/);
+  await page.goto('/#demo');
+  await expect(page.locator('#demo')).toBeInViewport();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Full observability into your team of agents.');
   const history = page.getByRole('region', { name: 'Example session excerpts' });
   await expect(history).toContainText('Mia');
@@ -146,22 +145,20 @@ test('the desktop CTA starts the selected build once and offers a manual retry',
   expect(downloads).toHaveLength(1);
 });
 
-test('the Agents menu restores focus and reopens after Escape', async ({ page }) => {
+test('desktop and mobile keep agent and customer links in the footer', async ({ page }) => {
   await page.goto('/');
-  const trigger = page.getByRole('button', { name: 'Agents', exact: true });
-  await trigger.hover();
-  const menu = page.getByRole('navigation', { name: 'Main' });
-  const coding = menu.getByRole('link', { name: /Coding agents/ });
-  await coding.focus();
-  await page.mouse.move(5, 450);
-  await expect(coding).toBeFocused();
-  await expect(coding).toBeVisible();
-  await trigger.hover();
-  await page.keyboard.press('Escape');
-  await expect(trigger).toBeFocused();
-  await expect(coding).toBeHidden();
-  await trigger.click();
-  await expect(coding).toBeVisible();
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    if (width === 375) await nav.getByRole('button', { name: 'Open menu' }).click();
+    for (const name of ['Enterprise', 'Docs', 'Blog']) {
+      await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+    await expect(nav.getByText(/^(How it works|Customers|Agents|Coding agents)$/)).toHaveCount(0);
+    await expect(nav.locator('a[href^="/agents/"], a[href="/case-studies"], a[href="/#demo"]')).toHaveCount(0);
+    await expect(page.locator('footer a[href="/agents/muse"]')).toBeVisible();
+    await expect(page.locator('footer a[href="/case-studies"]')).toBeVisible();
+  }
 });
 
 test('chat setup offers a selectable prompt when clipboard access is denied', async ({ page }) => {
@@ -185,7 +182,7 @@ test('docs keeps navigation and search available at narrow desktop widths', asyn
   await page.goto('/docs');
   const nav = page.getByRole('navigation', { name: 'Main' });
   await expect(nav.getByRole('link', { name: 'Blog' })).toBeVisible();
-  await expect(nav.getByRole('link', { name: 'How it works' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Enterprise' })).toBeVisible();
   const search = nav.getByRole('button', { name: /Search docs/ });
   await search.click();
   await expect(page.getByRole('dialog')).toBeVisible();
