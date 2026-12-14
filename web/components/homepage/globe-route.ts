@@ -24,7 +24,7 @@ export const cities = [
 ];
 
 export function citySequence(step: number) {
-  return [0, 1, 2].map(offset => cities[(step + offset) % cities.length]);
+  return [-1, 0, 1].map(offset => cities[(step + offset + cities.length) % cities.length]);
 }
 
 const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -46,20 +46,20 @@ export type Framing = { width: number; height: number; span: number; baseline: n
 // Fit A→B, then B→C, to the measured card spacing. B stays on the baseline
 // throughout the turn. The same orthonormal axes project the pins and sample
 // the NASA texture, so a pin cannot slide over the underlying geography.
-export function globeView(step: number, travel: number, { width, height, span, baseline }: Framing) {
+export function globeView(step: number, pan: number, { width, height, span, baseline }: Framing) {
   const [a, b, c] = citySequence(step).map(city => city.point);
   const from = span / Math.hypot(...combine(b, 1, a, -1));
   const to = span / Math.hypot(...combine(c, 1, b, -1));
-  const radius = from + (to - from) * travel;
+  const radius = from + (to - from) * pan;
   const horizon = height * .28;
   const incoming = unit(cross(a, b));
   const outgoing = unit(cross(b, c));
-  const north = unit(combine(incoming, 1 - travel, outgoing, travel));
+  const north = unit(combine(incoming, 1 - pan, outgoing, pan));
   const east = cross(north, b);
 
   // First carry B from right to left, then tilt the globe to place it
   // below the horizon. Neither angle depends on the animation clock.
-  const sin = (.5 - travel) * span / radius;
+  const sin = (.5 - pan) * span / radius;
   const cos = Math.sqrt(1 - sin * sin);
   const right = combine(east, cos, b, sin);
   const middle = combine(b, cos, east, -sin);
@@ -69,12 +69,61 @@ export function globeView(step: number, travel: number, { width, height, span, b
 
   return {
     radius, horizon, axes: [...right, ...up, ...front],
-    project(point: Vec) {
+    project(point: Vec, altitude = 0) {
       return {
-        x: width / 2 + radius * dot(point, right),
-        y: horizon + radius * (1 - dot(point, up)),
+        x: width / 2 + (radius + altitude) * dot(point, right),
+        y: horizon + radius - (radius + altitude) * dot(point, up),
         depth: dot(point, front),
       };
     },
+  };
+}
+
+// Spherical interpolation follows the short great-circle route, even
+// from Tokyo across the date line. The flight rises above the surface
+// along the local vertical and touches down at the exact city coordinates.
+function flightArc(from: Vec, to: Vec, height: number) {
+  const angle = Math.acos(dot(from, to));
+  const scale = 1 / Math.sin(angle);
+  return (t: number, view: ReturnType<typeof globeView>) => {
+    const point = combine(
+      from, Math.sin((1 - t) * angle) * scale,
+      to, Math.sin(t * angle) * scale,
+    );
+    return view.project(point, height * Math.sin(t * Math.PI));
+  };
+}
+
+export function projectedFlight(step: number, pan: number, distance: number, frame: Framing) {
+  const view = globeView(step, pan, frame);
+  const points = citySequence(step).map(city => city.point);
+  const [a, b, c] = points;
+  const lift = frame.height * .14;
+  const flight = flightArc(b, c, lift);
+
+  // Only draw the visible side of the globe. Each stroke and the envelope
+  // sample the same lifted route with the current camera, in CSS pixels.
+  function path(arc: ReturnType<typeof flightArc>, start = 0, end = 1, samples = 64) {
+    let d = '';
+    let pen = 'M';
+    for (let i = 0; i <= samples; i++) {
+      const { x, y, depth } = arc(start + (end - start) * i / samples, view);
+      if (depth <= 0) {
+        pen = 'M';
+        continue;
+      }
+      d += pen + x.toFixed(2) + ' ' + y.toFixed(2);
+      pen = 'L';
+    }
+    return d;
+  }
+
+  return {
+    view,
+    pins: points.map(point => view.project(point)),
+    previous: step > 0 && pan < 1 ? path(flightArc(a, b, lift)) : '',
+    route: path(flight),
+    trail: path(flight, Math.max(0, distance - .14), distance, 12),
+    packet: flight(distance, view),
   };
 }

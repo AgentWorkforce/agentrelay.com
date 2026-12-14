@@ -1,18 +1,20 @@
-const arrival = 1800;
-const handoff = 4400;
-export const exchangeDuration = 6700;
+export const arrival = 3400;
+export const exchangeDuration = 6800;
 
-export function exchangeFrame(elapsed: number) {
-  const waiting = elapsed < arrival;
-  const returning = elapsed >= handoff;
-  const fraction = returning
-    ? (elapsed - handoff) / (exchangeDuration - handoff)
-    : elapsed / arrival;
-  const t = Math.max(0, Math.min(1, fraction));
-  const progress = t * t * (3 - 2 * t);
+function ease(t: number) {
+  const x = Math.max(0, Math.min(1, t));
+  return x * x * (3 - 2 * x);
+}
 
-  // The flight path is M0 100 Q50 -100 100 100. The reply carries the
-  // receiving city directly below it into place for the next exchange.
-  const x = returning ? 1 - progress : progress;
-  return { x, y: (1 - 2 * x) ** 2, travel: returning ? progress : 0, waiting };
+export function exchangeFrame(elapsed: number, step: number) {
+  const t = elapsed / arrival;
+  // Lead the envelope into the next region, then let it fly across the
+  // terrain and land. Both stop completely for the reading interval.
+  const pan = .76 * ease(t / .52) + .24 * ease(t);
+  const first = step === 0;
+  return {
+    pan: first ? .82 + .18 * ease(t) : pan,
+    distance: first ? ease(t) : ease(t * (.45 + .55 * t)),
+    waiting: t < 1,
+  };
 }

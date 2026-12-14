@@ -1,4 +1,5 @@
-import { citySequence, globeView, type Framing } from './globe-route';
+import { exchangeFrame } from './exchange-frame';
+import { projectedFlight, type Framing } from './globe-route';
 
 // NASA Earth Observatory / Joshua Stevens, Suomi NPP VIIRS, Black Marble 2016.
 // The global 3 km JPEG is served locally as a 6144px WebP.
@@ -50,7 +51,7 @@ void main() {
 
 /** The poster stays visible until the first successful draw, including on
  * devices that block WebGL or lose the graphics context. */
-export function createGlobe(canvas: HTMLCanvasElement, network: HTMLDivElement, pins: SVGSVGElement) {
+export function createGlobe(canvas: HTMLCanvasElement, network: HTMLDivElement, map: SVGSVGElement) {
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false, premultipliedAlpha: false });
   if (!gl) return;
 
@@ -79,12 +80,19 @@ export function createGlobe(canvas: HTMLCanvasElement, network: HTMLDivElement, 
   const image = new Image();
   let framing: Framing;
   let step = 0;
-  let travel = 0;
+  let flight = exchangeFrame(0, step);
+  const leaders = map.querySelector<SVGPathElement>('[data-leaders]')!;
+  const previous = map.querySelector<SVGPathElement>('[data-previous]')!;
+  const route = map.querySelector<SVGPathElement>('[data-route]')!;
+  const trail = map.querySelector<SVGPathElement>('[data-trail]')!;
+  const packet = map.querySelector<SVGGElement>('[data-packet]')!;
   let ready = false;
 
   const paint = () => {
     if (!ready || !framing?.span || !canvas.width || !canvas.height) return;
-    const view = globeView(step, travel, framing);
+    const { pan, distance } = flight;
+    const paths = projectedFlight(step, pan, distance, framing);
+    const { view } = paths;
     const scale = canvas.height / framing.height;
     gl.uniformMatrix3fv(axes, false, view.axes);
     gl.uniform1f(radius, view.radius * scale);
@@ -95,16 +103,35 @@ export function createGlobe(canvas: HTMLCanvasElement, network: HTMLDivElement, 
       canvas.dataset.ready = 'true';
     }
 
-    // Fade the outer labels before they reach the credit or the viewport edge.
-    const fades = [Math.max(0, 1 - travel * 8), 1, Math.max(0, 1 - (1 - travel) * 8)];
-    citySequence(step).forEach(({ point }, index) => {
-      const pin = pins.children[index] as SVGGElement;
-      const { x, y, depth } = view.project(point);
-      pin.style.opacity = depth > 0 ? String(fades[index]) : '0';
+    previous.setAttribute('d', paths.previous);
+    previous.style.opacity = String(.88 * (1 - pan));
+    route.setAttribute('d', paths.route);
+    route.style.opacity = String(.88 * pan);
+    trail.setAttribute('d', paths.trail);
+    packet.setAttribute('transform', `translate(${paths.packet.x} ${paths.packet.y})`);
+    const visible = Math.min(1, distance * 32, (1 - distance) * 32);
+    packet.style.opacity = trail.style.opacity = String(visible);
+
+    // As the agent pair comes into frame, connect each card to its pin.
+    // The top of each leader starts behind the card.
+    const { width, height, span } = framing;
+    const [, source, destination] = paths.pins;
+    const left = (width - span) / 2;
+    const right = left + span;
+    leaders.setAttribute('d', `M${left} ${height * .24} Q${left} ${height * .56} ${source.x} ${source.y} ` +
+      `M${right} ${height * .24} Q${right} ${height * .56} ${destination.x} ${destination.y}`);
+    leaders.style.opacity = String(Math.max(0, (pan - .84) / .16));
+
+    const fades = [Math.max(0, 1 - pan * 4), 1, pan];
+    map.querySelectorAll<SVGGElement>('[data-city]').forEach((pin, i) => {
+      const { x, y, depth } = paths.pins[i];
+      // A label needs more clearance than the endpoint itself.
+      const edge = Math.min(x, width - x, height - y - 22);
+      const label = pin.querySelector('text')!;
+      label.style.opacity = String(Math.max(0, Math.min(1, (edge - 32) / 26)));
+      pin.style.opacity = depth > 0 ? String(fades[i]) : '0';
       pin.setAttribute('transform', `translate(${x} ${y})`);
     });
-    // Disconnect the callouts while the ground is moving beneath them.
-    network.style.setProperty('--attached', String(Math.max(0, 1 - Math.min(travel, 1 - travel) * 48)));
   };
 
   const resize = new ResizeObserver(() => {
@@ -121,7 +148,6 @@ export function createGlobe(canvas: HTMLCanvasElement, network: HTMLDivElement, 
   const fallback = () => {
     ready = false;
     delete canvas.dataset.ready;
-    network.style.removeProperty('--attached');
   };
   canvas.addEventListener('webglcontextlost', fallback);
   resize.observe(canvas);
@@ -145,10 +171,9 @@ export function createGlobe(canvas: HTMLCanvasElement, network: HTMLDivElement, 
   image.src = nightMap;
 
   return {
-    draw(nextStep: number, nextTravel: number) {
-      if (nextStep === step && nextTravel === travel) return;
+    draw(nextStep: number, nextFlight: ReturnType<typeof exchangeFrame>) {
       step = nextStep;
-      travel = nextTravel;
+      flight = nextFlight;
       paint();
     },
     dispose() {

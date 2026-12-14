@@ -73,7 +73,7 @@
 
 .scene {
   position: relative;
-  height: clamp(292px, 22.7vw, 400px);
+  height: clamp(320px, 24vw, 416px);
   isolation: isolate;
 }
 .globe {
@@ -109,46 +109,45 @@
 .network {
   position: absolute;
   display: grid;
-  grid-template-rows: 7% 1fr auto;
+  grid-template-rows: auto 1fr;
   grid-template-columns: 100%;
   width: min(53%, 880px);
-  top: 13%;
-  height: 57%;
+  top: 15%;
+  height: 55%;
   left: 50%;
   translate: -50% 0;
 }
-/* Share one row for the cards so both ends of the flight meet their
-   top edges even when a message wraps. */
-.flight {
-  position: relative;
-  grid-area: 2 / 1;
-}
-.route {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  stroke: #b6e1ffba;
-  stroke-width: 1;
-}
-.route path { vector-effect: non-scaling-stroke; }
-.pins {
+.map {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
   opacity: 0;
-  fill: #fff;
+  fill: white;
+  mask-image: linear-gradient(black 83%, transparent 96%);
 }
-.globe[data-ready] ~ .pins { opacity: 1; }
-.pins g { opacity: 0; }
-.pins circle {
+.globe[data-ready] ~ .map { opacity: 1; }
+.leaders {
+  fill: none;
+  stroke: #c6e1fc88;
+  stroke-width: 1;
+}
+.route, .trail {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke: #a2d7ff;
+  stroke-width: 1.35;
+}
+.trail { stroke: white; stroke-width: 2.2; }
+.pin { opacity: 0; }
+.pin circle {
   stroke: #96caff66;
   stroke-width: 9;
   paint-order: stroke;
 }
-.pins text {
+.pin text {
   fill: #d2e6fc;
   font-size: .78rem;
   font-weight: 500;
@@ -158,35 +157,15 @@
   paint-order: stroke;
 }
 .packet {
-  opacity: 0;
-  display: grid;
-  place-items: center;
-  position: absolute;
-  width: 23px;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
   color: #09173a;
-  background: #f7fbff;
-  pointer-events: none;
+  fill: #f7fbff;
 }
-.hub {
-  position: absolute;
-  top: 7%;
-  left: 50%;
-  translate: -50% -50%;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at top, #214780, #081831 82%);
-  border: 1px solid #b9deff99;
-  box-shadow: 0 0 0 5px #85c3ff12, inset 0 1px #ffffff20;
+.packet circle {
+  stroke: #07152f;
+  stroke-width: 1.5;
 }
-.hub svg { width: 54%; height: auto; color: #c9ecff; }
 .question, .answer {
-  grid-area: 3 / 1;
+  grid-area: 1 / 1;
   width: 0;
   display: flex;
   justify-content: center;
@@ -195,7 +174,6 @@
 .message {
   position: relative;
   flex: none;
-  margin-bottom: 29px;
   width: 286px;
   padding: 16px 20px 18px;
   color: #edf4ff;
@@ -209,16 +187,6 @@
   box-shadow: 0 12px 25px #0006, inset 0 1px #ffffff12;
 }
 .answer .message { border-radius: var(--r-md-in); }
-.message::after {
-  opacity: var(--attached, 0);
-  position: absolute;
-  content: '';
-  top: 100%;
-  height: 24px;
-  left: 50%;
-  width: 1px;
-  background: #c8e5ffb8;
-}
 .agent, .agent label {
   display: flex;
   align-items: center;
@@ -332,17 +300,15 @@
   .content > p { font-size: 1.05rem; max-width: 25em; margin-top: 19px; }
   .actions { margin-top: 25px; gap: 10px; }
   .book { min-height: 50px; gap: 7px; padding-inline: 15px; font-size: .91rem; }
-  .scene { height: 302px; }
-  .network { width: 50%; height: 62%; top: 10%; }
-  .message { width: 45vw; max-width: 235px; min-width: 0; font-size: .85rem; padding: 12px; margin-bottom: 22px; }
+  .scene { height: 320px; }
+  .network { width: 50%; height: 60%; top: 12%; }
+  .message { width: 45vw; max-width: 235px; min-width: 0; font-size: .85rem; padding: 12px; }
   .agent { margin-bottom: 8px; }
   .agent label { gap: 4px; }
-  .hub { width: 36px; }
-  .packet { width: 19px; }
+  .packet circle { r: 11; }
   .agent label svg:first-child { height: 17px; width: 17px; }
   .agent > span { display: none; }
   .message code { font-size: .9em; }
-  .message::after { height: 18px; }
 }
 @media (max-width: 480px) {
   .message { min-height: 97px; text-wrap: balance; }

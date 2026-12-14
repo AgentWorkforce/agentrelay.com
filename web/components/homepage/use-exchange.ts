@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-import { exchangeFrame, exchangeDuration } from './exchange-frame';
+import { arrival, exchangeDuration, exchangeFrame } from './exchange-frame';
 import { createGlobe } from './globe-renderer';
 
 function prefersMotion() {
@@ -15,8 +15,7 @@ function subscribeMotion(update: () => void) {
 export function useExchange() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const network = useRef<HTMLDivElement>(null);
-  const pins = useRef<SVGSVGElement>(null);
-  const packet = useRef<HTMLSpanElement>(null);
+  const map = useRef<SVGSVGElement>(null);
   const globe = useRef<ReturnType<typeof createGlobe>>(undefined);
   const elapsed = useRef(0);
   const [step, setStep] = useState(0);
@@ -32,21 +31,16 @@ export function useExchange() {
 
   useEffect(() => {
     const node = canvas.current!;
-    const message = packet.current!;
     let frame = 0;
     let previous = 0;
     let visible = false;
     let inTransit: boolean | undefined;
-    let lastX: number | undefined;
 
     function paint() {
-      const { x, y, travel, waiting } = exchangeFrame(elapsed.current);
-      if (x === lastX && waiting === inTransit) return;
-      lastX = x;
-      globe.current?.draw(step, travel);
-      message.style.left = x * 100 + '%';
-      message.style.top = y * 100 + '%';
-      message.style.opacity = String(Math.min(1, x * 12, (1 - x) * 12));
+      const flight = exchangeFrame(elapsed.current, step);
+      const { waiting } = flight;
+      if (!waiting && inTransit === false) return;
+      globe.current?.draw(step, flight);
       if (waiting !== inTransit) {
         inTransit = waiting;
         setSending(waiting);
@@ -54,7 +48,7 @@ export function useExchange() {
     }
 
     function tick(now: number) {
-      if (previous && now - previous < 1000 / 30 - 1) {
+      if (previous && now - previous < 1000 / 60 - 1) {
         frame = requestAnimationFrame(tick);
         return;
       }
@@ -74,12 +68,11 @@ export function useExchange() {
       cancelAnimationFrame(frame);
       previous = 0;
       if (!playing) {
-        if (!elapsed.current) globe.current?.draw(step, 0);
-        message.style.opacity = '0';
+        globe.current?.draw(step, exchangeFrame(elapsed.current, step));
         return;
       }
       if (!visible || document.hidden) return;
-      globe.current ??= createGlobe(node, network.current!, pins.current!);
+      globe.current ??= createGlobe(node, network.current!, map.current!);
       frame = requestAnimationFrame(tick);
     }
     const observer = new IntersectionObserver(([entry]) => {
@@ -96,10 +89,10 @@ export function useExchange() {
   }, [playing, step]);
 
   function next() {
-    elapsed.current = 0;
+    elapsed.current = playing ? 0 : arrival;
     setSending(playing);
     setStep(value => value + 1);
   }
 
-  return { canvas, network, pins, packet, step, sending: playing && sending, next, playing, setPlaying: setOverride };
+  return { canvas, network, map, step, sending: playing && sending, next, playing, setPlaying: setOverride };
 }

@@ -5,7 +5,6 @@ import { ChevronDown, Mail, Pause, Play, SkipForward } from 'lucide-react';
 
 import { ClaudeLogo } from '../AgentToolLogos';
 import { Codex, Cursor, OpenCode } from '../brand-icons';
-import { LogoIcon } from '../SiteNav';
 import { citySequence } from './globe-route';
 import { useExchange } from './use-exchange';
 import s from './home-hero.module.css';
@@ -46,7 +45,7 @@ function ToolPicker({ index, onChange, team, label }: {
 }
 
 export function AgentExchange() {
-  const { canvas, network, pins, packet, step, sending, next, playing, setPlaying } = useExchange();
+  const { canvas, network, map, step, sending, next, playing, setPlaying } = useExchange();
   const [custom, setCustom] = useState<{ sender: number; recipient: number }>();
   const sender = custom?.sender ?? step % agents.length;
   const recipient = custom?.recipient ?? (step + 1) % agents.length;
@@ -68,22 +67,23 @@ export function AgentExchange() {
     <div className={s.scene} role="group" aria-label="Example exchange between two agents">
       <canvas className={s.globe} ref={canvas} aria-hidden="true" />
       <img src="/img/relay-earth.webp" fetchPriority="high" alt="" width="2172" height="724" />
-      <svg className={s.pins} ref={pins} aria-hidden="true">
+      <svg className={s.map} ref={map} aria-hidden="true">
+        <path className={s.leaders} data-leaders="" />
+        <path data-previous="" className={s.route} />
+        <path data-route="" className={s.route} />
+        <path data-trail="" className={s.trail} />
         {citySequence(step).map(({ name }) => (
-          <g key={name}>
+          <g className={s.pin} key={name} data-city={name}>
             <circle r="5" />
             <text y="28" textAnchor="middle">{name}</text>
           </g>
         ))}
+        <g data-packet="" className={s.packet}>
+          <circle r="12" />
+          <Mail x="-7" y="-7" size={14} strokeWidth={2.25} />
+        </g>
       </svg>
       <div className={s.network} ref={network} onFocus={() => setPlaying(false)}>
-        <div className={s.flight} aria-hidden="true">
-          <svg className={s.route} viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
-            <path d="M0 100 Q50 -100 100 100" />
-          </svg>
-          <span ref={packet} className={s.packet}><Mail size={13} strokeWidth={2.25} /></span>
-        </div>
-        <span className={s.hub} aria-hidden="true"><LogoIcon /></span>
         <div className={s.question}>
           <div className={s.message}>
             <ToolPicker index={sender} onChange={value => choose({ sender: value, recipient })} team={handoffs[sender].team} label="Sending agent" />
