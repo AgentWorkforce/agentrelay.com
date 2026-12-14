@@ -4,6 +4,15 @@ import { arrival, exchangeDuration, exchangeFrame } from '../../components/homep
 import { cities, citySequence, projectedFlight } from '../../components/homepage/globe-route';
 
 describe('homepage globe', () => {
+  it('loops through the seven cities with each receiver sending the next message', () => {
+    expect(cities.map(city => city.name)).toEqual([
+      'San Francisco', 'Austin', 'Boston', 'London', 'Oslo', 'Beijing', 'Seattle',
+    ]);
+    for (let step = 0; step < cities.length; step++) {
+      expect(citySequence(step)[2]).toBe(citySequence(step + 1)[1]);
+    }
+  });
+
   it('turns during the flight and holds completely still once the reply appears', () => {
     for (const step of [0, 1]) {
       const start = exchangeFrame(0, step);
@@ -32,6 +41,9 @@ describe('homepage globe', () => {
         const launch = projectedFlight(step, start.pan, start.distance, frame);
         const mid = projectedFlight(step, .9, .5, frame);
         const landed = projectedFlight(step, 1, 1, frame);
+        const apex = projectedFlight(step, 1, .5, frame);
+        expect(apex.packet.y).toBeGreaterThan(apex.view.horizon + 15);
+        expect(apex.packet.y).toBeLessThan(baseline - 20);
 
         expect(launch.packet.x).toBeCloseTo(launch.pins[1].x);
         expect(launch.packet.y).toBeCloseTo(launch.pins[1].y);
