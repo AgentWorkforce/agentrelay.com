@@ -23,7 +23,7 @@ test('visitors can copy the local setup command and return to the homepage', asy
 test('demo illustrates coordination and per-session control without connecting live agents', async ({ page }) => {
   await page.goto('/#demo');
   await expect(page.locator('#demo')).toBeInViewport();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Full observability into your team of agents.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Share agent sessions with your team.');
   const history = page.getByRole('region', { name: 'Example session excerpts' });
   await expect(history).toContainText('Mia');
   await page.getByRole('button', { name: 'What changed?' }).click();

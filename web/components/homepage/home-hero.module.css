@@ -22,7 +22,7 @@
 
 .content { position: relative; z-index: 1; padding-inline: 16px; text-align: center; }
 .content h1 {
-  font: 565 clamp(3rem, 6.15vw, 7rem)/1.045 var(--font-heading), sans-serif;
+  font: 565 clamp(4rem, 6.15vw, 7rem)/1.045 var(--font-heading), sans-serif;
   letter-spacing: -.065em;
   word-spacing: .025em;
   color: #fff;
@@ -297,7 +297,7 @@
 
 @media (max-width: 720px) {
   .hero { padding-top: 110px; }
-  .content h1 { font-size: min(7.25vw, 3.9rem); line-height: 1.1; }
+  .content h1 { font-size: min(8.65vw, 3.9rem); line-height: 1.1; }
   .content > p { font-size: 1.05rem; max-width: 25em; margin-top: 19px; }
   .actions { margin-top: 25px; gap: 10px; }
   .book { min-height: 50px; gap: 7px; padding-inline: 15px; font-size: .91rem; }

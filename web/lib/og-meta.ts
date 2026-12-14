@@ -47,8 +47,8 @@ export function ogImage(path: string, alt: string): OgImage {
 }
 
 // Version the URLs when the artwork changes. Social crawlers cache image bytes separately.
-export const HOME_OG_ALT = 'Agent Relay. Full observability into your team of agents.';
-export const HOME_OG_IMAGE_PATH = '/og/agent-relay-home-observability.png';
+export const HOME_OG_ALT = 'Agent Relay. Share agent sessions with your team.';
+export const HOME_OG_IMAGE_PATH = '/og/agent-relay-home-context.png';
 export const DEFAULT_OG_ALT = HOME_OG_ALT;
 export const FLOWS_OG_ALT = 'Agent Relay Flows — a TypeScript script that runs agents and checks their work';
 export const FLOWS_OG_IMAGE_PATH = '/og/agent-relay-flows-v20260913.png';
