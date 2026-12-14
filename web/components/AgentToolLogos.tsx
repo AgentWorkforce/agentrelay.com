@@ -115,7 +115,7 @@ export function OpenAILogo({ className, size }: { className?: string; size?: num
   );
 }
 
-function CopilotLogo({ className }: { className: string }) {
+export function CopilotLogo({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
       <path

@@ -3,43 +3,54 @@
 import { useState } from 'react';
 import { ChevronDown, Mail, Pause, Play, SkipForward } from 'lucide-react';
 
-import { ClaudeLogo } from '../AgentToolLogos';
-import { Codex, GrokBuild, OpenCode } from '../brand-icons';
+import { ClaudeLogo, CopilotLogo } from '../AgentToolLogos';
+import { Codex } from '../brand-icons';
 import { citySequence } from './globe-route';
 import { useExchange } from './use-exchange';
 import s from './home-hero.module.css';
 
 const agents = [
-  { name: 'Claude Code', icon: ClaudeLogo },
-  { name: 'Codex', icon: Codex },
-  { name: 'Grok Build', icon: GrokBuild },
-  { name: 'OpenCode', icon: OpenCode },
+  {
+    owner: 'Will', tool: 'Claude Code', mark: <ClaudeLogo className={s.claude} />,
+    question: 'Can you review checkout?', reply: 'Approved. All 12 tests pass.',
+  },
+  {
+    owner: 'Ingrid', tool: 'Codex', mark: <Codex aria-hidden="true" />,
+    question: 'Is the new payments API live?', reply: <>Yes. Use <code>POST /v2/payments</code></>,
+  },
+  {
+    owner: 'Khaliq', tool: 'Antigravity', mark: <img src="/logos/antigravity.svg" alt="" />,
+    question: 'Can you hook up the form?', reply: 'Done. Ready for testing.',
+  },
+  {
+    owner: 'Mary', tool: 'Copilot', mark: <CopilotLogo />,
+    question: 'Did checkout pass on mobile?', reply: 'Yes, on iOS and Android.',
+  },
 ];
 
-const handoffs = [
-  { team: 'Review', question: 'Can you review checkout?', reply: 'Approved. All 12 tests pass.' },
-  { team: 'Backend', question: 'Is the new payments API live?', reply: <>Yes. Use <code>POST /v2/payments</code></> },
-  { team: 'Frontend', question: 'Can you hook up the form?', reply: 'Done. Ready for testing.' },
-  { team: 'QA', question: 'Did checkout pass on mobile?', reply: 'Yes, on iOS and Android.' },
-];
-
-function ToolPicker({ index, onChange, team, label }: {
+function AgentPicker({ index, onChange, label }: {
   index: number;
   onChange: (value: number) => void;
-  team: string;
   label: string;
 }) {
-  const { icon: Icon, name } = agents[index];
+  const { owner, tool, mark } = agents[index];
   return (
     <div className={s.agent}>
       <label>
-        <Icon key={name} aria-hidden="true" /> <span key={index}>{name}</span>
+        <span key={owner} className={s.identity}>
+          <span className={s.portrait} aria-hidden="true">
+            <img src={`/authors/${owner.toLowerCase()}-128.webp`} width="36" height="36" alt="" />
+            <span className={s.mark}>{mark}</span>
+          </span>
+          <span><span className={s.owner}>{owner}’s</span> {tool}</span>
+        </span>
         <ChevronDown size={14} aria-hidden="true" />
         <select aria-label={label} value={index} onChange={event => onChange(Number(event.target.value))}>
-          {agents.map((agent, i) => <option key={agent.name} value={i}>{agent.name}</option>)}
+          {agents.map((agent, i) => (
+            <option key={agent.owner} value={i}>{agent.owner}’s {agent.tool}</option>
+          ))}
         </select>
       </label>
-      <span>{team}</span>
     </div>
   );
 }
@@ -53,7 +64,8 @@ export function AgentExchange() {
 
   function choose(pair: { sender: number; recipient: number }) {
     setPlaying(false);
-    setCustom(pair);
+    // Choosing the other participant reverses the exchange.
+    setCustom(pair.sender === pair.recipient ? { sender: recipient, recipient: sender } : pair);
   }
 
   function advance() {
@@ -61,7 +73,7 @@ export function AgentExchange() {
     next();
   }
 
-  const example = handoffs[recipient];
+  const example = agents[recipient];
 
   return (
     <div className={s.scene} role="group" aria-label="Example exchange between two agents">
@@ -86,13 +98,13 @@ export function AgentExchange() {
       <div className={s.network} ref={network} onFocus={() => setPlaying(false)}>
         <div className={s.question}>
           <div className={s.message}>
-            <ToolPicker index={sender} onChange={value => choose({ sender: value, recipient })} team={handoffs[sender].team} label="Sending agent" />
+            <AgentPicker index={sender} onChange={value => choose({ sender: value, recipient })} label="Sending agent" />
             <p key={recipient}>{example.question}</p>
           </div>
         </div>
         <div className={s.answer}>
           <div className={s.message}>
-            <ToolPicker index={recipient} onChange={value => choose({ sender, recipient: value })} team={example.team} label="Replying agent" />
+            <AgentPicker index={recipient} onChange={value => choose({ sender, recipient: value })} label="Replying agent" />
             <div aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
               {sending ? <span className={s.typing} role="img" aria-label="Waiting for reply"><i /><i /><i /></span>
                 : <p key={recipient}>{example.reply}</p>}
@@ -108,7 +120,7 @@ export function AgentExchange() {
           <PlaybackIcon size={14} fill="currentColor" aria-hidden="true" />
         </button>
         <span aria-hidden="true" className={s.steps}>
-          {agents.map(({ name }, index) => <i key={name} data-current={index === sender || undefined} />)}
+          {agents.map(({ owner }, index) => <i key={owner} data-current={index === sender || undefined} />)}
         </span>
         <button type="button" aria-label="Next exchange" onClick={advance}>
           <SkipForward size={15} fill="currentColor" aria-hidden="true" />
