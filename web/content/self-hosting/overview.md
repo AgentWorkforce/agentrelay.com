@@ -72,24 +72,28 @@ umbrella).
 
 ## Licensing
 
-- **Free to self-host.** Any organization can run the self-hosted stack in its
-  own cloud account and change it for its own use. From release
-  `agent-relay-2026.11.2`, the install tooling in
-  [AgentWorkforce/infra](https://github.com/AgentWorkforce/infra) (Helm charts,
-  Terraform and scripts) is licensed under the [Functional Source
-  License](https://fsl.software) (FSL-1.1-ALv2): you can self-host and modify
-  it at any size, but you can't offer it as a competing hosted service, and
-  each release becomes Apache-2.0 two years after it ships. Earlier releases
-  stay Apache-2.0.
-- **Enterprise features need an Agent Relay Enterprise agreement** for
-  production use: single sign-on ([Okta and other OIDC
-  providers](/docs/self-hosting/okta-sso)), SCIM provisioning, audit logs, and
-  hard delete and retention controls.
-- **Agent Relay Enterprise also includes** desktop app builds signed for your
-  domain, supported releases with tested upgrades, and support with an SLA.
+- **Free tier.** The CLI, SDKs and MCP server remain Apache-2.0. Agent Relay
+  also offers a hosted free tier. Under BUSL-1.1, you can run the server
+  stack and install tooling for development, testing, staging or evaluation
+  at any scale. Internal production use is free for up to `<<SEAT_CAP_TBD>>`
+  active human members across your organization and its affiliates.
+- **Self-host license.** For more seats, other production use or a competing
+  offering at any scale (including a hosted or managed service for third
+  parties), contact [founders@agentrelay.com](mailto:founders@agentrelay.com)
+  for a commercial license.
+- **Enterprise.** You can develop and evaluate features in `ee/` for free.
+  Production use requires an Enterprise agreement. Enterprise covers
+  [single sign-on](/docs/self-hosting/okta-sso), SCIM provisioning, audit
+  logs, hard delete and retention controls, multi-team administration and
+  custom-domain build and release tooling. It includes desktop builds signed
+  for your domain, supported releases with tested upgrades and support with
+  an SLA.
 
-To talk about an Enterprise agreement, email
-[founders@agentrelay.com](mailto:founders@agentrelay.com).
+BUSL-1.1 applies from the first release of each affected component after
+the change. Each version converts to Apache-2.0 `<<CHANGE_YEARS_TBD>>` years
+after first availability or on the fourth anniversary of its first public
+distribution under BUSL-1.1, whichever comes first. Earlier releases keep
+their original licenses. Desktop and headless core remain FSL-1.1-ALv2.
 
 <!-- agent
 Before enabling an Enterprise feature (single sign-on, SCIM, audit logs, hard
