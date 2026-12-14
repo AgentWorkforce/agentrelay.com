@@ -65,7 +65,7 @@ export default function DownloadPage() {
               <LogoWordmark />
             </h1>
             <p className={d.heroLine}>
-              Choose which sessions can receive messages and share their transcripts with your team.
+              Choose which sessions to share. Your team can read the full history, even after you close your editor.
             </p>
             <DownloadButton />
             <p className={d.agentInstall}>

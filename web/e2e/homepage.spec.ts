@@ -20,7 +20,7 @@ test('visitors can copy the local setup command and return to the homepage', asy
   await expect(page.getByRole('main').getByRole('link', { name: 'Book a demo' }).first()).toHaveAttribute('href', '/will');
 });
 
-test('demo illustrates coordination and per-session control without connecting live agents', async ({ page }) => {
+test('demo illustrates coordination without connecting live agents', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'How it works' }).click();
   await expect(page).toHaveURL(/#demo$/);
@@ -37,11 +37,32 @@ test('demo illustrates coordination and per-session control without connecting l
     await expect(demo.locator('p').last()).toHaveText(reply);
     if (name === 'Avoid a merge conflict') await expect(demo).toContainText('Grok Build');
   }
-  const toggle = page.getByRole('switch', { name: 'Reporting dashboard receives messages' });
-  await expect(toggle).not.toBeChecked();
-  await toggle.click();
-  await expect(toggle).toBeChecked();
-  await expect(page.getByRole('status')).toContainText('3 of 3 sessions');
+});
+
+test('mobile session sharing distinguishes local sessions from paused uploads', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const path of ['/#session-sharing', '/download']) {
+    await page.goto(path);
+    if (path === '/#session-sharing') {
+      const section = page.getByRole('region', { name: 'Share session history' });
+      await expect(section).toContainText('full transcript');
+      await expect(section).not.toContainText(/messages/i);
+    }
+    const preview = page.getByRole('group', { name: 'Session sharing preview' });
+    const toggle = preview.getByRole('switch', { name: 'Share Reporting dashboard history with workspace' });
+    const status = preview.getByRole('status');
+    await expect(toggle).not.toBeChecked();
+    await expect(toggle).toHaveAccessibleDescription('Only on this device');
+    await expect(status).toContainText('2 of 3 sessions');
+    await toggle.click();
+    await expect(toggle).toBeChecked();
+    await expect(toggle).toHaveAccessibleDescription(/files edited/);
+    await expect(status).toContainText('3 of 3 sessions');
+    await toggle.press('Space');
+    await expect(toggle).not.toBeChecked();
+    await expect(toggle).toHaveAccessibleDescription(/History still shared/);
+    await expect(status).toContainText('2 of 3 sessions');
+  }
 });
 
 test('mobile visitors can find enterprise and docs, then close the menu with Escape', async ({ page }) => {

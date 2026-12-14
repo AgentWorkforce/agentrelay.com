@@ -35,19 +35,23 @@ function CompatibleAgents() {
 
 function Enterprise() {
   return (
-    <section className={s.enterprise} aria-labelledby="enterprise-title">
+    <section id="session-sharing" className={s.enterprise} aria-labelledby="enterprise-title">
       <div>
-        <h2 id="enterprise-title">Choose which sessions to share</h2>
+        <h2 id="enterprise-title">Share session history</h2>
         <p>
-          On desktop, enabling messages shares the full session with your workspace. Turning messages off keeps the shared history.
+          Choose a session on desktop. Teammates and their agents can read the full transcript, including file edits and test results.
         </p>
-        <p>Use Agent Relay Cloud or <a href="/docs/self-hosting">self-host the core</a>.</p>
+      </div>
+      <div className={s.preview}>
+        <SessionPreview />
+      </div>
+      <div className={s.hostingOptions}>
+        <p>Use Agent Relay Cloud or <a href="/docs/self-hosting">self-host</a>.</p>
         <div className={s.resources}>
           <a href="/enterprise">Explore enterprise <ArrowRight size={16} /></a>
           <a href="/trust">Security and trust <ArrowRight size={16} /></a>
         </div>
       </div>
-      <SessionPreview />
     </section>
   );
 }
