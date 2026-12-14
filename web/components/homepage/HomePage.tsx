@@ -40,7 +40,7 @@ function SessionSharing() {
       <div>
         <h2 id="sharing-title">Choose which sessions to share</h2>
         <p>
-          Choose a session in Desktop to share its full history with your workspace. Teammates can search the transcript and read the decisions behind the code.
+          In Desktop, share a session’s full history with your workspace. A teammate can search the transcript, see which approaches failed, and continue without repeating the investigation.
         </p>
         <p>The same switch enables messages. Turning it off leaves previously shared history visible.</p>
         <div className={s.resources}>

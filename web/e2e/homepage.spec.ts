@@ -24,12 +24,12 @@ test('demo illustrates coordination and per-session control without connecting l
   await page.goto('/');
   await page.getByRole('link', { name: 'How it works' }).click();
   await expect(page).toHaveURL(/#demo$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Share agent sessions with your team.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Full observability into your team of agents.');
   const history = page.getByRole('region', { name: 'Example session excerpts' });
   await expect(history).toContainText('Mia');
-  await page.getByRole('button', { name: 'Trace the fix' }).click();
+  await page.getByRole('button', { name: 'What changed?' }).click();
   await expect(history).toContainText('Jon · Codex');
-  await page.getByRole('button', { name: 'Pick up testing' }).click();
+  await page.getByRole('button', { name: 'What did QA verify?' }).click();
   await expect(history).toContainText('Verified on iOS and Android');
   for (const [name, reply] of [
     ['Review a pull request', 'Two clicks, one order.'],

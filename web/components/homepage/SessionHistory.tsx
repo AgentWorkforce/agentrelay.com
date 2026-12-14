@@ -9,7 +9,7 @@ import s from './relay-demo.module.css';
 
 const stages = [
   {
-    title: 'Find the bug', icon: FileSearch, owner: 'Mia', tool: 'Claude Code', mark: ClaudeLogo,
+    title: 'What went wrong?', icon: FileSearch, owner: 'Mia', tool: 'Claude Code', mark: ClaudeLogo,
     entries: [
       ['09:12', 'Reproduced the duplicate charge by double-clicking Pay on a slow connection.'],
       ['09:18', 'Disabling the button stops the second click. A network retry still creates a second order.'],
@@ -17,7 +17,7 @@ const stages = [
     ],
   },
   {
-    title: 'Trace the fix', icon: GitBranch, owner: 'Jon', tool: 'Codex', mark: Codex,
+    title: 'What changed?', icon: GitBranch, owner: 'Jon', tool: 'Codex', mark: Codex,
     entries: [
       ['10:05', 'Mia’s retry case fails because the client creates a fresh payment ID on each attempt.'],
       ['10:21', 'Changed the client to reuse the same ID for every retry of an order.'],
@@ -25,7 +25,7 @@ const stages = [
     ],
   },
   {
-    title: 'Pick up testing', icon: FlaskConical, owner: 'Sam', tool: 'Grok Build', mark: GrokBuild,
+    title: 'What did QA verify?', icon: FlaskConical, owner: 'Sam', tool: 'Grok Build', mark: GrokBuild,
     entries: [
       ['11:04', 'Started with Jon’s retry test and disconnected the phone just after tapping Pay.'],
       ['11:13', 'Reconnected and retried. Both requests used the same ID. Only one charge appeared.'],
@@ -41,10 +41,10 @@ export function SessionHistory() {
   return (
     <section id="demo" aria-labelledby="history-title" className={s.demo}>
       <div className={s.copy}>
-        <h2 id="history-title">Follow a fix across sessions</h2>
+        <h2 id="history-title">Trace a fix across shared sessions</h2>
         <p>
-          Shared sessions form your team’s internal agent trace lake. Search that history to see who found a bug,
-          what changed, and what still needs testing.
+          Shared sessions form your team’s internal agent trace lake. Search that history to see why a customer
+          got charged twice and how three teammates fixed it.
         </p>
         <div className={s.choices} role="group" aria-label="Explore shared checkout sessions">
           {stages.map(({ title, icon: Icon }, index) => (
