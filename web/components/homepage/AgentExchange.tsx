@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ChevronDown, Mail, Pause, Play, SkipForward } from 'lucide-react';
 
 import { ClaudeLogo } from '../AgentToolLogos';
-import { Codex, Cursor, OpenCode } from '../brand-icons';
+import { Codex, GrokBuild, OpenCode } from '../brand-icons';
 import { citySequence } from './globe-route';
 import { useExchange } from './use-exchange';
 import s from './home-hero.module.css';
@@ -12,7 +12,7 @@ import s from './home-hero.module.css';
 const agents = [
   { name: 'Claude Code', icon: ClaudeLogo },
   { name: 'Codex', icon: Codex },
-  { name: 'Cursor', icon: Cursor },
+  { name: 'Grok Build', icon: GrokBuild },
   { name: 'OpenCode', icon: OpenCode },
 ];
 

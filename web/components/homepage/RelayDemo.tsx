@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ArrowRight, FileCode2, GitPullRequest, MessagesSquare } from 'lucide-react';
 
 import { ClaudeLogo } from '../AgentToolLogos';
-import { Codex, Cursor } from '../brand-icons';
+import { Codex, GrokBuild } from '../brand-icons';
 import s from './relay-demo.module.css';
 
 const examples = [
@@ -28,8 +28,8 @@ const examples = [
     reply: 'The layout in Billing.tsx.',
     followUp: 'Can you import my PaymentForm?',
     result: 'Imported. No conflicts.',
-    agent: 'Cursor',
-    mark: Cursor,
+    agent: 'Grok Build',
+    mark: GrokBuild,
     session: 'billing@sam',
   },
   {

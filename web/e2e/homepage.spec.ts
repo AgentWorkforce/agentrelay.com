@@ -35,6 +35,7 @@ test('demo illustrates coordination and per-session control without connecting l
     const demo = page.getByRole('region', { name, exact: true });
     await expect(demo.locator('[aria-live="polite"]')).toHaveText(name + '. ' + reply);
     await expect(demo.locator('p').last()).toHaveText(reply);
+    if (name === 'Avoid a merge conflict') await expect(demo).toContainText('Grok Build');
   }
   const toggle = page.getByRole('switch', { name: 'Reporting dashboard receives messages' });
   await expect(toggle).not.toBeChecked();
@@ -221,6 +222,8 @@ test('link previews and agent signup are discoverable without JavaScript', async
   expect(response.ok()).toBeTruthy();
   const html = await response.text();
   const head = html.split('</head>')[0];
+  expect(head).toMatch(/property="og:description" content="[^"]*Grok Build/);
+  expect(head).toMatch(/name="twitter:description" content="[^"]*Grok Build/);
   const image = head.match(/property="og:image" content="([^"]+)"/)?.[1];
   expect(image).toMatch(/^https:\/\/agentrelay\.com\/og\/.+\.png$/);
   expect(head).toContain('name="twitter:image" content="' + image + '"');
@@ -250,6 +253,9 @@ test('one agent’s reply leads into the next exchange until paused', async ({ p
   await expect(sender).toHaveValue('1', { timeout: 15000 });
   await example.getByRole('button', { name: 'Pause exchanges' }).click();
   await expect(recipient).toHaveValue('2');
+  await expect(recipient.locator('option:checked')).toHaveText('Grok Build');
+  const logos = page.getByRole('region', { name: 'Compatible agents' });
+  await expect(logos.getByRole('listitem').filter({ hasText: 'Grok Build' })).toHaveCount(1);
   await expect(example).toContainText('Ready for testing.');
   await example.getByRole('button', { name: 'Next exchange' }).click();
   await expect(sender).toHaveValue('2');

@@ -12,7 +12,7 @@ export const AGENT_MENU_ITEMS = [
   {
     href: '/download',
     label: 'Coding agents',
-    detail: 'Claude Code, Codex, Cursor and more',
+    detail: 'Claude Code, Codex, Grok Build and more',
     mark: <CodingAgentsMark />,
   },
   ...CHAT_AGENTS.map((agent) => ({

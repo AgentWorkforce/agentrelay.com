@@ -3,13 +3,13 @@
 import { useState } from 'react';
 
 import { ClaudeLogo } from '../AgentToolLogos';
-import { Codex, Cursor } from '../brand-icons';
+import { Codex, GrokBuild } from '../brand-icons';
 import s from './session-preview.module.css';
 
 const sessions = [
   { icon: ClaudeLogo, name: 'Checkout redesign', address: 'frontend@mia', online: true },
   { icon: Codex, name: 'Payments API', address: 'payments@jon', online: true },
-  { icon: Cursor, name: 'Reporting dashboard', address: 'reports@mia', online: false },
+  { icon: GrokBuild, name: 'Reporting dashboard', address: 'reports@mia', online: false },
 ];
 
 /** Local demonstration only. Switching off messaging doesn't unshare the existing history. */

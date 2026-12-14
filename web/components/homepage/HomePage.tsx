@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react';
 
 import { CustomerStory } from '../CustomerStory';
 import { ClaudeLogo, OpenAILogo } from '../AgentToolLogos';
-import { Codex, Cursor, Grok, OpenCode } from '../brand-icons';
+import { Codex, GrokBuild, HermesAgent, OpenCode } from '../brand-icons';
 import { SiteNav } from '../SiteNav';
 import { SiteNavActions } from '../SiteNavActions';
 import { InvestorStrip } from '../InvestorStrip';
@@ -20,10 +20,10 @@ function CompatibleAgents() {
       <ul>
         <li><ClaudeLogo />Claude Code</li>
         <li><Codex aria-hidden="true" />Codex</li>
-        <li><Cursor aria-hidden="true" />Cursor</li>
+        <li><GrokBuild aria-hidden="true" />Grok Build</li>
         <li><OpenAILogo />ChatGPT</li>
         <li><OpenCode aria-hidden="true" />OpenCode</li>
-        <li><Grok aria-hidden="true" />Grok</li>
+        <li><HermesAgent aria-hidden="true" />Hermes</li>
       </ul>
       <p>
         Message your coding agents from <a href="/agents/muse">Muse</a>, <a href="/agents/grok-bot">Grok Bot</a>,{' '}

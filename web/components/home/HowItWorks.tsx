@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { ClaudeLogo } from '../AgentToolLogos';
-import { Codex, Cursor, Github, Grok, HermesAgent, OpenClawColor, OpenCode } from '../brand-icons';
+import { Codex, Github, GrokBuild, HermesAgent, OpenClawColor, OpenCode } from '../brand-icons';
 
 import { FadeIn } from '../FadeIn';
 import s from '../../app/landing.module.css';
@@ -22,8 +22,7 @@ const CLI_LOGOS: readonly LogoItem[] = [
   // against the chip on this dark band.
   { key: 'codex', label: 'Codex', node: <Codex size={ICON_SIZE} /> },
   { key: 'opencode', label: 'OpenCode', node: <OpenCode size={ICON_SIZE} /> },
-  { key: 'cursor', label: 'Cursor', node: <Cursor size={ICON_SIZE} /> },
-  { key: 'grok', label: 'Grok', node: <Grok size={ICON_SIZE} /> },
+  { key: 'grok', label: 'Grok Build', node: <GrokBuild size={ICON_SIZE} /> },
 ];
 
 /** Custom agents you build against the SDK and language bindings. */

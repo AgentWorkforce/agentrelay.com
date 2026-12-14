@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { ArrowDown, ArrowRight, ArrowUpRight, Cloud, Server } from 'lucide-react';
 
 import { ClaudeLogo } from '../../components/AgentToolLogos';
-import { Codex, Cursor } from '../../components/brand-icons';
+import { Codex, GrokBuild } from '../../components/brand-icons';
 import { CustomerStory } from '../../components/CustomerStory';
 import { SiteNavActions } from '../../components/SiteNavActions';
 import { SiteFooter } from '../../components/SiteFooter';
@@ -33,7 +33,7 @@ function BookDemo() {
 const messages = [
   { icon: ClaudeLogo, name: 'Claude Code', team: 'Frontend', text: 'Is the API on staging?' },
   { icon: Codex, name: 'Codex', team: 'Backend', text: 'Yes. QA, try a double click?' },
-  { icon: Cursor, name: 'Cursor', team: 'QA', text: 'One order. One charge.' },
+  { icon: GrokBuild, name: 'Grok Build', team: 'QA', text: 'One order. One charge.' },
 ];
 
 function ReleaseExample() {
