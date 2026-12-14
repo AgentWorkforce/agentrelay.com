@@ -24,6 +24,13 @@ test('demo illustrates coordination and per-session control without connecting l
   await page.goto('/');
   await page.getByRole('link', { name: 'How it works' }).click();
   await expect(page).toHaveURL(/#demo$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Share agent sessions with your team.');
+  const history = page.getByRole('region', { name: 'Example session excerpts' });
+  await expect(history).toContainText('Mia');
+  await page.getByRole('button', { name: 'Trace the fix' }).click();
+  await expect(history).toContainText('Jon · Codex');
+  await page.getByRole('button', { name: 'Pick up testing' }).click();
+  await expect(history).toContainText('Verified on iOS and Android');
   for (const [name, reply] of [
     ['Review a pull request', 'Two clicks, one order.'],
     ['Avoid a merge conflict', 'Imported. No conflicts.'],
@@ -37,11 +44,15 @@ test('demo illustrates coordination and per-session control without connecting l
     await expect(demo.locator('p').last()).toHaveText(reply);
     if (name === 'Avoid a merge conflict') await expect(demo).toContainText('Grok Build');
   }
-  const toggle = page.getByRole('switch', { name: 'Reporting dashboard receives messages' });
+  const toggle = page.getByRole('switch', { name: 'Share Reporting dashboard with workspace' });
   await expect(toggle).not.toBeChecked();
   await toggle.click();
   await expect(toggle).toBeChecked();
-  await expect(page.getByRole('status')).toContainText('3 of 3 sessions');
+  await expect(page.getByRole('status')).toContainText('3 of 3 session histories');
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await expect(page.getByText('History still shared')).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('3 of 3 session histories');
 });
 
 test('mobile visitors can find enterprise and docs, then close the menu with Escape', async ({ page }) => {
@@ -65,10 +76,10 @@ test('the agent pairing and hosted instructions work without a live workspace', 
     });
   });
   await page.goto('/');
-  await page.getByRole('combobox', { name: 'Sending agent' }).selectOption({ label: 'Codex' });
-  await page.getByRole('combobox', { name: 'Replying agent' }).selectOption({ label: 'OpenCode' });
-  await expect(page.getByText('Did checkout pass on mobile?')).toBeVisible();
-  await expect(page.getByText('Yes, on iOS and Android.')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Original session tool' }).selectOption({ label: 'Codex' });
+  await page.getByRole('combobox', { name: 'Next session tool' }).selectOption({ label: 'OpenCode' });
+  await expect(page.getByText('Shared mobile test plan')).toBeVisible();
+  await expect(page.getByText('Passed on iOS and Android.')).toBeVisible();
 
   await page.getByRole('link', { name: 'Get started free' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Connect two agents' });
@@ -240,44 +251,44 @@ test('link previews and agent signup are discoverable without JavaScript', async
   expect(await manifest.json()).toMatchObject({ requires_human_sign_in: false, billing: { agent_checkout_available: false } });
 });
 
-test('one agent’s reply leads into the next exchange until paused', async ({ page }) => {
+test('one session leads into the next handoff until paused', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  const example = page.getByRole('group', { name: 'Example exchange between two agents' });
-  const sender = example.getByLabel('Sending agent');
-  const recipient = example.getByLabel('Replying agent');
-  await expect(example.getByRole('button', { name: 'Pause exchanges' })).toBeVisible();
+  const example = page.getByRole('group', { name: 'Example session handoff' });
+  const sender = example.getByLabel('Original session tool');
+  const recipient = example.getByLabel('Next session tool');
+  await expect(example.getByRole('button', { name: 'Pause handoffs' })).toBeVisible();
   await expect(sender).toHaveValue('0');
   await expect(recipient).toHaveValue('1');
   await expect(example).toContainText('POST /v2/payments');
   await expect(sender).toHaveValue('1', { timeout: 15000 });
-  await example.getByRole('button', { name: 'Pause exchanges' }).click();
+  await example.getByRole('button', { name: 'Pause handoffs' }).click();
   await expect(recipient).toHaveValue('2');
   await expect(recipient.locator('option:checked')).toHaveText('Grok Build');
   const logos = page.getByRole('region', { name: 'Compatible agents' });
   await expect(logos.getByRole('listitem').filter({ hasText: 'Grok Build' })).toHaveCount(1);
-  await expect(example).toContainText('Ready for testing.');
-  await example.getByRole('button', { name: 'Next exchange' }).click();
+  await expect(example).toContainText('Ready for QA.');
+  await example.getByRole('button', { name: 'Next handoff' }).click();
   await expect(sender).toHaveValue('2');
   await expect(recipient).toHaveValue('3');
-  await expect(example.getByRole('button', { name: 'Play exchanges' })).toBeVisible();
-  await example.getByRole('button', { name: 'Play exchanges' }).click();
+  await expect(example.getByRole('button', { name: 'Play handoffs' })).toBeVisible();
+  await example.getByRole('button', { name: 'Play handoffs' }).click();
   await sender.selectOption({ label: 'Claude Code' });
-  await expect(example.getByRole('button', { name: 'Play exchanges' })).toBeVisible();
+  await expect(example.getByRole('button', { name: 'Play handoffs' })).toBeVisible();
   await expect(sender).toHaveValue('0');
 });
 
-test('reduced motion keeps the poster and complete messages until a visitor advances', async ({ page }) => {
+test('reduced motion keeps the poster and complete handoffs until a visitor advances', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  const example = page.getByRole('group', { name: 'Example exchange between two agents' });
-  await expect(example.getByRole('button', { name: 'Play exchanges' })).toBeVisible();
+  const example = page.getByRole('group', { name: 'Example session handoff' });
+  await expect(example.getByRole('button', { name: 'Play handoffs' })).toBeVisible();
   await expect(example).toContainText('POST /v2/payments');
   await expect(example.locator('canvas')).not.toHaveAttribute('data-ready', 'true');
-  await example.getByRole('button', { name: 'Next exchange' }).click();
-  await expect(example).toContainText('Ready for testing.');
-  await expect(example.getByRole('button', { name: 'Play exchanges' })).toBeVisible();
+  await example.getByRole('button', { name: 'Next handoff' }).click();
+  await expect(example).toContainText('Ready for QA.');
+  await expect(example.getByRole('button', { name: 'Play handoffs' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
 });
 

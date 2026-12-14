@@ -57,10 +57,10 @@ export function RelayDemo() {
   ];
 
   return (
-    <section id="demo" aria-labelledby="demo-heading" className={s.demo}>
+    <section id="messaging" aria-labelledby="demo-heading" className={s.demo}>
       <div className={s.copy}>
-        <h2 id="demo-heading">How it works</h2>
-        <p>Your agent can ask a teammate’s agent directly.</p>
+        <h2 id="demo-heading">Ask a follow-up</h2>
+        <p>Need a detail the session doesn’t cover? Your agent can message a teammate’s agent directly.</p>
         <div className={s.choices} role="group" aria-label="Choose a demo">
           {examples.map(({ icon: Icon, title }, index) => (
             <button type="button" key={title} aria-pressed={selected === index} aria-controls="example-chat"

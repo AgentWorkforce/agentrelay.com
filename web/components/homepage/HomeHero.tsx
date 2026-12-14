@@ -2,7 +2,8 @@ import { ArrowUpRight } from 'lucide-react';
 
 import { HOME_HERO_SUBTITLE, HOME_HERO_TITLE_LINES } from '../../lib/home-copy';
 import { AgentExchange } from './AgentExchange';
-import { GetStarted } from './GetStarted';
+import { DesktopDownloadCta } from './DesktopDownloadCta';
+import page from './home-page.module.css';
 import s from './home-hero.module.css';
 
 export function HomeHero() {
@@ -14,7 +15,7 @@ export function HomeHero() {
         </h1>
         <p>{HOME_HERO_SUBTITLE}</p>
         <div className={s.actions}>
-          <GetStarted placement="hero" />
+          <DesktopDownloadCta className={page.download} placement="hero" fallback="Get Desktop" fallbackHref="/download" />
           <a className={s.book} href="/will" target="_blank" rel="noopener noreferrer">
             Book a demo <ArrowUpRight size={18} aria-hidden="true" />
           </a>

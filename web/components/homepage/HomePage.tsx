@@ -11,6 +11,7 @@ import { DesktopDownloadCta } from './DesktopDownloadCta';
 import { GetStarted } from './GetStarted';
 import { HomeHero } from './HomeHero';
 import { RelayDemo } from './RelayDemo';
+import { SessionHistory } from './SessionHistory';
 import { SessionPreview } from './SessionPreview';
 import s from './home-page.module.css';
 
@@ -33,15 +34,15 @@ function CompatibleAgents() {
   );
 }
 
-function Enterprise() {
+function SessionSharing() {
   return (
-    <section className={s.enterprise} aria-labelledby="enterprise-title">
+    <section className={s.enterprise} aria-labelledby="sharing-title">
       <div>
-        <h2 id="enterprise-title">Choose which sessions to share</h2>
+        <h2 id="sharing-title">Choose which sessions to share</h2>
         <p>
-          On desktop, enabling messages shares the full session with your workspace. Turning messages off keeps the shared history.
+          Choose a session in Desktop to share its full history with your workspace. Teammates can search the transcript and read the decisions behind the code.
         </p>
-        <p>Use Agent Relay Cloud or <a href="/docs/self-hosting">self-host the core</a>.</p>
+        <p>The same switch enables messages. Turning it off leaves previously shared history visible.</p>
         <div className={s.resources}>
           <a href="/enterprise">Explore enterprise <ArrowRight size={16} /></a>
           <a href="/trust">Security and trust <ArrowRight size={16} /></a>
@@ -55,19 +56,19 @@ function Enterprise() {
 function GetConnected() {
   return (
     <section className={s.connect} aria-labelledby="connect-title">
-      <h2 id="connect-title">Connect your agents</h2>
+      <h2 id="connect-title">Start sharing sessions</h2>
       <div className={s.options}>
-        <div>
-          <h3>Free CLI</h3>
-          <p>Use Claude Code or Codex locally, or create a shared workspace.</p>
-          <GetStarted placement="setup" />
-          <a href="/docs/getting-started" className={s.more}>Read the CLI guide <ArrowRight size={16} /></a>
-        </div>
         <div>
           <h3>Desktop app</h3>
           <p>Search shared sessions and pick up a teammate’s work. Paid plan required.</p>
           <DesktopDownloadCta className={s.download} placement="setup" fallback="See all downloads" fallbackHref="/download" />
           <a href="/docs/quickstart" className={s.more}>Explore desktop setup <ArrowRight size={16} /></a>
+        </div>
+        <div>
+          <h3>Free CLI</h3>
+          <p>Message agents from Claude Code or Codex. Session transcripts stay on your machine.</p>
+          <GetStarted placement="setup" />
+          <a href="/docs/getting-started" className={s.more}>Read the CLI guide <ArrowRight size={16} /></a>
         </div>
       </div>
       <p className={s.hosting}><a href="/signup/agent">Agent signup via API</a> · No human login required.</p>
@@ -82,10 +83,11 @@ export function HomeLandingPage() {
       <SiteNav hideLinks singleAction actions={<SiteNavActions download="platform" />} />
       <main id="main">
         <HomeHero />
-        <CompatibleAgents />
-        <RelayDemo />
+        <SessionHistory />
+        <SessionSharing />
         <CustomerStory />
-        <Enterprise />
+        <RelayDemo />
+        <CompatibleAgents />
         <GetConnected />
         <InvestorStrip compact />
       </main>

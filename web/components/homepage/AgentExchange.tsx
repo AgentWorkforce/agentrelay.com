@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, Mail, Pause, Play, SkipForward } from 'lucide-react';
+import { ChevronDown, FileText, Pause, Play, SkipForward } from 'lucide-react';
 
 import { ClaudeLogo } from '../AgentToolLogos';
 import { Codex, GrokBuild, OpenCode } from '../brand-icons';
@@ -17,10 +17,10 @@ const agents = [
 ];
 
 const handoffs = [
-  { team: 'Review', question: 'Can you review checkout?', reply: 'Approved. All 12 tests pass.' },
-  { team: 'Backend', question: 'Is the new payments API live?', reply: <>Yes. Use <code>POST /v2/payments</code></> },
-  { team: 'Frontend', question: 'Can you hook up the form?', reply: 'Done. Ready for testing.' },
-  { team: 'QA', question: 'Did checkout pass on mobile?', reply: 'Yes, on iOS and Android.' },
+  { team: 'Mia', history: 'Shared test results', progress: 'Reviewed all 12 tests.' },
+  { team: 'Jon', history: 'Shared checkout bug', progress: <>Traced to <code>POST /v2/payments</code></> },
+  { team: 'Sam', history: 'Shared API fix', progress: 'Updated form. Ready for QA.' },
+  { team: 'Ava', history: 'Shared mobile test plan', progress: 'Passed on iOS and Android.' },
 ];
 
 function ToolPicker({ index, onChange, team, label }: {
@@ -64,7 +64,7 @@ export function AgentExchange() {
   const example = handoffs[recipient];
 
   return (
-    <div className={s.scene} role="group" aria-label="Example exchange between two agents">
+    <div className={s.scene} role="group" aria-label="Example session handoff">
       <canvas className={s.globe} ref={canvas} aria-hidden="true" />
       <img src="/img/relay-earth.webp" fetchPriority="high" alt="" width="2172" height="724" />
       <svg className={s.map} ref={map} aria-hidden="true">
@@ -80,28 +80,28 @@ export function AgentExchange() {
         ))}
         <g data-packet="" className={s.packet}>
           <circle r="12" />
-          <Mail x="-7" y="-7" size={14} strokeWidth={2.25} />
+          <FileText x="-7" y="-7" size={14} strokeWidth={2.25} />
         </g>
       </svg>
       <div className={s.network} ref={network} onFocus={() => setPlaying(false)}>
         <div className={s.question}>
           <div className={s.message}>
-            <ToolPicker index={sender} onChange={value => choose({ sender: value, recipient })} team={handoffs[sender].team} label="Sending agent" />
-            <p key={recipient}>{example.question}</p>
+            <ToolPicker index={sender} onChange={value => choose({ sender: value, recipient })} team={handoffs[sender].team} label="Original session tool" />
+            <p key={recipient}>{example.history}</p>
           </div>
         </div>
         <div className={s.answer}>
           <div className={s.message}>
-            <ToolPicker index={recipient} onChange={value => choose({ sender, recipient: value })} team={example.team} label="Replying agent" />
+            <ToolPicker index={recipient} onChange={value => choose({ sender, recipient: value })} team={example.team} label="Next session tool" />
             <div aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
-              {sending ? <span className={s.typing} role="img" aria-label="Waiting for reply"><i /><i /><i /></span>
-                : <p key={recipient}>{example.reply}</p>}
+              {sending ? <span className={s.typing} role="img" aria-label="Sharing session"><i /><i /><i /></span>
+                : <p key={recipient}>{example.progress}</p>}
             </div>
           </div>
         </div>
       </div>
       <div className={s.playback}>
-        <button type="button" aria-label={playing ? 'Pause exchanges' : 'Play exchanges'} onClick={() => {
+        <button type="button" aria-label={playing ? 'Pause handoffs' : 'Play handoffs'} onClick={() => {
           if (custom) advance();
           setPlaying(!playing);
         }}>
@@ -110,7 +110,7 @@ export function AgentExchange() {
         <span aria-hidden="true" className={s.steps}>
           {agents.map(({ name }, index) => <i key={name} data-current={index === sender || undefined} />)}
         </span>
-        <button type="button" aria-label="Next exchange" onClick={advance}>
+        <button type="button" aria-label="Next handoff" onClick={advance}>
           <SkipForward size={15} fill="currentColor" aria-hidden="true" />
         </button>
       </div>

@@ -47,6 +47,7 @@
 .actions {
   margin-top: 30px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 14px;
@@ -296,7 +297,7 @@
 
 @media (max-width: 720px) {
   .hero { padding-top: 110px; }
-  .content h1 { font-size: min(10.45vw, 3.9rem); line-height: 1.1; }
+  .content h1 { font-size: min(8.65vw, 3.9rem); line-height: 1.1; }
   .content > p { font-size: 1.05rem; max-width: 25em; margin-top: 19px; }
   .actions { margin-top: 25px; gap: 10px; }
   .book { min-height: 50px; gap: 7px; padding-inline: 15px; font-size: .91rem; }
