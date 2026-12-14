@@ -43,8 +43,8 @@ export function SessionHistory() {
       <div className={s.copy}>
         <h2 id="history-title">Trace a fix across shared sessions</h2>
         <p>
-          Shared sessions form your team’s internal agent trace lake. Search that history to see why a customer
-          got charged twice and how three teammates fixed it.
+          Search your team’s shared agent sessions to see why a customer was charged twice
+          and how three teammates fixed it.
         </p>
         <div className={s.choices} role="group" aria-label="Explore shared checkout sessions">
           {stages.map(({ title, icon: Icon }, index) => (
