@@ -17,7 +17,19 @@ test('visitors can copy the local setup command and return to the homepage', asy
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(start).toBeFocused();
-  await expect(page.getByRole('main').getByRole('link', { name: 'Book a demo' }).first()).toHaveAttribute('href', '/will');
+  await expect(page.getByRole('main').getByRole('link', { name: 'Book a demo' }).first()).toHaveAttribute('href', '/book-demo');
+});
+
+test('demo booking chooses a founder per request without JavaScript or cached redirects', async ({ request }) => {
+  for (const [country, path] of [['NO', '/khaliq'], ['US', '/will'], ['GB', '/khaliq'], ['DE', '/khaliq'], ['XX', '/will']]) {
+    const response = await request.get('/book-demo?utm_source=site', {
+      headers: { 'CF-IPCountry': country },
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(302);
+    expect(response.headers().location).toBe(path + '?utm_source=site');
+    expect(response.headers()['cache-control']).toContain('no-store');
+  }
 });
 
 test('demo illustrates coordination without connecting live agents', async ({ page }) => {
@@ -110,7 +122,7 @@ test('buyers can compare deployments, verify the case study and find the setup g
   const nav = page.getByRole('navigation', { name: 'Main' });
   await nav.getByRole('link', { name: 'Enterprise' }).click();
   await expect(page).toHaveURL(/\/enterprise$/);
-  await expect(page.getByRole('link', { name: 'Book a demo' }).first()).toHaveAttribute('href', '/will');
+  await expect(page.getByRole('link', { name: 'Book a demo' }).first()).toHaveAttribute('href', '/book-demo');
   await page.getByRole('link', { name: 'Compare deployments' }).click();
   await expect(page).toHaveURL(/#deployment$/);
   await page.getByText('Can we run Relay in our private cloud?').click();

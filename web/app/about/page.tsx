@@ -78,7 +78,7 @@ export default function AboutPage() {
         <InvestorStrip compact />
         <div className={s.contact}>
           <a href={teamsGoogleAuthHref('about')} className="btn btn-primary">Create a workspace <ArrowRight aria-hidden="true" size={17} /></a>
-          <a href="/will" className="btn btn-secondary">Book a demo with Will <ArrowUpRight aria-hidden="true" size={17} /></a>
+          <a href="/book-demo" className="btn btn-secondary">Book a demo <ArrowUpRight aria-hidden="true" size={17} /></a>
         </div>
       </main>
       <SiteFooter />

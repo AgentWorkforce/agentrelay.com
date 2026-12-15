@@ -114,7 +114,9 @@
 .faq details[open] summary::after { content: '−'; }
 .faq summary:hover { color: var(--primary); }
 .close { display: flex; justify-content: space-between; align-items: center; gap: 32px; }
-.close img { border-radius: 50%; }
+.founders { display: flex; }
+.founders img { border-radius: 50%; border: 2px solid var(--bg); }
+.founders img + img { margin-left: -12px; }
 .close p { margin-bottom: 0; }
 
 @media (max-width: 960px) {

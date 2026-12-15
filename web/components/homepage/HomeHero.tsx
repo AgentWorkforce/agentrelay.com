@@ -15,7 +15,7 @@ export function HomeHero() {
         <p>{HOME_HERO_SUBTITLE}</p>
         <div className={s.actions}>
           <GetStarted placement="hero" />
-          <a className={s.book} href="/will" target="_blank" rel="noopener noreferrer">
+          <a className={s.book} href="/book-demo" target="_blank" rel="noopener noreferrer">
             Book a demo <ArrowUpRight size={18} aria-hidden="true" />
           </a>
         </div>

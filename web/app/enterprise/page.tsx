@@ -24,7 +24,7 @@ export const metadata: Metadata = pageMetadata({
 
 function BookDemo() {
   return (
-    <a className={`btn btn-primary ${s.book}`} href="/will" target="_blank" rel="noopener noreferrer">
+    <a className={`btn btn-primary ${s.book}`} href="/book-demo" target="_blank" rel="noopener noreferrer">
       Book a demo <ArrowUpRight size={18} aria-hidden="true" />
     </a>
   );
@@ -77,7 +77,7 @@ const questions = [
   {
     title: 'How do we start a pilot?',
     answer: 'Pick one task, such as code review. We’ll connect the agents and measure time to first review.',
-    href: '/will',
+    href: '/book-demo',
     link: 'Talk through your workflow',
   },
 ];
@@ -158,10 +158,13 @@ export default function EnterprisePage() {
         <section className={s.close}>
           <div>
             <h2>Bring a workflow to the demo</h2>
-            <p>Walk through it with Will Washburn, our co-founder and CEO, in 30 minutes.</p>
+            <p>Walk through it with one of our co-founders.</p>
           </div>
           <div className={s.actions}>
-            <Image alt="Will Washburn" height={52} src="/authors/will.png" width={52} />
+            <div className={s.founders}>
+              <Image alt="Will Washburn" height={48} src="/authors/will-128.webp" width={48} />
+              <Image alt="Khaliq Gant" height={48} src="/authors/khaliq-128.webp" width={48} />
+            </div>
             <BookDemo />
           </div>
         </section>

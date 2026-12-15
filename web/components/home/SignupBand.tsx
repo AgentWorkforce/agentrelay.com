@@ -18,7 +18,7 @@ export function SignupBand() {
           <a className={s.ctaPrimary} href={teamsGoogleAuthHref('signup_band')}>
             Create a workspace
           </a>
-          <a className={s.ctaSecondary} href="/will" target="_blank" rel="noopener noreferrer">
+          <a className={s.ctaSecondary} href="/book-demo" target="_blank" rel="noopener noreferrer">
             Book a demo <ArrowUpRight aria-hidden="true" size={16} />
           </a>
         </div>

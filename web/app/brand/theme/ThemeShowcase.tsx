@@ -99,7 +99,7 @@ export function ThemeShowcase() {
           <p>Use a white button with navy text. Outline the secondary action.</p>
           <div className={s.example}>
             <Link href="/docs/getting-started" className="btn btn-primary">Get started free <ArrowRight size={17} /></Link>
-            <a href="/will" className="btn btn-secondary">Book a demo <ArrowUpRight size={16} /></a>
+            <a href="/book-demo" className="btn btn-secondary">Book a demo <ArrowUpRight size={16} /></a>
           </div>
         </div>
         <div>
