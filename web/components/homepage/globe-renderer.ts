@@ -1,5 +1,5 @@
 import { exchangeFrame } from './exchange-frame';
-import { projectedFlight, type Framing } from './globe-route';
+import { firstLeg, landmarks, projectedFlight, type Framing, type Leg } from './globe-route';
 
 // NASA Earth Observatory / Joshua Stevens, Suomi NPP VIIRS, Black Marble 2016.
 // The global 3 km JPEG is served locally as a 6144px WebP.
@@ -79,8 +79,9 @@ export function createGlobe(canvas: HTMLCanvasElement, network: HTMLDivElement, 
   const texture = gl.createTexture();
   const image = new Image();
   let framing: Framing;
-  let step = 0;
-  let flight = exchangeFrame(0, step);
+  let leg = firstLeg;
+  let flight = exchangeFrame(0, true);
+  const dots = map.querySelectorAll<SVGCircleElement>('[data-landmark]');
   const leaders = map.querySelector<SVGPathElement>('[data-leaders]')!;
   const previous = map.querySelector<SVGPathElement>('[data-previous]')!;
   const route = map.querySelector<SVGPathElement>('[data-route]')!;
@@ -91,7 +92,7 @@ export function createGlobe(canvas: HTMLCanvasElement, network: HTMLDivElement, 
   const paint = () => {
     if (!ready || !framing?.span || !canvas.width || !canvas.height) return;
     const { pan, distance } = flight;
-    const paths = projectedFlight(step, pan, distance, framing);
+    const paths = projectedFlight(leg, pan, distance, framing);
     const { view } = paths;
     const scale = canvas.height / framing.height;
     gl.uniformMatrix3fv(axes, false, view.axes);
@@ -115,14 +116,21 @@ export function createGlobe(canvas: HTMLCanvasElement, network: HTMLDivElement, 
     // As the agent pair comes into frame, connect each card to its pin.
     // The top of each leader starts behind the card.
     const { width, height, span } = framing;
-    const [, source, destination] = paths.pins;
+    const [source, destination] = paths.pins;
     const left = (width - span) / 2;
     const right = left + span;
     leaders.setAttribute('d', `M${left} ${height * .24} Q${left} ${height * .56} ${source.x} ${source.y} ` +
       `M${right} ${height * .24} Q${right} ${height * .56} ${destination.x} ${destination.y}`);
     leaders.style.opacity = String(Math.max(0, (pan - .84) / .16));
 
-    const fades = [Math.max(0, 1 - pan * 4), 1, pan];
+    dots.forEach((dot, i) => {
+      const { x, y, depth } = view.project(landmarks[i].point);
+      dot.setAttribute('cx', String(x));
+      dot.setAttribute('cy', String(y));
+      dot.style.opacity = String(Math.max(0, Math.min(.55, depth * 3)));
+    });
+
+    const fades = [1, pan, Math.max(0, 1 - pan * 4)];
     map.querySelectorAll<SVGGElement>('[data-city]').forEach((pin, i) => {
       const { x, y, depth } = paths.pins[i];
       // A label needs more clearance than the endpoint itself.
@@ -171,8 +179,8 @@ export function createGlobe(canvas: HTMLCanvasElement, network: HTMLDivElement, 
   image.src = nightMap;
 
   return {
-    draw(nextStep: number, nextFlight: ReturnType<typeof exchangeFrame>) {
-      step = nextStep;
+    draw(nextLeg: Leg, nextFlight: ReturnType<typeof exchangeFrame>) {
+      leg = nextLeg;
       flight = nextFlight;
       paint();
     },

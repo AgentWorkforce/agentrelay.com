@@ -306,6 +306,42 @@ test('one agent’s reply leads into the next exchange until paused', async ({ p
   await expect(sender).toHaveValue('0');
 });
 
+test('globe cards and pins stay paired through manual choices and repeated exchanges', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const scene = page.getByRole('group', { name: 'Example exchange between two agents' });
+  const sender = scene.getByLabel('Sending agent');
+  const recipient = scene.getByLabel('Replying agent');
+  const next = scene.getByRole('button', { name: 'Next exchange' });
+  const cities = ['Boston', 'Oslo', 'London', 'Austin'];
+  async function expectPair(from: number, to: number) {
+    await expect(sender).toHaveValue(String(from));
+    await expect(recipient).toHaveValue(String(to));
+    await expect(sender).toHaveAccessibleDescription(cities[from]);
+    await expect(recipient).toHaveAccessibleDescription(cities[to]);
+    await expect(scene.locator('[data-city]').nth(0)).toHaveAttribute('data-city', cities[from]);
+    await expect(scene.locator('[data-city]').nth(1)).toHaveAttribute('data-city', cities[to]);
+    const photos = scene.locator('label img[src^="/authors/"]');
+    await expect(photos).toHaveCount(2);
+    for (const photo of await photos.all()) {
+      const [tool, owner] = await photo.evaluate(img => [
+        img.previousElementSibling!.getBoundingClientRect().width, img.getBoundingClientRect().width,
+      ]);
+      expect(tool).toBeGreaterThan(owner);
+    }
+  }
+  for (let i = 0; i < 5; i++) {
+    await expectPair(i % 4, (i + 1) % 4);
+    await next.click();
+  }
+  await sender.selectOption('3');
+  await expectPair(3, 2);
+  await recipient.selectOption('3');
+  await expectPair(2, 3);
+  await next.click();
+  await expectPair(3, 0);
+});
+
 test('reduced motion keeps the poster and complete messages until a visitor advances', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 375, height: 812 });

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { arrival, exchangeDuration, exchangeFrame } from './exchange-frame';
+import { firstLeg, nextLeg, type Leg } from './globe-route';
 import { createGlobe } from './globe-renderer';
 
 function prefersMotion() {
@@ -18,7 +19,7 @@ export function useExchange() {
   const map = useRef<SVGSVGElement>(null);
   const globe = useRef<ReturnType<typeof createGlobe>>(undefined);
   const elapsed = useRef(0);
-  const [step, setStep] = useState(0);
+  const [leg, setLeg] = useState(firstLeg);
   const [sending, setSending] = useState(false);
   const auto = useSyncExternalStore(subscribeMotion, prefersMotion, () => false);
   const [override, setOverride] = useState<boolean>();
@@ -37,10 +38,10 @@ export function useExchange() {
     let inTransit: boolean | undefined;
 
     function paint() {
-      const flight = exchangeFrame(elapsed.current, step);
+      const flight = exchangeFrame(elapsed.current, leg.previous === undefined);
       const { waiting } = flight;
       if (!waiting && inTransit === false) return;
-      globe.current?.draw(step, flight);
+      globe.current?.draw(leg, flight);
       if (waiting !== inTransit) {
         inTransit = waiting;
         setSending(waiting);
@@ -57,7 +58,7 @@ export function useExchange() {
       if (elapsed.current >= exchangeDuration) {
         elapsed.current = 0;
         setSending(true);
-        setStep(value => value + 1);
+        setLeg(nextLeg);
         return;
       }
       paint();
@@ -68,7 +69,7 @@ export function useExchange() {
       cancelAnimationFrame(frame);
       previous = 0;
       if (!playing) {
-        globe.current?.draw(step, exchangeFrame(elapsed.current, step));
+        globe.current?.draw(leg, exchangeFrame(elapsed.current, leg.previous === undefined));
         return;
       }
       if (!visible || document.hidden) return;
@@ -86,13 +87,21 @@ export function useExchange() {
       document.removeEventListener('visibilitychange', sync);
       cancelAnimationFrame(frame);
     };
-  }, [playing, step]);
+  }, [playing, leg]);
 
   function next() {
     elapsed.current = playing ? 0 : arrival;
     setSending(playing);
-    setStep(value => value + 1);
+    setLeg(nextLeg);
   }
 
-  return { canvas, network, map, step, sending: playing && sending, next, playing, setPlaying: setOverride };
+  function choose({ sender, recipient }: Leg) {
+    setOverride(false);
+    elapsed.current = arrival;
+    setSending(false);
+    // Selecting the other participant reverses the exchange.
+    setLeg(sender === recipient ? { sender: leg.recipient, recipient: leg.sender } : { sender, recipient });
+  }
+
+  return { canvas, network, map, leg, choose, sending: playing && sending, next, playing, setPlaying: setOverride };
 }

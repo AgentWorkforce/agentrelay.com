@@ -6,14 +6,14 @@ function ease(t: number) {
   return x * x * (3 - 2 * x);
 }
 
-export function exchangeFrame(elapsed: number, step: number) {
+export function exchangeFrame(elapsed: number, first: boolean) {
   const t = elapsed / arrival;
   // Lead the envelope into the next region, then let it fly across the
   // terrain and land. Both stop completely for the reading interval.
   const pan = .76 * ease(t / .52) + .24 * ease(t);
-  const first = step === 0;
   return {
-    pan: first ? .82 + .18 * ease(t) : pan,
+    // Start near the Boston–Oslo framing so both labels fit above the controls.
+    pan: first ? .965 + .035 * ease(t) : pan,
     distance: first ? ease(t) : ease(t * (.45 + .55 * t)),
     waiting: t < 1,
   };

@@ -7,19 +7,31 @@ function city(name: string, lat: number, lon: number) {
   return { name, point };
 }
 
-// Each recipient becomes the sender on the next leg, including at the date line.
-export const cities = [
+// Each card and its pin come from the same stop, including manual selections.
+export const stops = [
+  { owner: 'Will', ...city('Boston', 42.36, -71.059) },
+  { owner: 'Ingrid', ...city('Oslo', 59.914, 10.752) },
+  { owner: 'Khaliq', ...city('London', 51.507, -0.128) },
+  { owner: 'Mary', ...city('Austin', 30.267, -97.743) },
+] as const;
+
+export const landmarks = [
   city('San Francisco', 37.775, -122.419),
-  city('Austin', 30.267, -97.743),
-  city('Boston', 42.36, -71.059),
-  city('London', 51.507, -0.128),
-  city('Oslo', 59.914, 10.752),
   city('Beijing', 39.904, 116.407),
   city('Seattle', 47.606, -122.332),
 ];
 
-export function citySequence(step: number) {
-  return [-1, 0, 1].map(offset => cities[(step + offset + cities.length) % cities.length]);
+export type Leg = { previous?: number; sender: number; recipient: number };
+export const firstLeg: Leg = { sender: 0, recipient: 1 };
+
+export function nextLeg({ sender, recipient }: Leg): Leg {
+  return { previous: sender, sender: recipient, recipient: (recipient + 1) % stops.length };
+}
+
+export function citySequence({ sender, recipient, previous }: Leg) {
+  const pair = [stops[sender], stops[recipient]];
+  if (previous !== undefined) pair.push(stops[previous]);
+  return pair;
 }
 
 const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -38,33 +50,34 @@ function unit([x, y, z]: Vec): Vec {
 
 export type Framing = { width: number; height: number; span: number; baseline: number };
 
-// Fit A→B, then B→C, to the measured card spacing. B stays on the baseline
-// throughout the turn. The same orthonormal axes project the pins and sample
-// the NASA texture, so a pin cannot slide over the underlying geography.
-export function globeView(step: number, pan: number, { width, height, span, baseline }: Framing) {
-  const [a, b, c] = citySequence(step).map(city => city.point);
-  const from = span / Math.hypot(...combine(b, 1, a, -1));
-  const to = span / Math.hypot(...combine(c, 1, b, -1));
-  // A short hop (London to Oslo) and an ocean crossing need very
+// Fit the old route and the new one to the measured card spacing. The same
+// axes project the pins and sample the texture, so cities can't slide over it.
+function globeView([source, target, previous]: Vec[], pan: number, { width, height, span, baseline }: Framing) {
+  const to = span / Math.hypot(...combine(target, 1, source, -1));
+  const from = previous ? span / Math.hypot(...combine(source, 1, previous, -1)) : to;
+  // A short hop (Oslo to London) and an ocean crossing need very
   // different scales. Interpolate zoom proportionally in both directions.
   const radius = from * (to / from) ** pan;
-  // Keep the Pacific arc clear of the bright rim on wide screens, and
-  // keep enough tilt for it to read as an arc on a narrow phone.
+  // Keep the arc clear of the rim on desktop and curved on small screens.
   const depth = Math.sqrt(radius ** 2 - (span / 2) ** 2);
   const minHorizon = baseline - radius + .48 * depth;
   const maxHorizon = baseline - radius + depth - .12 * height;
   const horizon = Math.max(minHorizon, Math.min(height * .28, maxHorizon));
-  const incoming = unit(cross(a, b));
-  const outgoing = unit(cross(b, c));
-  const north = interpolateArc(incoming, outgoing)(pan);
-  const east = cross(north, b);
+  const outgoing = unit(cross(source, target));
+  const incoming = previous ? unit(cross(previous, source)) : outgoing;
+  // Turn around the shared city. This also handles a 180° return trip
+  // after the visitor reverses a pair in the dropdown.
+  const sideways = cross(source, incoming);
+  const turn = Math.atan2(dot(sideways, outgoing), dot(incoming, outgoing)) * pan;
+  const north = combine(incoming, Math.cos(turn), sideways, Math.sin(turn));
+  const east = cross(north, source);
 
-  // First carry B from right to left, then tilt the globe to place it
+  // First carry the sender from right to left, then tilt the globe to place it
   // below the horizon. Neither angle depends on the animation clock.
   const sin = (.5 - pan) * span / radius;
   const cos = Math.sqrt(1 - sin * sin);
-  const right = combine(east, cos, b, sin);
-  const middle = combine(b, cos, east, -sin);
+  const right = combine(east, cos, source, sin);
+  const middle = combine(source, cos, east, -sin);
   const tilt = Math.max(-1, Math.min(1, (1 - (baseline - horizon) / radius) / cos));
   const up = combine(middle, tilt, north, Math.sqrt(1 - tilt * tilt));
   const front = cross(right, up);
@@ -81,8 +94,7 @@ export function globeView(step: number, pan: number, { width, height, span, base
   };
 }
 
-// Spherical interpolation takes the short route across the date line
-// and keeps the camera turn even at changes of heading, e.g. Beijing.
+// The envelope follows the shorter great-circle arc between the two pins.
 function interpolateArc(from: Vec, to: Vec) {
   const angle = Math.acos(Math.max(-1, Math.min(1, dot(from, to))));
   if (angle < 1e-6) return () => from;
@@ -104,11 +116,11 @@ function flightArc(from: Vec, to: Vec, { height, span }: Framing) {
     view.project(interpolate(t), lift * Math.sin(t * Math.PI));
 }
 
-export function projectedFlight(step: number, pan: number, distance: number, frame: Framing) {
-  const view = globeView(step, pan, frame);
-  const points = citySequence(step).map(city => city.point);
-  const [a, b, c] = points;
-  const flight = flightArc(b, c, frame);
+export function projectedFlight(leg: Leg, pan: number, distance: number, frame: Framing) {
+  const points = citySequence(leg).map(city => city.point);
+  const view = globeView(points, pan, frame);
+  const [source, target, previous] = points;
+  const flight = flightArc(source, target, frame);
 
   // Only draw the visible side of the globe. Each stroke and the envelope
   // sample the same lifted route with the current camera, in CSS pixels.
@@ -130,7 +142,7 @@ export function projectedFlight(step: number, pan: number, distance: number, fra
   return {
     view,
     pins: points.map(point => view.project(point)),
-    previous: step > 0 && pan < 1 ? path(flightArc(a, b, frame)) : '',
+    previous: previous && pan < 1 ? path(flightArc(previous, source, frame)) : '',
     route: path(flight),
     trail: path(flight, Math.max(0, distance - .14), distance, 12),
     packet: flight(distance, view),
