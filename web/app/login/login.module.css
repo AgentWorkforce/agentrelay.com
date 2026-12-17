@@ -290,3 +290,11 @@
     animation: none;
   }
 }
+
+.claudeNotice {
+  margin: 4px 0 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.claudeNotice a { text-decoration: underline; }
+button.provider { width: 100%; cursor: pointer; }

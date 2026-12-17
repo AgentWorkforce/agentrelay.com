@@ -21,6 +21,7 @@ function isSignInProvider(value: string | undefined): value is SignInProvider {
 const AUTH_ERROR_MESSAGES: Readonly<Record<string, string>> = {
   state: 'Your sign-in session expired. Please try again.',
   google: 'We couldn’t complete Google sign-in. Please try again.',
+  claude: 'Claude sign-in failed. If you already have an account, use your original sign-in method.',
   microsoft: 'We couldn’t complete Microsoft sign-in. Please try again.',
   schema: 'Sign-in is temporarily unavailable. Please try again shortly.',
 };
@@ -38,7 +39,7 @@ const PROVIDER_ERROR_MESSAGES: Readonly<Record<string, (provider: string) => str
 export function authErrorMessage(code: string | undefined, provider?: string): string | null {
   if (!code) return null;
   if (Object.hasOwn(PROVIDER_ERROR_MESSAGES, code)) {
-    const label = isSignInProvider(provider) ? PROVIDER_LABELS[provider] : PROVIDER_LABELS.google;
+    const label = provider === 'claude' ? 'Claude' : isSignInProvider(provider) ? PROVIDER_LABELS[provider] : PROVIDER_LABELS.google;
     return PROVIDER_ERROR_MESSAGES[code](label);
   }
   return Object.hasOwn(AUTH_ERROR_MESSAGES, code) ? AUTH_ERROR_MESSAGES[code] : null;
@@ -50,7 +51,7 @@ export function authErrorMessage(code: string | undefined, provider?: string): s
  * through.
  */
 export function signInHref(
-  provider: SignInProvider,
+  provider: SignInProvider | 'claude',
   { next, invite }: { next?: string; invite?: string },
 ): string {
   const params = new URLSearchParams();

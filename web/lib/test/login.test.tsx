@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import LoginPage from '../../app/login/page';
 import { authErrorMessage, googleSignInHref, microsoftSignInHref } from '../login';
 
@@ -84,4 +84,19 @@ describe('authErrorMessage', () => {
     expect(authErrorMessage('constructor', 'microsoft')).toBeNull();
     expect(authErrorMessage('unverified_email', 'constructor')).toContain('Google did not');
   });
+});
+
+it('offers Claude only when enabled and preserves the nested consent request', async () => {
+  const next = '/cloud/api/oauth/authorize?idp_hint=claude&state=original';
+  try {
+    vi.stubEnv('CLAUDE_LOGIN_ENABLED', 'false');
+    expect(await render({ next })).not.toContain('Continue with Claude');
+    vi.stubEnv('CLAUDE_LOGIN_ENABLED', 'true');
+    const html = await render({ next });
+    expect(html).toContain('Continue with Claude');
+    expect(html).toContain(`action="/cloud/api/auth/claude/start?next=${encodeURIComponent(next)}" method="post"`);
+    expect(html).toContain('Privacy Policy');
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });
