@@ -78,6 +78,9 @@ describe('sign-in hrefs', () => {
 });
 
 describe('authErrorMessage', () => {
+  it('directs a conflicting login to the original provider', () => {
+    expect(authErrorMessage('provider_conflict', 'claude')).toContain('provider you used');
+  });
   it('returns null without a code or for inherited keys', () => {
     expect(authErrorMessage(undefined)).toBeNull();
     expect(authErrorMessage('constructor')).toBeNull();

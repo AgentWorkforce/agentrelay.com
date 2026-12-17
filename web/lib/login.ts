@@ -32,6 +32,7 @@ const AUTH_ERROR_MESSAGES: Readonly<Record<string, string>> = {
  * these codes before `authProvider` existed.
  */
 const PROVIDER_ERROR_MESSAGES: Readonly<Record<string, (provider: string) => string>> = {
+  provider_conflict: () => "This email is already in use. Sign in with the provider you used when you created your account.",
   unverified_email: (provider) =>
     `${provider} did not provide a verified email address. Use a ${provider} account with a verified email and try again.`,
 };
