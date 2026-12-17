@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../lib/og-meta';
 
 import { SiteFooter } from '../../components/SiteFooter';
 import { SiteNav } from '../../components/SiteNav';
@@ -6,13 +7,11 @@ import { SiteNavActions } from '../../components/SiteNavActions';
 import { absoluteUrl } from '../../lib/site';
 import s from './telemetry.module.css';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Telemetry — Agent Relay',
   description: 'What anonymous usage data Agent Relay collects, why, and how to opt out.',
-  alternates: {
-    canonical: absoluteUrl('/telemetry'),
-  },
-};
+  url: absoluteUrl('/telemetry'),
+});
 
 export default function TelemetryPage() {
   return (

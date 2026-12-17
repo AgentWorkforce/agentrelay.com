@@ -91,7 +91,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: 'summary_large_image',
       title: seoTitle,
       description: doc.frontmatter.description,
-      images: [defaultOgImage().url],
+      images: [defaultOgImage()],
     },
   };
 }

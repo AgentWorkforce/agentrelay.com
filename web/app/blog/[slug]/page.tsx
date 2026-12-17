@@ -93,7 +93,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       images: [
         {
           url: imageUrl,
-          alt: post.frontmatter.coverImageAlt || `${post.frontmatter.title} social card`,
+          alt: post.frontmatter.coverImageAlt || post.frontmatter.title,
           ...(usingGeneratedCard
             ? { width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT, type: 'image/png' as const }
             : {}),
@@ -104,7 +104,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: 'summary_large_image',
       title: post.frontmatter.title,
       description: post.frontmatter.description,
-      images: [imageUrl],
+      images: [{ url: imageUrl, alt: post.frontmatter.coverImageAlt || post.frontmatter.title }],
     },
   };
 }
@@ -263,13 +263,6 @@ export default async function BlogPostPage({ params }: PageProps) {
           <p className={styles.postHeroDek}>{post.frontmatter.description}</p>
         </div>
       </section>
-      <div className={styles.postWaveDivider} aria-hidden="true">
-        <svg viewBox="0 0 1200 80" fill="none" preserveAspectRatio="none">
-          <path d="M0 0H1200V18C986 58 826 24 624 46C404 70 228 34 0 60V0Z" />
-          <path d="M-80 34C170 58 372 54 612 40C858 26 1018 20 1280 42" />
-          <path d="M-80 48C184 70 384 66 632 52C878 38 1036 34 1280 56" />
-        </svg>
-      </div>
 
       <main className={styles.postShell}>
         <script
@@ -318,13 +311,6 @@ export default async function BlogPostPage({ params }: PageProps) {
 
       {otherPosts.length > 0 && (
         <section className={styles.articleFooter} aria-labelledby="continue-reading-heading">
-          <div className={styles.articleFooterWave} aria-hidden="true">
-            <svg viewBox="0 0 1200 80" fill="none" preserveAspectRatio="none">
-              <path d="M0 0H1200V18C986 58 826 24 624 46C404 70 228 34 0 60V0Z" />
-              <path d="M-80 34C170 58 372 54 612 40C858 26 1018 20 1280 42" />
-              <path d="M-80 48C184 70 384 66 632 52C878 38 1036 34 1280 56" />
-            </svg>
-          </div>
           <div className={styles.articleFooterInner}>
             <div className={styles.articleFooterHeader}>
               <h2 id="continue-reading-heading" className={styles.listTitle}>

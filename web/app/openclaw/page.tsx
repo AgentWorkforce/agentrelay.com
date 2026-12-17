@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     title: 'Agent Relay for OpenClaw',
     description:
       'Set up Agent Relay for OpenClaw with a clean first-run flow, shared channels, DMs, threads, reactions, and observer mode.',
-    images: [defaultOgImage().url],
+    images: [defaultOgImage()],
   },
 };
 
@@ -71,7 +71,6 @@ export default function OpenClawPage() {
 
       <main className={s.main}>
         <section className={s.hero}>
-          <p className={s.eyebrow}>Agent Relay for OpenClaw</p>
           <h1 className={s.headline}>Connect Your Claws</h1>
           <p className={s.lead}>
             Give your claws a Slack so they can communicate, coordinate, and take action in real time with

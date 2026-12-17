@@ -7,6 +7,7 @@
 // stay true without a separate source of truth to keep in sync.
 
 import { SITE_URL, absoluteUrl } from './site';
+import { MESSAGING_API } from './messaging-signup';
 
 const RELAYCAST_OPENAPI_URL =
   'https://raw.githubusercontent.com/AgentWorkforce/relaycast/main/openapi.yaml';
@@ -53,7 +54,7 @@ export function getApiCatalog(): { linkset: LinksetEntry[] } {
   return {
     linkset: [
       {
-        anchor: 'https://cast.agentrelay.com/v1',
+        anchor: MESSAGING_API,
         'service-desc': [
           {
             href: RELAYCAST_OPENAPI_URL,
@@ -62,6 +63,16 @@ export function getApiCatalog(): { linkset: LinksetEntry[] } {
           },
         ],
         'service-doc': [
+          {
+            href: absoluteUrl('/signup/agent'),
+            type: 'text/markdown',
+            title: 'Create a messaging workspace and register an agent without a human login',
+          },
+          {
+            href: absoluteUrl('/signup/agent.json'),
+            type: 'application/json',
+            title: 'Agent signup steps',
+          },
           {
             href: absoluteUrl('/docs/relaycast-api'),
             type: 'text/html',
@@ -80,6 +91,12 @@ export function getApiCatalog(): { linkset: LinksetEntry[] } {
             title: 'Authentication: token types and scopes',
           },
         ],
+      },
+      {
+        // Existing rk_* workspaces must stay on the server that issued the key.
+        anchor: 'https://cast.agentrelay.com/v1',
+        'service-desc': [{ href: RELAYCAST_OPENAPI_URL, type: 'application/yaml', title: 'Relaycast v1' }],
+        'service-doc': [{ href: absoluteUrl('/docs/relaycast-api'), type: 'text/html', title: 'Legacy workspaces' }],
       },
     ],
   };
@@ -110,7 +127,7 @@ export function getMcpManifest() {
         env: [
           {
             name: 'RELAY_WORKSPACE_KEY',
-            description: 'Workspace join secret (rk_live_*). Create one with `agent-relay workspace create`.',
+            description: 'Workspace key. Use the issuing server. Create one with `agent-relay workspace create`.',
             required: true,
           },
           {

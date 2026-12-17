@@ -39,9 +39,9 @@ export const AGENT_TOOL_MARKS: Record<AgentTool, { viewBox: [number, number, num
   },
 };
 
-function ClaudeLogo({ className }: { className: string }) {
+export function ClaudeLogo({ className, size = '1em' }: { className?: string; size?: number | string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" className={className} aria-hidden="true">
       <path
         d={AGENT_TOOL_MARKS.claude.path}
         fill="#C1674B"

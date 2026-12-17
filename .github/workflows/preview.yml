@@ -41,6 +41,8 @@ jobs:
           # PR previews show draft case studies (labelled, noindex); the
           # production deploy never sets this.
           CASE_STUDY_DRAFTS: '1'
+          # A standalone preview serves the marketing Worker without the /cloud router.
+          NEXT_PUBLIC_WEB_PREVIEW: '1'
         run: npm run cf:build
 
       - name: Verify font faces

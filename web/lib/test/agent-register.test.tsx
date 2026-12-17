@@ -1,3 +1,4 @@
+import { defaultOgImage } from '../og-meta';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,7 +55,8 @@ describe('/agents/register', () => {
     expect(registerMetadata.title).toBe(TITLE);
     expect(registerMetadata.alternates?.canonical).toBe('https://agentrelay.com/agents/register');
     expect(registerMetadata.openGraph?.title).toBe(TITLE);
-    expect(JSON.stringify(registerMetadata.openGraph?.images)).toContain('/og/agent-relay-default-');
+    expect(registerMetadata.openGraph?.images).toEqual([defaultOgImage()]);
+    expect(registerMetadata.twitter?.images).toEqual(registerMetadata.openGraph?.images);
     expect(String(registerMetadata.description).length).toBeGreaterThan(80);
   });
 
