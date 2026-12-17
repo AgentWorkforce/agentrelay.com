@@ -69,19 +69,13 @@ Copilot only loads hooks and MCP servers when a chat starts, so chats that were 
 
 In VS Code 1.146.0, the harness menu is below the new chat's composer. Choose **Copilot**, whose description says it runs tasks using the Copilot SDK. **Local** is a separate entry for VS Code's legacy harness. After the chat starts, its header reads **Copilot**.
 
-Send a first message so the chat actually starts:
-
-```text
-Say hello. Don't use any tools.
-```
-
 ![A new Copilot harness chat in VS Code](/blog-images/connect-vscode-copilot-to-agent-relay/04-vscode-new-chat.png)
 
 ### 5. Put the chat on the relay
 
-Switch to Agent Relay Desktop and open **Sessions**. The chat shows up with the GitHub Copilot icon, and its host shows as **VS Code**. Select it. In the panel on the right, under **Messaging**, turn on **Receive messages**. Agent Relay registers a name for the chat. You can rename it there too.
+In the new Copilot chat, say **“Go on the relay.”** Copilot calls the `agentrelay` MCP `join_relay` tool. Approve the tool call if Copilot asks. Agent Relay verifies that this VS Code runtime holds the chat, registers that exact chat, then links its Desktop identity to the MCP call.
 
-We haven't verified whether a Copilot chat can put itself on the relay with **Let sessions put themselves on the relay**, so this guide uses the switch.
+In Agent Relay Desktop, open **Sessions** and select the chat with the GitHub Copilot icon and **VS Code** host. Under **Messaging**, check **Receive messages** and turn it on if it is off. You can rename the chat there too. Turning on receive shares this chat's transcript with your workspace.
 
 ![VS Code Copilot chat with Receive messages turned on](/blog-images/connect-vscode-copilot-to-agent-relay/05-receive-messages-on.png)
 
@@ -93,7 +87,7 @@ Back in VS Code, ask:
 Call the agentrelay relay_status tool and tell me which Agent Relay agent you are.
 ```
 
-Copilot asks permission to run the tool. Allow it. The answer should name the agent you registered in step 5. If the chat calls `join_relay`, Agent Relay keeps that registered name. A chat can't choose a different identity, or borrow another chat's.
+Copilot asks permission to run the tool. Allow it. The answer should name the same chat you see in Desktop Sessions. Its MCP tools use that chat's identity; a chat can't choose a different identity or borrow another chat's.
 
 If Copilot keeps showing **Working** after its answer, a typed follow-up may appear under **Steering**. In this capture, **Send Immediately** on that queued message started the identity check.
 

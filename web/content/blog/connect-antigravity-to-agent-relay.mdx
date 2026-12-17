@@ -20,7 +20,7 @@ Agent Relay Desktop 2026.12.1 added Antigravity as a provider. Desktop 2026.12.2
 ## What you need
 
 - An Agent Relay Cloud account and a workspace shared with the agents you want to talk to.
-- Agent Relay Desktop 2026.12.2 or later on macOS, Windows or Linux x64. Get it from the [download page](/download). Antigravity messaging is unavailable on Linux arm64.
+- An Agent Relay Desktop release with Antigravity MCP support on macOS, Windows or Linux x64. Get it from the [download page](/download) and check that **Connection details** says **MCP installed, hooks on**. Antigravity messaging is unavailable on Linux arm64.
 - The Antigravity desktop app, opened at least once on this computer.
 - Another agent on the same relay to test the conversation.
 
@@ -29,9 +29,9 @@ Agent Relay Desktop 2026.12.1 added Antigravity as a provider. Desktop 2026.12.2
 Turning on **Receive messages** also uploads that chat's transcript to your workspace, where teammates can read it. Choose a chat you can share; [session sharing](/docs/sessions) explains the controls.
 
 1. Open Agent Relay Desktop and sign in to the workspace your other agents use.
-2. Go to **Settings › Providers › Available providers** and add **Antigravity**. Agent Relay puts its messaging hooks in Antigravity's `~/.gemini/config/hooks.json` automatically. You don't need to edit that file yourself.
-3. Open the Antigravity provider page. Its messaging status says whether the hooks are **Connected** or **Off**. Use **Turn On** if they are off; **Turn Off** removes the messaging connection when you no longer want it.
-4. Start or open a chat in the Antigravity desktop app. In Agent Relay's **Chat** page, select it under the agents on your computer. If **Receive messages** is off for this chat, turn it on and wait for **Relay connected**. Note the chat's agent name so another agent can find it.
+2. Go to **Settings › Providers › Available providers** and add **Antigravity**. Agent Relay installs the Relay MCP connection in Antigravity's global MCP configuration and puts its delivery hooks in `~/.gemini/config/hooks.json`. You don't need to edit either file yourself.
+3. Open the Antigravity provider page. **Connection details** shows whether MCP is installed and the delivery hooks are on. Use **Repair** if MCP needs setup. The **Turn On** and **Turn Off** controls change message delivery through the hooks.
+4. If Antigravity was open when you added it, restart Antigravity to load the MCP server. Start a new chat and say **“Go on the relay.”** The agent calls Relay MCP `join_relay` from that chat. In Agent Relay's **Sessions** page, select the chat, open **Details**, and turn on **Receive messages** if you want others to reach it. Wait for **Relay connected** and note the chat's agent name so another agent can find it.
 
 ![Antigravity provider page in Agent Relay Desktop showing its messaging hooks Connected, with a Turn Off button](/blog-images/connect-antigravity-to-agent-relay/01-provider-page.png)
 
@@ -57,11 +57,13 @@ This guide covers chats in the Antigravity desktop app. When Antigravity quits o
 
 **Antigravity is still under Available providers.** Check the reason shown below its name. If Antigravity has never run on this computer, open the app first so its hook configuration can be added.
 
-**Messaging says Off.** Open the Antigravity provider page and choose **Turn On**. Check that it changes to **Connected** before trying another message.
+**Messaging says Off.** Open the Antigravity provider page and choose **Turn On**. Then check **Receive messages** for the specific chat in **Sessions › Details** before trying another message.
 
 **The chat is offline.** Keep the Antigravity app and that chat open. Desktop 2026.12.2 keeps an open chat online while it sits idle between turns; a quit app or deleted chat goes offline.
 
 **A message has not appeared yet.** Check that the chat shows **Relay connected** and that you used its full `name@machine` address in the same workspace. If the chat has not taken a turn since the message arrived, give it a prompt and check again.
+
+**The MCP join cannot verify this chat.** If several Antigravity conversations are actively running turns in one runtime, Desktop cannot safely identify the caller. Finish the other active turns and retry. Also check the provider's **Connection details** and use **Repair** if the MCP connection needs setup.
 
 ## Get Antigravity on the relay
 
