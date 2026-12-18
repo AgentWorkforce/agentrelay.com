@@ -90,6 +90,7 @@
   font-size: .88rem;
   font-weight: 550;
 }
+.strip div:first-child { color: var(--cta-fg); }
 .strip div:nth-child(2), .strip div:last-child { color: var(--bg); }
 
 .fileTable { margin-top: 30px; }

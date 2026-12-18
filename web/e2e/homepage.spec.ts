@@ -396,6 +396,9 @@ test('the site and web theme share the white action color and downloadable asset
 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/brand');
+  const action = page.getByText('Action', { exact: true });
+  await expect(action).toHaveCSS('background-color', white);
+  await expect(action).toHaveCSS('color', 'rgb(9, 23, 58)');
   const downloads = await page.locator('main a[download]').evaluateAll(links => links.map(a => a.getAttribute('href')));
   expect(new Set(downloads).size).toBe(17);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
@@ -407,6 +410,19 @@ test('the site and web theme share the white action color and downloadable asset
   await expect(page.locator('body')).toHaveAttribute('data-copied', /--cta-bg: #F7FBFF;/);
   await expect(page.locator('main pre')).toContainText('--bg: #050912;');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+});
+
+test('webhook and Wake API actions use the contrasting action colors', async ({ page }) => {
+  await page.goto('/mcp-events-shim');
+  const webhook = page.getByRole('button', { name: /^Get a webhook for/ });
+  await expect(webhook).toHaveCSS('background-color', 'rgb(247, 251, 255)');
+  await expect(webhook).toHaveCSS('color', 'rgb(9, 23, 58)');
+  await page.goto('/mcp-events-shim/api');
+  for (const name of ['Talk to us about volume', 'Get a quote']) {
+    const action = page.getByRole('link', { name });
+    await expect(action).toHaveCSS('background-color', 'rgb(247, 251, 255)');
+    await expect(action).toHaveCSS('color', 'rgb(9, 23, 58)');
+  }
 });
 
 test('About introduces both founders and links their profiles and the demo', async ({ page }) => {

@@ -6,7 +6,8 @@ import { createPortal } from 'react-dom';
 import { choices, presets, type HeroCopy } from './hero-choices';
 import s from './hero-preview.module.css';
 
-const original = presets.length - 1;
+// The selector and ?hero= links are one-based.
+const defaultIndex = 7 - 1;
 const draftKey = 'relay.hero-drafts.v1';
 type Drafts = Record<number, HeroCopy | undefined>;
 
@@ -26,9 +27,9 @@ export default function HeroEditor() {
   const [selection, setSelection] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<Drafts>({});
   const [editing, setEditing] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [dockState, setDockState] = useState<'initial' | 'minimized' | 'restored'>('initial');
   const editButton = useRef<HTMLButtonElement>(null);
-  const index = selection ?? original;
+  const index = selection ?? defaultIndex;
   const copy = drafts[index] ?? presets[index];
   const lines = copy.headline.split('\n');
   const [first, ...rest] = lines;
@@ -36,7 +37,7 @@ export default function HeroEditor() {
 
   useEffect(() => {
     const requested = Number(new URLSearchParams(location.search).get('hero')) - 1;
-    setSelection(presets[requested] ? requested : original);
+    setSelection(presets[requested] ? requested : defaultIndex);
     setDrafts(readDrafts());
   }, []);
 
@@ -69,8 +70,8 @@ export default function HeroEditor() {
   const dock = (
     <aside className={s.dock + ' ph-no-capture'} aria-label="Hero preview"
       onKeyDown={event => { if (editing && event.key === 'Escape') done(); }}>
-      {collapsed ? (
-        <button type="button" className={s.restore} onClick={() => setCollapsed(false)}>Hero copy</button>
+      {dockState === 'minimized' ? (
+        <button type="button" autoFocus className={s.restore} onClick={() => setDockState('restored')}>Hero copy</button>
       ) : (
         <div className={s.panel}>
           {editing && (
@@ -99,7 +100,7 @@ export default function HeroEditor() {
               <span className={s.counter}>{index + 1}/{presets.length}</span>
               <span className={s.name}>{copy.headline.replaceAll('\n', ' ') || 'Untitled'}</span>
               <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg>
-              <select aria-label="Hero copy" value={index} onChange={event => select(Number(event.target.value))}>
+              <select aria-label="Hero copy" autoFocus={dockState === 'restored'} value={index} onChange={event => select(Number(event.target.value))}>
                 {choices.map(group => (
                   <optgroup key={group.label} label={group.label}>
                     {group.options.map(option => {
@@ -125,7 +126,7 @@ export default function HeroEditor() {
               }}>{editing ? 'Done' : 'Edit'}</button>
             <button type="button" aria-label="Minimize hero preview" onClick={() => {
               setEditing(false);
-              setCollapsed(true);
+              setDockState('minimized');
             }}>
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
             </button>
