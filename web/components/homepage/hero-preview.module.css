@@ -1,0 +1,84 @@
+.title, .subtitle { white-space: pre-line; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .title[data-width='wide'] { font-size: min(8.85vw, 3.9rem); }
+}
+@media (max-width: 880px) {
+  .title[data-width='long'] { font-size: 7.2vw; }
+}
+.dock {
+  position: fixed;
+  z-index: 45;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  width: min(554px, 100% - 24px);
+  color-scheme: light;
+  color: #161c23;
+  font: 550 .875rem/1.35 var(--font-geist-sans), sans-serif;
+}
+.dock:has(.restore) { left: auto; right: 14px; translate: none; width: auto; }
+.panel, .restore {
+  border: 1px solid #d8dce1;
+  border-radius: 12px;
+  background: #f8f9fa;
+}
+.dock button, .choice, .bar, .note { display: flex; align-items: center; }
+.dock button, .choice {
+  cursor: pointer;
+  height: 40px;
+  border-radius: 7px;
+  justify-content: center;
+}
+.dock button { flex: none; min-width: 40px; }
+.dock button:hover:enabled, .choice:hover { background: #e5e9ec; }
+.dock button:focus-visible, .choice:focus-within { outline: 2px solid #276594; outline-offset: -2px; }
+.dock svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.restore { padding: 0 14px; }
+.bar { padding: 5px; }
+.dock .edit { min-width: 58px; margin-inline: 4px; color: #fff; background: #17202b; }
+.dock .edit:hover:enabled { background: #344151; }
+.dock .edit:focus-visible { outline-color: #99d9ff; }
+.choice {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  gap: 9px;
+  padding-inline: 8px;
+}
+.choice select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.counter { flex: none; font: 500 .75rem var(--font-geist-mono), monospace; color: #536270; }
+.name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor {
+  display: grid;
+  gap: 12px;
+  padding: 16px 16px 10px;
+  border-bottom: 1px solid #d8dce1;
+  max-height: min(48dvh, 340px);
+  overflow: auto;
+}
+.editor label { display: grid; gap: 5px; font-size: .8125rem; }
+.editor textarea {
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  padding: 8px 10px;
+  font: 400 1rem/1.35 var(--font-geist-sans), sans-serif;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #bec6ce;
+}
+.editor textarea:focus { outline: 2px solid #276594; outline-offset: -1px; }
+.note { justify-content: space-between; color: #536270; font-size: .8125rem; font-weight: 450; }
+.note button { color: #13283e; padding-inline: 10px; height: 32px; font-weight: 600; }
+.note button:disabled { color: #808891; cursor: default; }
+/* Leave room for the local Next.js indicator. */
+@media (max-width: 690px) {
+  :global(body:has(nextjs-portal)) .dock { bottom: 68px; }
+}
+@media (max-width: 540px) {
+  .dock { width: calc(100% - 16px); font-size: .8125rem; }
+  .bar { padding: 3px; }
+  .choice { gap: 6px; padding-inline: 2px; }
+  .dock .edit { min-width: 48px; }
+  .editor { padding: 12px; gap: 8px; }
+}
