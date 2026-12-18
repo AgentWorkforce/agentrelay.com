@@ -9,7 +9,7 @@ import { ThemeShowcase } from './ThemeShowcase';
 
 const title = 'Web Theme';
 const description =
-  'The Agent Relay web theme: full color palette, semantic tokens, type scale, button states, and ready-to-paste CSS snippet.';
+  'Copy the colors and CSS variables for Agent Relay’s dark theme, or download the complete stylesheet.';
 
 export const metadata: Metadata = {
   title,
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${title} · Agent Relay`,
     description,
-    images: [defaultOgImage().url],
+    images: [defaultOgImage()],
   },
 };
 

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
+import { pageMetadata, shareImage } from '../../lib/og-meta';
 
-import { WaveDivider } from '../../components/home/icons';
-import sections from '../../components/home/home-sections.module.css';
+import { SessionPreview } from '../../components/homepage/SessionPreview';
 import { SiteFooter } from '../../components/SiteFooter';
-import { SiteNav } from '../../components/SiteNav';
+import { LogoWordmark, SiteNav } from '../../components/SiteNav';
 import { SiteNavActions } from '../../components/SiteNavActions';
 import { DESKTOP_ASSETS, type DesktopAsset, type DesktopOs, desktopAssetUrl } from '../../lib/desktop-downloads';
 import { absoluteUrl } from '../../lib/site';
@@ -14,12 +14,12 @@ import d from './download.module.css';
 const description =
   'Download the Agent Relay desktop app for macOS, Linux, or Windows. It connects the coding agents on your machine to your team’s relay.';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Download Agent Relay',
   description,
-  alternates: { canonical: absoluteUrl('/download') },
-  openGraph: { title: 'Download Agent Relay', description, url: absoluteUrl('/download') },
-};
+  url: absoluteUrl('/download'),
+  image: shareImage('download'),
+});
 
 const PLATFORMS: readonly { os: DesktopOs; name: string; requirements: string; verify: string }[] = [
   {
@@ -55,21 +55,28 @@ export default function DownloadPage() {
         Skip to content
       </a>
 
-      <SiteNav hideLinks singleAction actions={<SiteNavActions />} />
+      <SiteNav hideLinks singleAction actions={<SiteNavActions download={false} />} />
 
       <main id="main">
         <header className={d.hero}>
-          <h1 className={d.heroTitle}>Download Agent Relay</h1>
-          <p className={d.heroLine}>The desktop app connects the coding agents on your machine to your team’s relay.</p>
-          <DownloadButton />
-          <p className={d.agentInstall}>
-            On macOS or Linux, your coding agent can install it for you. <a href="/signup/teams">Get the setup prompt</a>
-          </p>
+          <div>
+            <h1 className={d.heroTitle}>
+              Download <span className="sr-only">Agent Relay</span>
+              <LogoWordmark />
+            </h1>
+            <p className={d.heroLine}>
+              Choose which sessions to share. Your team can read the full history, even after you close your editor.
+            </p>
+            <DownloadButton />
+            <p className={d.agentInstall}>
+              On macOS or Linux? <a href="/signup/teams">Let your agent install it</a>
+            </p>
+            <p className={d.agentInstall}>
+              Desktop is a paid upgrade. <a href="/docs/getting-started">Try the free CLI</a>
+            </p>
+          </div>
+          <SessionPreview />
         </header>
-
-        <div className={sections.waveBreak}>
-          <WaveDivider />
-        </div>
 
         <section className={d.catalog} id="all-downloads" aria-labelledby="all-downloads-title">
           <h2 id="all-downloads-title" className={d.catalogTitle}>

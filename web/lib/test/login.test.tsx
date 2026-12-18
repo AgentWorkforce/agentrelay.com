@@ -57,7 +57,8 @@ describe('login page', () => {
   it('shows every agent it works with', async () => {
     const html = await render({});
     expect(html).toContain('Works with all your agents');
-    for (const label of ['Claude', 'Codex', 'OpenCode', 'Gemini', 'Copilot', 'Cursor', 'Grok', 'Muse']) {
+    expect(html).not.toContain('title="Cursor"');
+    for (const label of ['Claude', 'Codex', 'OpenCode', 'Gemini', 'Copilot', 'Grok Build', 'Muse']) {
       expect(html).toContain(`title="${label}"`);
     }
   });

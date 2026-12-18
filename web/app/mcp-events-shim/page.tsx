@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: TITLE,
     description: DESCRIPTION,
-    images: [defaultOgImage().url],
+    images: [defaultOgImage()],
   },
   // The page holds per-visitor capability links in its fragment; nothing to index beyond the landing copy.
   robots: { index: true, follow: true },

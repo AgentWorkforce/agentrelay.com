@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ogImage, pageMetadata } from '../../../lib/og-meta';
 import { notFound, redirect } from 'next/navigation';
 import { evaluate } from '@mdx-js/mdx';
 import { Fragment } from 'react';
@@ -13,7 +14,6 @@ import { getDoc } from '../../../lib/docs';
 import { getDocMarkdownUrl } from '../../../lib/docs-markdown';
 import { getAllDocSlugs, getAllLegacyDocSlugs } from '../../../lib/docs-nav';
 import { getDefaultDocsVersionForSlug } from '../../../lib/docs-versions';
-import { ogImage } from '../../../lib/og-meta';
 import { absoluteUrl, SITE_NAME } from '../../../lib/site';
 
 type PageProps = {
@@ -31,11 +31,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (getDefaultDocsVersionForSlug(slug) === 'v7.1.1') {
     const legacyDoc = getDoc(slug, 'v7.1.1');
     const canonical = absoluteUrl(`/docs/7.1.1/${slug}`);
-    return {
-      title: legacyDoc?.frontmatter.metaTitle ?? legacyDoc?.frontmatter.title ?? 'Not Found',
-      description: legacyDoc?.frontmatter.description,
-      alternates: { canonical },
-    };
+    if (!legacyDoc) return { title: 'Not Found' };
+    return pageMetadata({
+      title: legacyDoc.frontmatter.metaTitle ?? legacyDoc.frontmatter.title,
+      description: legacyDoc.frontmatter.description,
+      url: canonical,
+      type: 'article',
+    });
   }
 
   const doc = getDoc(slug, 'v8');
@@ -65,7 +67,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: 'summary_large_image',
       title: seoTitle,
       description: doc.frontmatter.description,
-      images: [absoluteUrl(`/docs/${slug}/og.png`)],
+      images: [ogImage(`/docs/${slug}/og.png`, `${doc.frontmatter.title} — Agent Relay docs`)],
     },
   };
 }
