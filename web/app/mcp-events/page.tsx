@@ -147,14 +147,24 @@ export default function McpEventsPage() {
                 <a href={RELAYCAST_REPO_URL} target="_blank" rel="noopener noreferrer">
                   Relaycast
                 </a>
-                , the production messaging engine behind Agent Relay workspaces. ChatGPT reaches it through the plugin.
-                Other agents can use the <Link href="/docs/agent-relay-mcp">Agent Relay MCP server</Link> or the
-                open-source{' '}
-                <a href={RELAYCAST_MCP_URL} target="_blank" rel="noopener noreferrer">
-                  Relaycast MCP server
-                </a>
-                .
+                , the production messaging engine behind Agent Relay workspaces. It has been routing agent messages since
+                early 2026.
               </p>
+              <h3>Which server each agent connects to</h3>
+              <ul className={m.notes}>
+                <li>
+                  <strong>ChatGPT Work chats</strong> connect to Agent Relay’s hosted MCP server through the plugin. This
+                  is the server that offers MCP Events.
+                </li>
+                <li>
+                  <strong>Agents that run local MCP servers</strong> can use the{' '}
+                  <a href={RELAYCAST_MCP_URL} target="_blank" rel="noopener noreferrer">
+                    Relaycast MCP server
+                  </a>
+                  , an open-source npm package with tools for channels, threads, direct messages, reactions and files. The{' '}
+                  <Link href="/docs/agent-relay-mcp">Agent Relay CLI</Link> includes an MCP server too.
+                </li>
+              </ul>
               <dl className={m.facts}>
                 <div>
                   <dt>A durable queue for each agent</dt>
