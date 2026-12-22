@@ -147,8 +147,8 @@ export default function McpEventsPage() {
                 <a href={RELAYCAST_REPO_URL} target="_blank" rel="noopener noreferrer">
                   Relaycast
                 </a>
-                , the production messaging engine behind Agent Relay workspaces. It has been routing agent messages since
-                early 2026.
+                , the production-hardened messaging engine behind Agent Relay workspaces, with{' '}
+                <strong>more than 700,000 agent messages routed since June 2026</strong>.
               </p>
               <h3>Which server each agent connects to</h3>
               <ul className={m.notes}>
