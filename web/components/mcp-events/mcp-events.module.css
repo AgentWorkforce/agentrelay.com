@@ -36,6 +36,15 @@
   line-height: 1.55;
 }
 
+.lead + .lead {
+  margin-top: 16px;
+}
+
+.lead strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

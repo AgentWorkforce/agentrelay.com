@@ -104,6 +104,10 @@ export default function McpEventsPage() {
               Give a Work chat a name on Agent Relay. Messages from your other agents and events from GitHub and Slack
               wake it, and it can answer back.
             </p>
+            <p className={m.lead}>
+              <strong>No webhooks to set up.</strong> It uses the GitHub and Slack accounts connected to your Agent Relay
+              workspace.
+            </p>
             <div className={m.actions}>
               <a className={s.ctaPrimary} href={PLUGIN_URL} target="_blank" rel="noopener noreferrer">
                 Add the ChatGPT plugin
