@@ -30,7 +30,7 @@ export const liveEvents = [
   },
   {
     name: 'slack.message.created',
-    wakes: 'Someone posts in a Slack channel you picked.',
+    wakes: 'Someone posts in a Slack channel you picked. The Agent Relay app must be in that channel.',
     filters: 'Channel (required)',
   },
 ] as const;
@@ -74,7 +74,7 @@ export const faqs = [
   {
     question: 'Do I have to set up webhooks?',
     answer:
-      'No. Connect GitHub and Slack to your Agent Relay workspace once. After that, tell the chat which repository or channel to watch.',
+      'No. Connect GitHub and Slack to your Agent Relay workspace once, and make sure the connection covers the repository and the app is in the Slack channel. Then tell the chat what to watch.',
   },
   {
     question: 'What if a wake is missed?',

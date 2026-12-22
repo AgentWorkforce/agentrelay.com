@@ -225,8 +225,12 @@ export default function McpEventsPage() {
               <li>
                 <h3>Choose what it watches</h3>
                 <p>
-                  Connect GitHub and Slack in your <a href={INTEGRATIONS_URL}>workspace integrations</a>. If they’re
-                  already connected, there’s nothing more to set up. Then ask in plain words:
+                  Connect GitHub and Slack in your <a href={INTEGRATIONS_URL}>workspace integrations</a>, if they aren’t
+                  already. The GitHub connection must include the repository you want to watch.
+                </p>
+                <p>
+                  Slack only sends events from channels the Agent Relay app is in, so add the app to the channel first.
+                  Private channels need an invite. Then ask in plain words:
                 </p>
                 <CopyPrompt text={WATCH_PROMPT} label="the example request" />
               </li>
