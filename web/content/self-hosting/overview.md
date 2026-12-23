@@ -138,7 +138,8 @@ restart or node loss interrupts that component for as long as it takes to
 reschedule, usually a few minutes, and clients reconnect by themselves. Only the
 session read API can run more than one replica. Plan maintenance with that in
 mind. Relaycast's upload volume lives in one Availability Zone, so keep nodes
-available in that zone.
+available in that zone. See [Relaycast storage and scaling](/docs/self-hosting/relaycast-storage)
+to check your backend and rehearse messaging recovery.
 
 ## Scaling up
 
