@@ -31,16 +31,16 @@ export default function Page() {
           <h2>How consent works</h2>
           <p>The assistant writes a private draft. The customer sees that draft and shares only the exact text they approve. They can keep a draft private, and disconnect at any time.</p>
           <p>A draft, a refusal and an unopened setup link produce no event, status or field for the business.</p>
+          <p>Where the operator has configured email, a waiting question sends the customer an email with a link to their private review page, at most once every 15 minutes. The email names no application, partner or question, and the customer can turn it off.</p>
         </section>
         <section className={s.section}>
           <h2>Not done</h2>
           <ul>
             <li>A published SDK package.</li>
-            <li>Telling the customer about a new question.</li>
             <li>A reconnect that pins the same assistant.</li>
             <li>Server-side retry of an uncertain send.</li>
             <li>Retention limits for questions and answers. Use synthetic data until set.</li>
-            <li>Limited providers.</li>
+            <li>Providers other than Dot and Grok Bot.</li>
           </ul>
         </section>
         <section className={s.section}>

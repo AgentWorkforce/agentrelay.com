@@ -65,6 +65,10 @@ Control serves two pages on the dashboard origin, so the customer's sign-in cook
 
 Every page is under `/cloud/assistants`. An edge that sends only listed dashboard paths to Control needs that one prefix.
 
+## Email notices
+
+With `SELFHOST_SMTP_*` set, a waiting question emails the person a link to `/cloud/assistants`. The email names no application, partner or question. It is sent a minute after the question, at most once every 15 minutes, and not at all if nothing is waiting by then. The person turns it off on that page (`GET`/`POST /cloud/api/v1/assistant-notices`). Partners cannot see the setting or whether an email was sent.
+
 ## Webhooks
 
 Events: `connection.created`, `connection.updated`, `request.answered` and `request.expired`.
@@ -106,7 +110,6 @@ In your own backend:
 ## Not done
 
 - A published SDK package. A copyable client is in the example directory.
-- Telling the customer about a new question. They open the connections page.
 - A reconnect that pins the same assistant. Today a partner starts a new setup.
 - Server-side retry of an uncertain send. The partner repeats the same request.
 - Retention limits for questions and answers. Use synthetic data until set.
