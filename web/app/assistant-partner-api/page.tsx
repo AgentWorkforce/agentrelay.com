@@ -37,6 +37,7 @@ export default function Page() {
           <h2>Not done</h2>
           <ul>
             <li>A published SDK package.</li>
+            <li>Telling the customer about a new question where the operator has not configured email. They open their connections page.</li>
             <li>A reconnect that pins the same assistant.</li>
             <li>Server-side retry of an uncertain send.</li>
             <li>Retention limits for questions and answers. Use synthetic data until set.</li>

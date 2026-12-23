@@ -10,7 +10,7 @@ description: 'Draft reference for the personal assistant partner API: partner ap
 
 The personal assistant partner API lets a business ask a customer's own assistant a question. The customer sees the assistant's private draft and shares only the exact text they approve. An ordinary backend and a business agent use the same API.
 
-The authoritative contract is [`docs/assistant-partner-api.md`](https://github.com/AgentWorkforce/relay-control/blob/46b7f16/docs/assistant-partner-api.md) in the relay-control repository, pinned here at commit `46b7f16`. The request contract it implements is [`docs/assistant-client.md`](https://github.com/AgentWorkforce/relay-control/blob/46b7f16/docs/assistant-client.md). If this page and those files differ, the files win.
+The authoritative contract is [`docs/assistant-partner-api.md`](https://github.com/AgentWorkforce/relay-control/blob/9bcbce1/docs/assistant-partner-api.md) in the relay-control repository, pinned here at commit `9bcbce1`. The request contract it implements is [`docs/assistant-client.md`](https://github.com/AgentWorkforce/relay-control/blob/9bcbce1/docs/assistant-client.md). If this page and those files differ, the files win.
 
 ## Partner application
 
@@ -90,7 +90,7 @@ An answer is a person's approved words, not permission to book, buy or change an
 
 ## Quickstart
 
-A copyable client, a runnable quickstart and an OpenAPI file are in [`examples/assistant-partner`](https://github.com/AgentWorkforce/relay-control/blob/46b7f16/examples/assistant-partner/README.md) in relay-control: [`quickstart.mjs`](https://github.com/AgentWorkforce/relay-control/blob/46b7f16/examples/assistant-partner/quickstart.mjs) and [`openapi.yaml`](https://github.com/AgentWorkforce/relay-control/blob/46b7f16/examples/assistant-partner/openapi.yaml).
+A copyable client, a runnable quickstart and an OpenAPI file are in [`examples/assistant-partner`](https://github.com/AgentWorkforce/relay-control/blob/9bcbce1/examples/assistant-partner/README.md) in relay-control: [`quickstart.mjs`](https://github.com/AgentWorkforce/relay-control/blob/9bcbce1/examples/assistant-partner/quickstart.mjs) and [`openapi.yaml`](https://github.com/AgentWorkforce/relay-control/blob/9bcbce1/examples/assistant-partner/openapi.yaml).
 
 You need an installation with the `assistants` feature on and a **test** application key from its workspace owner or admin. Use fictional data only.
 
@@ -110,6 +110,7 @@ In your own backend:
 ## Not done
 
 - A published SDK package. A copyable client is in the example directory.
+- Telling the customer about a new question without `SELFHOST_SMTP_*`. They open the connections page.
 - A reconnect that pins the same assistant. Today a partner starts a new setup.
 - Server-side retry of an uncertain send. The partner repeats the same request.
 - Retention limits for questions and answers. Use synthetic data until set.
