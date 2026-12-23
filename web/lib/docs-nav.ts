@@ -1,6 +1,12 @@
 export interface NavItem {
   title: string;
   slug: string;
+  /**
+   * Link to a page outside `/docs/<slug>`, such as a guide. Such an item is
+   * only a sidebar link: it is not a current doc slug, so it is not built,
+   * mirrored, indexed, or listed in the sitemap from here.
+   */
+  href?: string;
 }
 
 export interface NavGroup {
@@ -16,8 +22,16 @@ export const docsNav: NavGroup[] = [
       { title: 'Getting started', slug: 'getting-started' },
       { title: 'Desktop app (upgrade)', slug: 'quickstart' },
       { title: 'Headless Mac or Linux', slug: 'headless-server' },
+    ],
+  },
+  {
+    title: 'Integrations',
+    items: [
+      { title: 'All integrations', slug: 'integrations' },
       { title: 'Claude connector', slug: 'claude-connector' },
       { title: 'Aside', slug: 'aside' },
+      { title: 'Devin', slug: 'devin', href: '/docs/guides/devin' },
+      { title: 'Replicas', slug: 'replicas' },
     ],
   },
   {
@@ -30,10 +44,6 @@ export const docsNav: NavGroup[] = [
       { title: 'Public address', slug: 'forward-deployed-agents' },
       { title: 'Relay Connect', slug: 'relay-connect' },
     ],
-  },
-  {
-    title: 'Hosted agents',
-    items: [{ title: 'Replicas', slug: 'replicas' }],
   },
   {
     title: 'Flows',
@@ -57,7 +67,10 @@ export const markdownOnlyDocs: NavItem[] = [
   { title: 'Introduction', slug: 'introduction' },
 ];
 
-const humanDocsSlugs = docsNav.flatMap((group) => group.items.map((item) => item.slug));
+/** Sidebar items that are pages under `/docs/<slug>`, not links elsewhere. */
+export const humanDocsItems: NavItem[] = docsNav.flatMap((group) => group.items.filter((item) => !item.href));
+
+const humanDocsSlugs = humanDocsItems.map((item) => item.slug);
 
 export const agentDocsSlugs = agentDocs.map((item) => item.slug);
 

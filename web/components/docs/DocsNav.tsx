@@ -12,6 +12,7 @@ import {
   Clock3,
   Compass,
   FolderOpen,
+  Globe,
   Hash,
   Mail,
   Network,
@@ -89,6 +90,11 @@ const navIcons: Record<string, NavIcon> = {
   'grok-bot': Bot,
   chatgpt: Bot,
   'more-agents': Users,
+  integrations: Plug,
+  'claude-connector': SiClaude,
+  aside: Globe,
+  devin: Bot,
+  replicas: Cloud,
   'forward-deployed-agents': Send,
   'relay-connect': Network,
   agents: Bot,
@@ -205,7 +211,7 @@ export function DocsNav({ variant = 'sidebar' }: { variant?: 'sidebar' | 'mobile
           <h4 className={styles.navGroupTitle}>{group.title}</h4>
           <ul className={styles.navList}>
             {group.items.map((item) => {
-              const href = `${docsBasePath}/${item.slug}`;
+              const href = item.href ?? `${docsBasePath}/${item.slug}`;
               const isActive =
                 pathname === href ||
                 (item.slug === 'introduction' &&
