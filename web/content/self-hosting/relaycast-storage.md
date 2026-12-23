@@ -38,14 +38,17 @@ require `jq`. Keep the filters in place so you only print the selected fields.
 
 ```sh
 helm -n agent-relay get values agent-relay --all -o json |
-  jq '.relaycast | {backend: .runtime.backend, replicas: .replicaCount}'
+  jq -e '.relaycast | select(.runtime.backend != null) |
+    {backend: .runtime.backend, replicas: .replicaCount}'
 
 kubectl -n agent-relay get deployment \
   -l app.kubernetes.io/name=relaycast,app.kubernetes.io/instance=agent-relay \
-  -o json | jq -r '.items[] | .metadata.name as $name |
+  -o json | jq -er '.items[] | .metadata.name as $name |
     .spec.template.spec.containers[] | select(.name == "relaycast") |
-    .env[]?.name | select(. == "RELAYCAST_DB_PATH" or . == "RELAYCAST_DATABASE_URL_FILE") |
-    [$name, .] | @tsv'
+    [.env[]? | .name |
+      select(. == "RELAYCAST_DB_PATH" or . == "RELAYCAST_DATABASE_URL_FILE")] as $keys |
+    if ($keys | length) == 1 then [$name, $keys[0]] | @tsv
+    else error("Expected one Relaycast backend setting") end'
 ```
 
 | Helm backend | Expected Deployment setting |
