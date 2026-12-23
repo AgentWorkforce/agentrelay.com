@@ -443,6 +443,10 @@ grep -n '__[A-Z_]*__' values.yaml
 **Done when:** the only line printed is `__LLM_MODEL__`. You set that one later,
 when you [turn on titles and summaries](/docs/self-hosting/after-install).
 
+Keep this last values file in every Helm command. It selects PostgreSQL
+for [Relaycast messaging](/docs/self-hosting/relaycast-storage). Omitting it
+can leave messages on the local SQLite volume.
+
 The domain, region, bucket, OpenSearch URL, org and admin each appear once, in
 the `site:` block at the top of `values.yaml`; the chart fills every other
 place that needs them. Check the file before you install. This needs no

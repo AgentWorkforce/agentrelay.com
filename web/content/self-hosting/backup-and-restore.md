@@ -8,6 +8,11 @@ have restored it at least once. This page says what to capture, and how.
 
 ## What a backup covers
 
+[Check your Relaycast backend](/docs/self-hosting/relaycast-storage) first.
+The table assumes the standard PostgreSQL installations. With SQLite, the
+Relaycast volume contains **both messages and uploaded files**. Include that
+volume in the recovery set even if you back up PostgreSQL for other services.
+
 | Data | AWS | Google Cloud |
 |---|---|---|
 | PostgreSQL: `relaycontrol`, `relaycast`, `hoopdb` | RDS snapshot | Cloud SQL backup |
