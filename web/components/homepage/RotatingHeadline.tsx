@@ -53,8 +53,8 @@ const PAIRS: [Tool, Tool][] = [
   ['claude', 'custom'],
   ['claude', 'hermes'],
   ['codex', 'hermes'],
-  ['codex', 'cursor'],
-  ['claude', 'cursor'],
+  ['codex', 'grok'],
+  ['claude', 'grok'],
 ];
 
 const STEP_MS = 2400;

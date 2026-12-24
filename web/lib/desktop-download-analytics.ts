@@ -2,8 +2,8 @@ import type { usePostHog } from '@posthog/next';
 
 import type { DesktopAsset } from './desktop-downloads';
 
-/** Where a download button sits: the homepage hero, or the site nav on any page. */
-export type DownloadPlacement = 'hero' | 'nav';
+/** Where a download button appears on the site. */
+export type DownloadPlacement = 'hero' | 'nav' | 'setup';
 
 /**
  * The desktop download funnel: `desktop_download_clicked` when a download

@@ -3,8 +3,9 @@
 
   Reuse guidance:
   - Copy the whole file into another project.
-  - Use the :root block for the standard Agent Relay look.
-  - Keep the semantic token names; that is the main design pattern in the current site.
+  - Set data-theme="dark" on the html element for the marketing site.
+  - Use --cta-bg with --cta-fg for the main action, --primary for text links.
+  - The logo files keep their own two blues on both light and dark surfaces.
 */
 
 :root {
@@ -29,8 +30,8 @@
   --focus-ring: #1c1512;
 
   /* Logo */
-  --logo-primary: #4a90c2;
-  --logo-secondary: rgba(74, 144, 194, 0.5);
+  --logo-primary: #75b8e2;
+  --logo-secondary: #3f6a86;
 
   /* Brand accents */
   --accent-warm: #c1674b;
@@ -99,17 +100,20 @@
 
   /* Semantic tokens */
   --bg: #f9fafb;
+  --page-glow: radial-gradient(ellipse 75% 610px at 72% 0%, var(--primary-100), transparent 75%);
   --bg-elevated: rgba(255, 255, 255, 0.8);
   --fg: #111827;
   --fg-muted: #4b5563;
   --fg-faint: #9ca3af;
   --primary: var(--primary-500);
   --primary-hover: var(--primary-600);
-  --primary-bg: var(--primary-500);
+  --primary-bg: var(--cta-bg);
   --primary-fg: #ffffff;
-  /* The primary button: Curious Blue deepened for 6.5:1 white text, saturated enough to lift off the navy. */
+  /* Light surfaces use Curious Blue with white text. */
+  --cta-fg: var(--primary-fg);
   --cta-bg: #265caa;
   --cta-hover: #204c8f;
+  --cta-active: #1e447e;
   --cta-line: #1e447e;
   --secondary-bg: var(--secondary-100);
   --secondary-fg: var(--secondary-600);
@@ -147,8 +151,8 @@
   --footer-muted: rgba(255, 255, 255, 0.7);
   --footer-faint: rgba(255, 255, 255, 0.4);
   --footer-line: rgba(255, 255, 255, 0.12);
-  --btn-bg: var(--primary-500);
-  --btn-hover: var(--primary-600);
+  --btn-bg: var(--cta-bg);
+  --btn-hover: var(--cta-hover);
   --hero-gradient: linear-gradient(180deg, var(--bg) 0%, var(--primary-50) 100%);
   --landing-hero-bg: linear-gradient(180deg, #f3f8fc 0%, #e8f1f8 18%, #d4e4f1 54%, #b5cee2 100%);
   --secondary-surface: #ebf3f8;
@@ -178,37 +182,42 @@
 }
 
 :root[data-theme='dark'] {
-  --focus-ring: #ffd9c4;
-  --bg: #08111a;
-  --bg-elevated: rgba(12, 20, 30, 0.82);
-  --fg: #edf4fb;
-  --fg-muted: #a8b8c8;
-  --fg-faint: #77879a;
-  --primary: #74b8e2;
-  --primary-hover: #94cbef;
-  --primary-bg: #3b789f;
-  --primary-fg: #ffffff;
+  --focus-ring: #ceebff;
+  --bg: #050912;
+  --bg-elevated: rgba(13, 22, 39, 0.82);
+  --fg: #f4f7ff;
+  --fg-muted: #b4c3dc;
+  --fg-faint: #92a4c0;
+  --primary: #a3d5ff;
+  --primary-hover: #ceebff;
+  /* White actions keep the strongest contrast against the night background. */
+  --cta-bg: #f7fbff;
+  --cta-fg: #09173a;
+  --cta-hover: #daedff;
+  --cta-active: #bfdcff;
+  --cta-line: #c5dcfc;
+  --page-glow: none;
   --secondary-bg: rgba(193, 103, 75, 0.14);
   --secondary-fg: #f0b39f;
   --line: rgba(116, 184, 226, 0.18);
   --scrollbar-thumb: #426d8a;
-  --surface: #0f1b29;
-  --surface-strong: #132234;
-  --section-bg: #0b141f;
-  --code-bg: #0a182c;
+  --surface: #0d1627;
+  --surface-strong: #16243b;
+  --section-bg: #090f1c;
+  --code-bg: #0e182a;
   --code-fg: #dbe5f0;
   --inline-code-bg: rgba(116, 184, 226, 0.14);
   --inline-code-fg: #c6e6fa;
-  --card-bg: rgba(15, 27, 41, 0.84);
+  --card-bg: rgba(13, 22, 39, 0.84);
   --card-border: rgba(116, 184, 226, 0.16);
   --card-hover-border: rgba(116, 184, 226, 0.32);
   --note-bg: rgba(116, 184, 226, 0.1);
   --link-underline: rgba(116, 184, 226, 0.35);
-  --nav-solid-bg: #0c1c2a;
-  --nav-bg: rgba(12, 28, 42, 0.92);
-  --nav-fg: #edf4fb;
-  --nav-muted: rgba(237, 244, 251, 0.78);
-  --nav-subtle: rgba(237, 244, 251, 0.54);
+  --nav-solid-bg: #0c1425;
+  --nav-bg: rgba(4, 9, 19, 0.94);
+  --nav-fg: #f4f7ff;
+  --nav-muted: #dde7fa;
+  --nav-subtle: #abbcda;
   --nav-surface: rgba(255, 255, 255, 0.06);
   --nav-surface-hover: rgba(255, 255, 255, 0.1);
   --nav-border: rgba(255, 255, 255, 0.14);
@@ -217,17 +226,15 @@
   --nav-shadow: rgba(0, 0, 0, 0.36);
   --nav-inset: rgba(255, 255, 255, 0.05);
   --nav-logo-wordmark: var(--nav-fg);
-  --nav-logo-mark: var(--primary);
-  --footer-bg: linear-gradient(180deg, #10263a 0%, #08111a 100%);
-  --footer-fg: #edf4fb;
+  --nav-logo-mark: #8dcfff;
+  --footer-bg: #04070e;
+  --footer-fg: #f4f7ff;
   --footer-muted: rgba(237, 244, 251, 0.72);
-  --footer-faint: rgba(237, 244, 251, 0.42);
+  --footer-faint: #96a8c4;
   --footer-line: rgba(116, 184, 226, 0.18);
-  --btn-bg: #3b789f;
-  --btn-hover: #366d98;
-  --hero-gradient: linear-gradient(180deg, #08111a 0%, #10263a 56%, #0a1724 100%);
-  --landing-hero-bg: linear-gradient(180deg, #08111a 0%, #10263a 56%, #0a1724 100%);
-  --secondary-surface: #152532;
+  --hero-gradient: linear-gradient(180deg, #050912 0%, #10263a 56%, #0a1724 100%);
+  --landing-hero-bg: linear-gradient(180deg, #050912 0%, #10263a 56%, #0a1724 100%);
+  --secondary-surface: #121e33;
   --showcase-bg: #101821;
   --overlay: rgba(2, 6, 12, 0.56);
   --shadow-strong: 0 18px 64px rgba(0, 0, 0, 0.42);

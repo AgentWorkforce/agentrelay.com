@@ -2,12 +2,11 @@
 .breadcrumbs { display: flex; flex-wrap: wrap; gap: 12px; color: var(--fg-muted); font-size: .85rem; margin-bottom: 40px; }
 .main a { text-underline-offset: 4px; }
 .main a:hover { color: var(--primary-400); }
-.eyebrow { color: var(--primary-400); font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .hero { max-width: 850px; margin-bottom: 64px; }
 .hero h1 { font-family: var(--font-heading), sans-serif; font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1.08; letter-spacing: -.045em; margin: 18px 0 24px; }
 .hero > p:last-child { font-size: 1.15rem; line-height: 1.75; max-width: 68ch; color: var(--fg-muted); }
 .flow { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; padding: 24px 0; border-block: 1px solid var(--line); font-weight: 600; margin-bottom: 64px; }
-.flow span:nth-child(3) { color: var(--primary-400); }
+.flow svg { display: block; height: 1.25em; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 72px; align-items: start; }
 .article { min-width: 0; max-width: 720px; overflow-wrap: anywhere; line-height: 1.85; }
 .article section { margin-bottom: 56px; scroll-margin-top: 110px; }

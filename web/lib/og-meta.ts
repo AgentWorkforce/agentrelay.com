@@ -1,4 +1,5 @@
-import { absoluteUrl } from './site';
+import type { Metadata } from 'next';
+import { absoluteUrl, SITE_NAME } from './site';
 
 /**
  * Open Graph image metadata helpers.
@@ -20,7 +21,7 @@ export const OG_IMAGE_HEIGHT = 630;
 
 /**
  * A fully-specified Open Graph image descriptor. Assignable to both
- * `metadata.openGraph.images` and (via `.url`) `metadata.twitter.images`.
+ * `metadata.openGraph.images` and `metadata.twitter.images`.
  */
 export interface OgImage {
   url: string;
@@ -45,15 +46,13 @@ export function ogImage(path: string, alt: string): OgImage {
   };
 }
 
-/** Alt text for the site-wide default card. */
-export const DEFAULT_OG_ALT = 'Agent Relay — Headless Slack for Agents';
-
-/** Static public card paths. Change the version suffix when the visual changes to bust social caches. */
-export const HOME_OG_ALT = 'Agent Relay — Let Claude Code talk to Codex. Real-time agent to agent messaging.';
-export const HOME_OG_IMAGE_PATH = '/og/agent-relay-home-v20261014.png';
+// Version the URLs when the artwork changes. Social crawlers cache image bytes separately.
+export const HOME_OG_ALT = 'Agent Relay. Share agent sessions with your team.';
+export const HOME_OG_IMAGE_PATH = '/og/agent-relay-home-context.png';
+export const DEFAULT_OG_ALT = HOME_OG_ALT;
 export const FLOWS_OG_ALT = 'Agent Relay Flows — a TypeScript script that runs agents and checks their work';
 export const FLOWS_OG_IMAGE_PATH = '/og/agent-relay-flows-v20260913.png';
-export const DEFAULT_OG_IMAGE_PATH = '/og/agent-relay-default-v20260610.png';
+export const DEFAULT_OG_IMAGE_PATH = HOME_OG_IMAGE_PATH;
 
 /** The site-wide default card. */
 export function defaultOgImage(): OgImage {
@@ -62,3 +61,42 @@ export function defaultOgImage(): OgImage {
 
 export const TEAMS_OG_ALT = 'Agent Relay Teams — your team’s coding agents in one shared view: Claude Code, Codex, OpenCode, Gemini CLI, Copilot, and Grok';
 export const TEAMS_OG_IMAGE_PATH = '/og/agent-relay-teams-v20260915.png';
+
+/** Shared by the card renderer and page metadata so the alt text matches the image. */
+export const shareHeadlines = {
+  enterprise: ['Connect agents', 'across teams.'],
+  download: ['Agent Relay', 'for desktop'],
+  brand: ['Agent Relay', 'Brand kit'],
+  about: ['Meet the founders', 'Will and Khaliq'],
+  blog: ['Agent Relay', 'Blog'],
+  customers: ['Customer', 'stories'],
+  muse: ['Connect Muse', 'to Agent Relay'],
+  'grok-bot': ['Connect Grok Bot', 'to Agent Relay'],
+  duet: ['Connect Duet', 'to Agent Relay'],
+  dots: ['Connect ChatGPT dots', 'to Agent Relay'],
+} as const;
+
+export function shareImage(card: keyof typeof shareHeadlines) {
+  return ogImage(`/og/agent-relay-${card}-v20261213.png`, shareHeadlines[card].join(' '));
+}
+
+/** Next replaces nested metadata wholesale. Keep the two social cards together. */
+export function pageMetadata({
+  title, description, url, image = defaultOgImage(), type = 'website', markdown,
+}: {
+  title: string;
+  description: string;
+  url: string;
+  image?: { url: string; alt: string; width?: number; height?: number; type?: string };
+  type?: 'website' | 'article';
+  markdown?: string;
+}): Metadata {
+  const social = { title, description, images: [image] };
+  return {
+    title: title.includes(SITE_NAME) ? { absolute: title } : title,
+    description,
+    alternates: { canonical: url, ...(markdown && { types: { 'text/markdown': markdown } }) },
+    openGraph: { ...social, siteName: SITE_NAME, url, type },
+    twitter: { ...social, card: 'summary_large_image' },
+  };
+}

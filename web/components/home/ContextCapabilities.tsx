@@ -1,4 +1,5 @@
-import { ClaudeCode, Codex } from '../brand-icons';
+import { ClaudeLogo } from '../AgentToolLogos';
+import { Codex } from '../brand-icons';
 import { FileText, FolderOpen, HardDrive } from 'lucide-react';
 
 import { FadeIn } from '../FadeIn';
@@ -25,7 +26,7 @@ function SharedFileMountPreview() {
 
       <div className={s.mountAgentRow}>
         <div className={`${s.mountAgent} ${s.mountAgentClaude}`}>
-          <ClaudeCode size={14} aria-hidden="true" />
+          <ClaudeLogo size={14} aria-hidden="true" />
           <span>Claude Code</span>
         </div>
         <div className={s.mountTransport} aria-hidden="true">

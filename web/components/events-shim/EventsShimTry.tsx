@@ -91,9 +91,9 @@ const AGENTS = [
   },
   {
     id: 'cursor',
-    label: 'Cursor',
+    label: 'Grok Build',
     note: 'Adds the server to ~/.cursor/mcp.json.',
-    oneSession: 'This inbox wakes one Cursor session.',
+    oneSession: 'This inbox wakes one Grok Build session.',
     command: setupCommand('cursor'),
     wakes: false,
   },
@@ -115,7 +115,7 @@ const AGENTS = [
     wakes: false,
   },
   { id: 'gemini', label: 'Gemini CLI', oneSession: 'This inbox wakes one Gemini CLI session.', command: setupCommand('gemini'), wakes: false },
-  { id: 'grok', label: 'Grok', oneSession: NEWEST_OPEN('Grok'), command: setupCommand('grok'), wakes: true, listener: false },
+  { id: 'grok', label: 'Grok Build TUI', oneSession: NEWEST_OPEN('Grok Build TUI'), command: setupCommand('grok'), wakes: true, listener: false },
   { id: 'devin', label: 'Devin', oneSession: NEWEST_OPEN('Devin'), command: setupCommand('devin'), wakes: true, listener: false },
   {
     id: 'other',

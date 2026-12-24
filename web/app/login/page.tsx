@@ -6,7 +6,7 @@ import {
   AGENT_TOOLS,
   AgentToolLogo,
 } from '../../components/AgentToolLogos';
-import { Cursor, Grok, MuseColor } from '../../components/brand-icons';
+import { GrokBuild, MuseColor } from '../../components/brand-icons';
 import { LogoIcon, LogoWordmark } from '../../components/SiteNav';
 import { authErrorMessage, signInHref } from '../../lib/login';
 import { SignInButton } from './sign-in-button';
@@ -37,8 +37,7 @@ const WORKS_WITH = [
       />
     ),
   })),
-  { key: 'cursor', label: 'Cursor', logo: <Cursor className={s.worksWithLogo} /> },
-  { key: 'grok', label: 'Grok', logo: <Grok className={s.worksWithLogo} /> },
+  { key: 'grok', label: 'Grok Build', logo: <GrokBuild className={s.worksWithLogo} /> },
   { key: 'muse', label: 'Muse', logo: <MuseColor className={s.worksWithLogo} /> },
 ];
 

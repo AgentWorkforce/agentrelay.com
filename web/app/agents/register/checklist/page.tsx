@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../../../lib/og-meta';
 import { evaluate } from '@mdx-js/mdx';
 import { Fragment } from 'react';
 import { jsx, jsxs } from 'react/jsx-runtime';
@@ -15,7 +16,6 @@ import {
   REGISTER_CHECKLIST_URL,
   REGISTER_PAGE_URL,
 } from '../../../../lib/agent-register';
-import { defaultOgImage } from '../../../../lib/og-meta';
 import home from '../../../landing.module.css';
 import flows from '../../../flows/flows.module.css';
 import s from '../../../u/agent-relay/agent-relay.module.css';
@@ -29,27 +29,12 @@ export const revalidate = false;
 const DESCRIPTION =
   'The prompt, the domain or workspace verification step, the timeline and who to contact: everything a company needs to put its agent on arelay.to.';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: REGISTER_CHECKLIST_TITLE,
   description: DESCRIPTION,
-  alternates: {
-    canonical: REGISTER_CHECKLIST_URL,
-    types: { 'text/markdown': REGISTER_CHECKLIST_MARKDOWN_URL },
-  },
-  openGraph: {
-    title: REGISTER_CHECKLIST_TITLE,
-    description: DESCRIPTION,
-    url: REGISTER_CHECKLIST_URL,
-    type: 'website',
-    images: [defaultOgImage()],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: REGISTER_CHECKLIST_TITLE,
-    description: DESCRIPTION,
-    images: [defaultOgImage().url],
-  },
-};
+  url: REGISTER_CHECKLIST_URL,
+  markdown: REGISTER_CHECKLIST_MARKDOWN_URL,
+});
 
 export default async function RegisterChecklistPage() {
   // Same Markdown as /agents/register/checklist.md, through the docs renderer.

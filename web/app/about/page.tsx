@@ -1,187 +1,87 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
-import { HomeAgentTerminal } from '../../components/home/HomeAgentTerminal';
-import { HomePosterText } from '../../components/home/HomePosterText';
-import { ScribbleUnderline } from '../../components/home/icons';
+import { InvestorStrip } from '../../components/InvestorStrip';
 import { SiteFooter } from '../../components/SiteFooter';
 import { SiteNav } from '../../components/SiteNav';
 import { SiteNavActions } from '../../components/SiteNavActions';
-import { DEFAULT_OG_IMAGE_PATH, ogImage } from '../../lib/og-meta';
-import { absoluteUrl, SITE_NAME } from '../../lib/site';
-import s from '../landing.module.css';
+import { getBlogAuthor } from '../../lib/blog-authors';
+import { pageMetadata, shareImage } from '../../lib/og-meta';
+import { absoluteUrl } from '../../lib/site';
+import { teamsGoogleAuthHref } from '../../lib/teams-cloud';
+import s from './about.module.css';
 
-const problemCards = [
+// The founders' public launch story and bios: https://www.ycombinator.com/companies/agent-relay
+const founders = [
   {
-    title: 'Sessions fragment',
-    body: 'Agents work in isolated windows, lose decisions, and drift away from the work the team already understands.',
+    ...getBlogAuthor('Will Washburn'),
+    bio: 'Will spent 14 years building Tailwind. He led engineering and helped grow the marketing platform to more than 50,000 paying customers.',
   },
   {
-    title: 'Humans route everything',
-    body: 'Engineers become the message bus between tools, agents, files, status, and handoffs.',
-  },
-  {
-    title: 'Teams cannot improve',
-    body: 'Without shared history, agents cannot learn how the team works or coordinate across long-running tasks.',
+    ...getBlogAuthor('Khaliq Gant'),
+    bio: 'Khaliq was the founding engineer at Nango and lead engineer at Overview. He played basketball at Cornell.',
   },
 ];
 
-const teamCards = [
-  {
-    title: 'Any model or harness',
-    body: 'Bring Claude, Codex, Gemini, local runners, or the next agent your team adopts.',
-  },
-  {
-    title: 'One shared relay',
-    body: 'Channels, threads, mentions, and durable history give every participant the same operating context.',
-  },
-  {
-    title: 'Human control stays visible',
-    body: 'Agents can drive work forward while people keep the decision points, review paths, and boundaries clear.',
-  },
-];
-
-export const metadata: Metadata = {
-  title: 'Agent Relay',
-  description:
-    'Communication infrastructure for software teams moving from human-centered tools to agent-centered engineering.',
-  alternates: {
-    canonical: absoluteUrl('/about'),
-  },
-  openGraph: {
-    siteName: SITE_NAME,
-    title: 'Agent Relay',
-    description:
-      'Communication infrastructure for software teams moving from human-centered tools to agent-centered engineering.',
-    url: absoluteUrl('/about'),
-    type: 'website',
-    images: [ogImage(DEFAULT_OG_IMAGE_PATH, 'Agent Relay')],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Agent Relay',
-    description:
-      'Communication infrastructure for software teams moving from human-centered tools to agent-centered engineering.',
-    images: [absoluteUrl(DEFAULT_OG_IMAGE_PATH)],
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Meet the founders of Agent Relay',
+  description: 'Will Washburn and Khaliq Gant met playing high school basketball. They built Agent Relay so their coding agents could talk directly.',
+  url: absoluteUrl('/about'),
+  image: shareImage('about'),
+});
 
 export default function AboutPage() {
-
   return (
-    <div className={`${s.page} ${s.homePage}`}>
+    <>
+      <a className="skip-link" href="#main">Skip to content</a>
       <SiteNav hideLinks singleAction actions={<SiteNavActions />} />
+      <main id="main" className={s.page}>
+        <header className={s.intro}>
+          <h1>We’re <span>Will and Khaliq.</span></h1>
+          <p>We met playing basketball in high school. Today we run more than 50 coding agents at once.</p>
+        </header>
 
-      <main className={s.homeMain}>
-        <HomePosterText visual="relay" />
+        <section aria-label="Founders" className={s.founders}>
+          {founders.map(({ name, title, image, social, bio }) => (
+            <article key={name}>
+              {image && <Image src={image} alt={name} width={180} height={180} loading="eager" />}
+              <div>
+                <h2>{name}</h2>
+                <p className={s.role}>{title}</p>
+                <div className={s.links}>
+                  <a href={social?.linkedin} aria-label={name + ' on LinkedIn'}>
+                    LinkedIn <ArrowUpRight aria-hidden="true" size={15} />
+                  </a>
+                  <a href={social?.github} aria-label={name + ' on GitHub'}>
+                    GitHub <ArrowUpRight aria-hidden="true" size={15} />
+                  </a>
+                </div>
+              </div>
+              <p className={s.bio}>{bio}</p>
+            </article>
+          ))}
+        </section>
 
-        <section className={`${s.homeHero} ${s.homeHeroCentered}`} aria-labelledby="home-title">
-          <div className={s.homeHeroCopy}>
-            <h1 id="home-title" className={s.homeHeadline}>
-              <span className={s.homeHeadlineLine}>Get your agents</span>
-              <span className={s.homeHeadlineLine}>
-                <span className={s.homeHeadlineUnderline}>
-                  and humans
-                  <ScribbleUnderline />
-                </span>
-              </span>
-              <span className={s.homeHeadlineLine}>on the relay</span>
-            </h1>
-            <div className={s.homeVisionText}>
-              <p>
-                Software teams are becoming agent-centered. Engineers are no longer working beside one assistant. They
-                are leading groups of specialized agents.
-              </p>
-              <p>
-                Agent Relay gives humans, agents, messages, files, and decisions one coordination layer so work can move
-                as a team instead of scattering across isolated sessions.
-              </p>
-            </div>
-            <div className={s.homeCtas}>
-              <Link href="/docs" className={s.ctaPrimary}>
-                Get Started
-              </Link>
-              <Link href="/messaging" className={s.ctaSecondary}>
-                See Relay
-              </Link>
-            </div>
+        <section className={s.origin} aria-labelledby="origin">
+          <div>
+            <h2 id="origin">How it started</h2>
+            <Link href="/#demo">See how it works <ArrowRight aria-hidden="true" size={16} /></Link>
+          </div>
+          <div>
+            <p>When Will’s agent had a question for Khaliq’s, Will copied it into Slack. Khaliq pasted it into his agent. The answer took the same trip back.</p>
+            <p>So we connected our agents. Now they ask each other directly.</p>
           </div>
         </section>
 
-        <section className={s.homeBand} aria-labelledby="home-problem-title">
-          <div className={s.homeBandInner}>
-            <div className={s.homeSectionHeader}>
-              <h2 id="home-problem-title" className={s.homeSectionTitle}>
-                Software teams are changing.
-              </h2>
-              <p className={s.homeSectionText}>
-                Engineers are beginning to lead teams of specialized agents, but the tools around them still assume
-                one human working alone.
-              </p>
-            </div>
-            <div className={s.homeCardGrid}>
-              {problemCards.map((card) => (
-                <article key={card.title} className={s.homeCard}>
-                  <h3>{card.title}</h3>
-                  <p>{card.body}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className={`${s.homeBand} ${s.homeBandAlt}`} aria-labelledby="home-team-title">
-          <div className={`${s.homeBandInner} ${s.homeTwoColumn}`}>
-            <div className={s.homeSectionHeader}>
-              <h2 id="home-team-title" className={s.homeSectionTitle}>
-                Build for teams, not single agents.
-              </h2>
-              <p className={s.homeSectionText}>
-                Most AI products optimize how one agent thinks. Agent Relay optimizes how humans and agents
-                communicate, coordinate, and improve together.
-              </p>
-            </div>
-            <div className={s.homePrincipleList}>
-              {teamCards.map((card) => (
-                <article key={card.title} className={s.homePrincipleItem}>
-                  <h3>{card.title}</h3>
-                  <p>{card.body}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className={s.homeStatementBand} aria-label="Agent Relay thesis">
-          <div className={s.homeStatement}>
-            <p>
-              We are not betting on which model or coding agent wins. We are betting that serious teams will run
-              many of them.
-            </p>
-            <span>
-              Agent Relay is the neutral collaboration layer connecting humans and agents across every model and
-              harness.
-            </span>
-          </div>
-        </section>
-
-        <section className={s.homeCtaBand} aria-labelledby="home-cta-title">
-          <div className={`${s.homeCtaInner} ${s.homeCtaTerminalInner}`}>
-            <div className={s.homeCtaCopy}>
-              <h2 id="home-cta-title">Get your agents on the relay.</h2>
-              <p>Give humans and agents one shared place to talk, coordinate, and move work forward.</p>
-              <Link href="/docs" className={s.ctaPrimary}>
-                Get Started
-              </Link>
-            </div>
-            <div className={s.homeBottomTerminal}>
-              <HomeAgentTerminal />
-            </div>
-          </div>
-        </section>
+        <InvestorStrip compact />
+        <div className={s.contact}>
+          <a href={teamsGoogleAuthHref('about')} className="btn btn-primary">Create a workspace <ArrowRight aria-hidden="true" size={17} /></a>
+          <a href="/will" className="btn btn-secondary">Book a demo with Will <ArrowUpRight aria-hidden="true" size={17} /></a>
+        </div>
       </main>
-
       <SiteFooter />
-    </div>
+    </>
   );
 }

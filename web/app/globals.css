@@ -28,9 +28,9 @@ html {
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Height the sticky site nav occupies (12px offset + bar). Hash links and
+  /* Height of the sticky site navigation. Hash links and
      scrollIntoView land below it, and sticky rails sit beneath it. */
-  --nav-clearance: 88px;
+  --nav-clearance: 72px;
   scroll-padding-block-start: calc(var(--nav-clearance) + 16px);
 
   /* Reserve the scrollbar track so layout doesn't shift when a page
@@ -120,7 +120,7 @@ a {
    modules pull these in with `composes: btn btn-primary from global;`
    so the primary button looks identical everywhere.
 
-   Shape comes from --r-md: the tail-corner message radius that every
+   Shape comes from --r-sm: the tail-corner message radius that every
    interactive element on the site shares. min-height keeps every button a
    comfortable target on touch (>= 44px) without per-page overrides. */
 .btn {
@@ -134,7 +134,7 @@ a {
   letter-spacing: -0.005em;
   padding: 13px 26px;
   min-height: 48px;
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -147,8 +147,8 @@ a {
 
 .btn-primary {
   background: var(--cta-bg);
-  color: var(--primary-fg);
-  border: 1.5px solid var(--cta-line);
+  color: var(--cta-fg);
+  border: 1px solid var(--cta-line);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -156,6 +156,10 @@ a {
     background: var(--cta-hover);
     border-color: var(--cta-line);
   }
+}
+
+.btn-primary:active {
+  background: var(--cta-active);
 }
 
 .btn-secondary {

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../lib/og-meta';
 import Link from 'next/link';
 import { SiteFooter } from '../../components/SiteFooter';
 import { SiteNav } from '../../components/SiteNav';
@@ -6,11 +7,11 @@ import { SiteNavActions } from '../../components/SiteNavActions';
 import { absoluteUrl } from '../../lib/site';
 import s from '../legal.module.css';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Vulnerability disclosure — Agent Relay',
   description: 'How to report security vulnerabilities in Agent Relay.',
-  alternates: { canonical: absoluteUrl('/security') },
-};
+  url: absoluteUrl('/security'),
+});
 
 export default function Page() {
   return (

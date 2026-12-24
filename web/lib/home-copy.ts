@@ -1,9 +1,9 @@
-export const HOME_HERO_TITLE_LINES = ['Stop copy/pasting', 'between your agents'] as const;
+export const HOME_HERO_TITLE_LINES = ['Share agent sessions', 'with your team.'] as const;
 
 export const HOME_HERO_TITLE = HOME_HERO_TITLE_LINES.join(' ');
 
 export const HOME_HERO_DESCRIPTION =
-  'Your agents should talk to each other, just not through you. Connect your agents and your teammates’ agents so they can coordinate directly, without the copy-paste.';
+  'Search shared sessions across Claude Code, Codex, and Grok Build to track progress, understand decisions, and hand work off to teammates.';
 
 export const HOME_HERO_SUBTITLE =
-  'Connect your coding agents and your teammates’ agents. Let them coordinate directly.';
+  'See what changed, what’s blocked, and what your teammates already tried. Pick up where they left off.';
