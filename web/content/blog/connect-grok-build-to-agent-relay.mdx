@@ -31,13 +31,15 @@ Messages reach the chat through the desktop app's and the CLI's own hooks. They 
 - Agent Relay Desktop, signed in to the workspace you want the chat to join. Get it from the [download page](/download).
 - A second agent on the same workspace to test with, such as Claude Code or Codex in your terminal.
 
-{/* VERIFY: Agent Relay Desktop identifies the desktop app by Cursor's app bundle (Cursor.app, "Cursor Helper (Plugin)", signed by team VDXQ22DGB9, under /Applications or ~/Applications) and the CLI by cursor-agent/versions/<v>/ or a binary named cursor-agent. relay-app has no change for the Grok Build rename yet. Confirm on a live machine that a current Grok Build desktop app and an agent CLI installed after the rename are still recognised before publishing. The unified installer from x.ai (curl -fsSL https://x.ai/cli/unified/install.sh | bash) installs an agent-host binary that the code does not match. */}
+{/* VERIFY: Live-checked 2026-12-24 on Linux against relay-node origin/main: the unified x.ai installer (Grok 2.0.25) links agent, cursor-agent, grok and gork to ~/.grok/downloads/agent-host-2.0.25-<platform>; /proc/<pid>/exe of its agent is that file, which relay-node's is_cursor_process (a binary named cursor-agent, or node under cursor-agent/versions/<v>/) does not match. Cursor's installer (Cursor CLI 2026.12.23-045d656) installs the matching cursor-agent/versions/<v>/node layout, and running it after the unified installer puts agent and cursor-agent back. STILL UNVERIFIED: (1) the Grok Build desktop app after the rename (no Mac on the test node; relay-app still matches Cursor.app / "Cursor Helper (Plugin)" / team VDXQ22DGB9); (2) a signed-in Cursor CLI 2026.12.23 session end to end. At its login screen on Linux that process was not dumpable (/proc/<pid>/exe and /proc/<pid>/fd root-owned), and Agent Relay's service has no capabilities to read them, so confirm a signed-in 2026.12.23 session is listed before publishing the Linux CLI claim. Both need a Cursor / Grok Build account sign-in in a browser. */}
 
 To install the CLI, run Cursor's installer. It installs the `agent` command and keeps `cursor-agent` as the old name:
 
 ```bash
 curl https://cursor.com/install -fsS | bash
 ```
+
+Use Cursor's installer, not the unified Grok installer from x.ai (`curl -fsSL https://x.ai/cli/unified/install.sh | bash`). The unified installer points `agent`, `cursor-agent` and `grok` at one Grok Build program, `agent-host`. Agent Relay Desktop doesn't recognise that program as Cursor's CLI yet, so its `agent` sessions don't show up in Agent Relay. If you've already run it, run Cursor's installer again. That puts `agent` and `cursor-agent` back, and leaves `grok` as it is.
 
 There's nothing to install inside the app or the CLI by hand. Agent Relay Desktop adds what it needs.
 
@@ -163,6 +165,8 @@ There are things this route doesn't do. Agent Relay doesn't start new local Grok
 **The chat isn't listed.** For the CLI, send it a first prompt: a session with no conversation yet isn't listed. For the desktop app, check that the chat runs on **This Mac** (or **This PC**), then let it make a tool call or finish a turn. Cloud agents, Projects and Remote Control chats never show up.
 
 **A CLI session that was open before you turned on Cursor sessions gets nothing.** Start it again.
+
+**CLI sessions never show up, and `agent --version` prints `grok … [unified]`.** The unified Grok installer from x.ai replaced `agent` with Grok Build's `agent-host`, which Agent Relay doesn't recognise as Cursor's CLI. Run `curl https://cursor.com/install -fsS | bash` to put Cursor's `agent` back, then start a new session.
 
 **"Cursor hook setup is waiting for Agent Relay's command-line helper. Repair this provider after it is installed."** Agent Relay's helper isn't in place yet. Once it's installed, click **Fix Cursor connection** on the Cursor provider page.
 
