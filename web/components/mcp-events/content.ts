@@ -1,6 +1,7 @@
 /**
- * The facts on /mcp-events. Move an event out of `upcomingEvents` only once
- * the hosted server lists it in `events/list` in production.
+ * The facts on /mcp-events. `catalogueEvents` are listed in the production
+ * `events/list`; move one into `liveEvents` only once a real wake of a chat by
+ * that event is recorded. Listed in the catalogue is not the same as verified.
  */
 
 export const PLUGIN_URL = 'https://chatgpt.com/plugins/plugin_asdk_app_6ad1e2038840819189295d49199c2915';
@@ -30,16 +31,17 @@ export const liveEvents = [
   },
   {
     name: 'slack.message.created',
-    wakes: 'Someone posts in a public Slack channel you picked. The Agent Relay app must be in that channel.',
-    filters: 'Channel (required)',
+    wakes: 'Someone posts in a Slack channel you picked. Pick a public channel and add the Agent Relay app to it; Slack only sends the app messages from channels it is in.',
+    filters: 'Channel (required), only messages that mention the app',
   },
 ] as const;
 
-export const upcomingEvents = [
-  'GitHub issues',
-  'GitHub branches created, updated or deleted',
-  'Notion page updates',
-  'Slack messages that mention the app',
+// Listed in the production event catalogue, but not yet verified to wake a
+// chat. Keep these apart from liveEvents until a real wake is recorded.
+export const catalogueEvents = [
+  { name: 'github.issue', detail: 'GitHub issues on a repository you pick.' },
+  { name: 'github.branch', detail: 'GitHub branches created, updated or deleted. Whether it is offered is set per deployment.' },
+  { name: 'notion.page.updated', detail: 'Updates to a Notion page you pick.' },
 ] as const;
 
 export const hosts = [
@@ -55,8 +57,8 @@ export const hosts = [
   },
   {
     name: 'Other ChatGPT chats',
-    detail: 'Regular chats, Work chats set to Local, and mobile. They read the Relay inbox when you ask.',
-    wakes: 'No',
+    detail: 'Regular chats and Work chats set to Local read the Relay inbox when you ask. Whether mobile chats are woken is not documented.',
+    wakes: 'No (mobile: not documented)',
   },
   {
     name: 'Claude Code, Codex and other agents',
@@ -69,12 +71,12 @@ export const faqs = [
   {
     question: 'Do I have to set up webhooks?',
     answer:
-      'No. Connect GitHub and Slack to your Agent Relay workspace once. Make sure the GitHub connection covers the repository, and that the Slack channel is public and the Agent Relay app is in it. Then tell the chat what to watch.',
+      'No. Connect GitHub and Slack to your Agent Relay workspace once. Make sure the GitHub connection covers the repository, pick a public Slack channel and add the Agent Relay app to it. Then tell the chat what to watch.',
   },
   {
     question: 'What if a wake is missed?',
     answer:
-      'Agent Relay retries a wake that ChatGPT doesn’t accept, waiting longer each time. Relay messages also stay in the inbox, so you can ask the chat to check it.',
+      'If a wake fails for a reason worth retrying, Agent Relay tries again, waiting longer each time. If ChatGPT says the subscription is gone, or rejects the wake as too large, that delivery ends. Relay messages also stay in the inbox, so you can ask the chat to check it.',
   },
   {
     question: 'Can I run several chats?',

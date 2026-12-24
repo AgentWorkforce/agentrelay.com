@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { CopyPrompt } from '../../components/mcp-events/CopyPrompt';
 import {
+  catalogueEvents,
   CONNECT_PROMPT,
   faqs,
   hosts,
@@ -14,7 +15,6 @@ import {
   RELAYCAST_DELIVERY_URL,
   RELAYCAST_MCP_URL,
   RELAYCAST_REPO_URL,
-  upcomingEvents,
   WATCH_PROMPT,
   WORK_CHAT_GUIDE,
 } from '../../components/mcp-events/content';
@@ -233,8 +233,8 @@ export default function McpEventsPage() {
                   already. The GitHub connection must include the repository you want to watch.
                 </p>
                 <p>
-                  A Slack channel can be watched only if it is public and the Agent Relay app is in it, so add the app to
-                  the channel first. Then ask in plain words:
+                  Pick a public Slack channel and add the Agent Relay app to it first; Slack only sends the app messages
+                  from channels it is in. Then ask in plain words:
                 </p>
                 <CopyPrompt text={WATCH_PROMPT} label="the example request" />
               </li>
@@ -260,10 +260,15 @@ export default function McpEventsPage() {
                   </li>
                 ))}
               </ul>
-              <h3 className={m.soonTitle}>Coming soon</h3>
+              <h3 className={m.soonTitle}>Listed, not yet verified</h3>
+              <p>
+                These are in the production event catalogue, but we haven’t verified that they wake a chat yet.
+              </p>
               <ul className={m.soon}>
-                {upcomingEvents.map((event) => (
-                  <li key={event}>{event}</li>
+                {catalogueEvents.map((event) => (
+                  <li key={event.name}>
+                    <code>{event.name}</code> {event.detail}
+                  </li>
                 ))}
               </ul>
             </div>
@@ -302,7 +307,11 @@ export default function McpEventsPage() {
             <div className={m.content}>
               <ol className={m.flow}>
                 <li>Agent Relay matches the event to the subscriptions in your workspace.</li>
-                <li>It sends ChatGPT a signed wake with a short summary. If that fails, it retries.</li>
+                <li>
+                  It sends ChatGPT a signed wake with a short summary. If that fails for a reason worth retrying, it tries
+                  again, waiting longer each time. If ChatGPT says the subscription is gone, or rejects the wake as too
+                  large, that delivery ends.
+                </li>
                 <li>
                   The chat calls <code>get_event</code> to read the full message, pull request activity or Slack post.
                 </li>

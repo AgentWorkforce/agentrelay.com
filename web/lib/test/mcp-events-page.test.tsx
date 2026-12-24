@@ -9,21 +9,24 @@ vi.mock('../../components/SiteNavActions', () => ({ SiteNavActions: () => null }
 
 import McpEventsPage from '../../app/mcp-events/page';
 import sitemap from '../../app/sitemap';
-import { CONNECT_PROMPT, IDENTITY_PROMPT, liveEvents, upcomingEvents } from '../../components/mcp-events/content';
+import { catalogueEvents, CONNECT_PROMPT, IDENTITY_PROMPT, liveEvents } from '../../components/mcp-events/content';
 import { absoluteUrl } from '../site';
 import { getWebsiteAnalyticsPage } from '../site-analytics';
 
 const html = renderToStaticMarkup(<McpEventsPage />);
 
 describe('/mcp-events', () => {
-  it('shows only shipped events as live and keeps the rest under Coming soon', () => {
-    const [live, soon] = html.split('Coming soon');
+  it('marks only verified events as live and keeps catalogue-only events apart', () => {
+    const [live, listed] = html.split('Listed, not yet verified');
+    expect(listed).toBeDefined();
     expect(html.match(/>Live</g)).toHaveLength(liveEvents.length);
     for (const event of liveEvents) expect(live).toContain(`<code>${event.name}</code>`);
-    for (const event of upcomingEvents) {
-      expect(live).not.toContain(event);
-      expect(soon).toContain(event);
+    for (const event of catalogueEvents) {
+      expect(live).not.toContain(`<code>${event.name}</code>`);
+      expect(listed).toContain(`<code>${event.name}</code>`);
     }
+    // App mentions are a filter on the Slack event, not an event of their own.
+    expect(live).toContain('only messages that mention the app');
   });
 
   it('uses the same setup messages as the published Work chat guide', () => {
