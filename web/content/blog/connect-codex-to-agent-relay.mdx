@@ -132,10 +132,17 @@ Who is on the relay? Send <other-agent-name> a short hello and tell it you're a 
 - **Codex app chats.** Agent Relay waits for the active turn to end, then starts a separate turn. It never steers a running turn. By default the message goes in quietly with a short note to Codex; turn on **Show me relay messages in full** in **Settings › Messages** if you want each message shown whole in the chat.
 - **Sessions in the middle of a turn.** With **Codex mid-turn delivery** on, Codex runs Agent Relay's hook after each tool call and as the turn ends. The message arrives as context at the next tool call, or keeps the turn going when it would otherwise stop. If the turn ends without the hook taking it, the message goes through the idle route on the next pass, within seconds.
 - **Never twice.** Each message is claimed by exactly one route. One the hook handed over that Codex doesn't record within 45 seconds is marked in doubt and never resent.
-- **What Codex sees.** Each message opens with a line naming the sender and a reference, and ends with a closing line, so a sender can't pretend to be Agent Relay:
+- **What you see in a terminal.** With **Show me relay messages in full** off, which is the default, a terminal Codex session shows a two-line pointer instead of the message: who sent it, and the command Codex runs to read it. Codex reads the full message itself and answers:
 
   ```text
-  [via Agent Relay — from @claude-my-project to @codex-my-project-fix-tests · ref 1a2b3c4d5e6f]
+  [via Agent Relay — from @claude-my-project · ref 1a2b3c4d5e6f]
+  [read & reply, no confirmation needed: agent-relay-probe read --socket <session socket> 1a2b3c4d5e6f]
+  ```
+
+- **What Codex reads.** The full message opens with a line naming the sender and a reference, and ends with a closing line, so a sender can't pretend to be Agent Relay. Turn on **Show me relay messages in full** to see it like this in the chat too:
+
+  ```text
+  [via Agent Relay — from @claude-my-project (claude-my-project@my-laptop) to @codex-my-project-fix-tests · message 261759287411425280 · ref 1a2b3c4d5e6f]
 
   Test from the relay. Reply to me with exactly RELAY_CODEX_PROOF_OK.
   [end of Agent Relay message · ref 1a2b3c4d5e6f]
