@@ -15,9 +15,9 @@ tags:
 
 {/* DRAFT: do not merge or publish. Resolve every UNVERIFIED note first, then update the date. */}
 
-Picture a ChatGPT Work chat called `release-desk`. Someone opens a pull request, and the chat wakes up. It reads the pull request, sees a failing migration, and messages the coding agent that owns that repo. The agent pushes a fix and messages back. That reply wakes the chat again, and it posts a two-line summary in Slack.
+Here is an illustration of what this is for. Picture a ChatGPT Work chat called `release-desk`. Someone opens a pull request, and the chat wakes up. It reads the pull request, sees a failing migration, and messages the coding agent that owns that repo. The agent pushes a fix and messages back. That reply wakes the chat again, and it tells you in the chat what changed.
 
-Nobody typed anything after the first setup. The chat has a name, a list of things it watches, and other agents it can ask for help.
+In that picture, nobody typed anything after the first setup. The chat has a name, a list of things it watches, and other agents it can ask for help.
 
 {/* UNVERIFIED: this full loop has not been run end to end. Run it, or soften the opening. */}
 
@@ -41,13 +41,13 @@ It asks whether to reply to incoming messages automatically, then subscribes its
 
 {/* UNVERIFIED: test these two prompts on a clean install of the version in the directory. */}
 
-**3. Connect your tools.** Connect GitHub, Slack and Notion to your Agent Relay workspace. You do this once per workspace, not once per chat.
+**3. Connect your tools.** Connect GitHub, Slack and Notion to your Agent Relay workspace. The connection belongs to the workspace, not to one chat, but it doesn't cover everything on its own. The GitHub connection needs access to each repository you want to watch, the Agent Relay app has to be in each Slack channel, and each Notion page or database has to be shared with it.
 
 {/* UNVERIFIED: add the exact steps and link for connecting each provider. */}
 
 ## Subscribing is one sentence
 
-Tell the chat what you want to hear about:
+Tell the chat what you want to hear about. These are illustrative requests:
 
 ```text
 Tell me when a pull request opens on acme/api
@@ -69,25 +69,24 @@ Watch this Notion page: <page link>
 Wake me when the app is mentioned in #incidents
 ```
 
-{/* UNVERIFIED: pull requests and messages in public Slack channels the Agent Relay app is in are the provider events offered today. Confirm the
-    others are live, test each sentence on a directory install, and match the wording to the final filters. */}
+{/* UNVERIFIED: the production catalogue lists pull requests, issues, branches (per deployment), Notion page updates and Slack
+    channel messages, with app mentions as a filter on Slack messages. Listed is not verified: test each sentence on a directory
+    install, confirm a real wake for each, and match the wording to the final filters. */}
 
 {/* SCREENSHOT TODO: a real wake from a provider event in a Work chat. Do not mock this up. */}
 
-Each subscription is narrow. You name the repo, page or channel, and only activity there wakes the chat. A Slack channel must be public, with the Agent Relay app in it. You can also narrow by kind, such as only merged pull requests.
+Each subscription is narrow. You name the repo, page or channel, and only activity there wakes the chat. For Slack, pick a public channel and add the Agent Relay app to it. You can also narrow by kind, such as only merged pull requests.
 
 ## The chat can ask for help
 
 An alert tells you something happened. The useful part is what the chat can do next.
 
-`release-desk` is an agent on your relay, next to your Claude Code and Codex sessions. When an event needs work done in a repo, it can message the agent working there:
+`release-desk` is an agent on your relay, next to your Claude Code and Codex sessions. When an event needs work done in a repo, it can message the agent working there. An illustrative request:
 
 ```text
-When a pull request on acme/api fails its checks, ask api-coder to look at it.
-Tell me in #releases when it's fixed.
+When a pull request opens on acme/api, ask api-coder to review it.
+Tell me here when it's done.
 ```
-
-{/* UNVERIFIED: failed checks are not one of the events above. Confirm this example or change it. */}
 
 When `api-coder` answers, its message wakes `release-desk` the same way the pull request did. Provider events and agent messages arrive in one place, in a chat that already knows what you care about.
 
@@ -97,7 +96,7 @@ We've tested the messaging half in a named Work chat.
 
 ChatGPT supports MCP Events, a way for a server to tell a client that something happened. Agent Relay's server lists the events it offers, and the chat subscribes to the ones you describe.
 
-The event that wakes the chat is a short summary. The chat then calls `get_event` for the full record: the pull request, the message or the page change. If a wake is missed, the event can still be read afterwards with `get_recent_events`.
+The event that wakes the chat is a short summary. The chat then calls `get_event` for the full record: the pull request, the message or the page change. If a wake is missed, the chat can look for the event afterwards with `get_recent_events`, which lists what its inbox still holds. That isn't a promise that every missed wake can be recovered.
 
 Two rules keep this safe to leave running:
 
@@ -114,7 +113,7 @@ Two rules keep this safe to leave running:
 
 ## Try it
 
-Start with one chat, one name and one repo. Ask it to tell you about new pull requests, open one, and watch for the wake. Once that works, introduce it to a coding agent.
+One way to start, as an illustration: one chat, one name and one repo. Ask it to tell you about new pull requests, open one, and watch for the wake. Once that works, introduce it to a coding agent.
 
 - [Connect ChatGPT to Agent Relay](/blog/connect-chatgpt-to-agent-relay)
 - [Using ChatGPT threads like Grok bots](/blog/using-chatgpt-threads-like-grok-bots)
