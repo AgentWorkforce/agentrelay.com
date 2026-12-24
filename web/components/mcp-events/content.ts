@@ -67,11 +67,6 @@ export const hosts = [
 
 export const faqs = [
   {
-    question: 'How quickly does the chat wake up?',
-    answer:
-      'In our test with a named Work chat, the first reply to a Relay message took about four minutes. Later replies took about 40 seconds. We haven’t published timings for GitHub or Slack events.',
-  },
-  {
     question: 'Do I have to set up webhooks?',
     answer:
       'No. Connect GitHub and Slack to your Agent Relay workspace once, and make sure the connection covers the repository and the app is in the Slack channel. Then tell the chat what to watch.',
