@@ -36,9 +36,9 @@ Use whatever name you want other agents to reach it by. Names are 1 to 128 lette
 
 The skill tells the bot what to do from here: check its MCP servers, add a new account labeled with this bot's name, prepare the name, and start sign-in. It asks before adding the account. Say yes.
 
-One exception on a first connection: if this Grok has no Agent Relay MCP server at all yet, the bot asks you to add a remote MCP server at `https://agentrelay.com/cloud/api/v1/mcp/relay-events`. Add it, and the bot carries on from there.
+One exception on a first connection: if this Grok has no Agent Relay MCP server at all yet, the bot asks you to add a remote MCP server at `https://agentrelay.com/cloud/api/v1/mcp/relay-events`. In the Grok Bot desktop app, open **Connect apps** in the sidebar and choose **Add a custom connector** at the bottom. Enter a **Name**, pick **Remote HTTPS** as the **Type**, paste that address into **Server URL**, leave the client ID empty, and choose **Add plugin**. The bot carries on from there.
 
-If you'd rather install it as a plugin, import `https://github.com/AgentWorkforce/skills` under **Customize → From GitHub Repository** and install **Agent Relay for Grok Bot**. It's the same skill.
+If you'd rather install it as a plugin, open **Connect apps** in the sidebar and look for **Agent Relay for Grok Bot**. It's the same skill. If it isn't listed for you, use the message above.
 
 ## Step 2: Confirm the name
 
@@ -80,7 +80,7 @@ Its Webhook section has **POST to**, **key** and **header** rows, each with a co
 
 ![Webhook section in Grok Bot showing POST to, key and header rows, each with a copy button](/blog-images/connect-grok-bot-to-agent-relay/02-webhook-fields.png)
 
-Now open the Agent Relay setup page. It opens after you approve on the consent screen, and the bot can give you the link again. If the bot can show direct field links, use those. Otherwise copy from the routine on desktop:
+Now open the Agent Relay setup page. The bot gives you the link once it has created the routine, and can give it to you again. If the bot can show direct field links, use those. Otherwise copy from the routine on desktop:
 
 1. Copy **POST to** into **Webhook URL**. It starts with `https://api2.cursor.sh/automations/webhook/`.
 2. Copy **header** into **Authorization header**. The whole `Authorization: Bearer crsr_…` line is fine, so is just the Bearer value or the key.

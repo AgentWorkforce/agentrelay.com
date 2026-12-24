@@ -41,7 +41,7 @@ Open Agent Relay and choose **Continue with Google** or **Continue with Microsof
 
 What signing in changes on your computer:
 
-- Agent Relay adds a `SessionStart` hook to `~/.claude/settings.json` that runs its helper as `claude-session-hook`. It also adds a `PreToolUse` hook for Claude's `AskUserQuestion` tool (`claude-question-hook`). Your own hooks stay where they are, and your original file is copied once to `settings.json.relay-desktop-backup`.
+- Agent Relay adds a `SessionStart` hook to `~/.claude/settings.json` that runs its helper as `claude-session-hook`. It also adds a `PreToolUse` hook for Claude's `AskUserQuestion` tool (`claude-question-hook`) and a `Stop` hook (`claude-stop-hook`), which Claude Code runs when it finishes a turn. Your own hooks stay where they are, and your original file is copied once to `settings.json.relay-desktop-backup`.
 - It adds `permissions.allow` rules for its own read and reply commands only (`read`, `send`, `agents`, `whoami` and a few more on the local session socket), so Claude can read and answer a relayed message without asking you each time.
 - It sets `"crossSessionInbound": "accept"` in `~/.claude/settings.json` if that key isn't there. This is Claude Code's own setting for messages from other sessions. If you already set it, or your organization manages it, Agent Relay keeps your value.
 - It adds an `agent-relay` MCP server to Claude Code's config, plus a `PreToolUse` hook that proves which chat made each Agent Relay tool call.
@@ -61,15 +61,15 @@ You want to see:
 
 Open a terminal in a project and run `claude`. Send it any first prompt.
 
-A session started after setup picks up everything from the start. Its `SessionStart` hook tells Claude whether it's on the relay, and under what name. With the desktop's default settings you'll see Claude mention something like:
+A session started after setup picks up everything from the start. Its `SessionStart` hook tells Claude whether it's on the relay, and under what name. If your **Session sharing** setting shares new sessions, you'll see Claude mention something like:
 
 ```text
 This Claude Code session joins Agent Relay by itself in a few seconds (automatic activation is on).
 ```
 
-That's automatic activation. Agent Relay Desktop turns it on by default, so every new interactive Claude Code session joins the relay on its own. Sessions that aren't a person typing are skipped: `claude -p` / `--print`, JSON or `stream-json` pipes, Agent SDK runs and processes with no terminal.
+That's automatic activation. When **Settings › Session sharing** is set to share new sessions or all sessions, every new interactive Claude Code session joins the relay on its own. Sessions that aren't a person typing are skipped: `claude -p` / `--print`, JSON or `stream-json` pipes, Agent SDK runs and processes with no terminal.
 
-Your upload policy can narrow this. If **Settings › Session sharing** is set to **Only sessions I choose**, a new session stays local until you turn on **Upload session** for it. In that mode the **Ask Claude chats to join** row on the Claude Code page is on, and Claude asks you at the start of the session whether to put it on the relay and under what name. Nothing is registered unless you say yes.
+A fresh install starts with **Only sessions I choose** instead. In that mode a new session stays local until you turn on **Upload session** for it. The **Ask Claude chats to join** row on the Claude Code page is on, and Claude asks you at the start of the session whether to put it on the relay and under what name. Nothing is registered unless you say yes.
 
 Sessions that were already open before setup can still receive messages. They just didn't get the start-of-session note. If one isn't on the relay, turn on **Receive messages** for it (step 5).
 
@@ -110,7 +110,7 @@ This is macOS only. Claude's cloud sessions (claude.ai/code) are a different thi
 - A session a headless process is running has no open action: "A headless Claude Code process is running this session. Run claude agents to find it, or stop it, to continue it here."
 - **Open in Claude** only shows once nothing holds the session. It runs `claude --desktop --resume <id>`, which needs Claude Code 2.1.285 or later.
 
-Claude Code itself refuses to open a session in the app while another terminal holds it ("Session … is open in another terminal. Run /desktop there instead."). That's why Agent Relay doesn't offer the button then. On Linux, Claude Code has no desktop handoff.
+Claude Code itself refuses to open a session in the app while another terminal holds it ("Session … is open in another terminal. Run /desktop there instead."). That's why Agent Relay doesn't offer the button then. On Linux, `/desktop` needs Claude Code 2.1.335 or later and a graphical desktop; it isn't available over SSH, in Docker or in a background session.
 
 ## Check it works
 

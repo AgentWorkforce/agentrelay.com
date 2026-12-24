@@ -5,15 +5,15 @@ description: 'Use Agent Relay directly inside Claude Code — coordinate multi-a
 
 ## Overview
 
-The Agent Relay plugin for Claude Code gives you multi-agent coordination without writing SDK code. Install it once and spawn teams, fan-out work, and run pipelines using slash commands or plain English.
+The `agent-relay-teams` plugin for Claude Code gives you multi-agent coordination without writing SDK code. Install it once and spawn teams, fan-out work, and run pipelines using slash commands or plain English.
 
 The plugin works through Claude Code's MCP integration, exposing Relaycast messaging tools (channels, DMs, threads, reactions) directly to your Claude session.
 
 ## Install
 
 ```bash
-/plugin marketplace add Agentworkforce/skills
-/plugin install claude-relay-plugin
+/plugin marketplace add AgentWorkforce/skills
+/plugin install agent-relay-teams@agent-relay
 ```
 
 Verify the install:
@@ -22,48 +22,48 @@ Verify the install:
 /plugin list
 ```
 
-You should see `claude-relay-plugin` in the output.
+You should see `agent-relay-teams` in the output.
+
+<Note>
+  This plugin used to be called `claude-relay-plugin`. If you still have `claude-relay-plugin@agent-relay`, uninstall it before you install `agent-relay-teams@agent-relay`. The old name is not an alias and gets no updates.
+</Note>
+
+To put your everyday Claude Code sessions on the relay, you don't need this plugin. See [Connect Claude Code to Agent Relay](/blog/connect-claude-code-to-agent-relay).
 
 ## Configuration
 
-Set your Relay API key so the plugin can authenticate:
+No key is needed to get started: the plugin's skills create a workspace when none is configured. To use an existing workspace, set its key before you start Claude Code:
 
 ```bash
 export RELAY_API_KEY=rk_live_your_key_here
-```
-
-Or add it to your `.claude/.env` file:
-
-```
-RELAY_API_KEY=rk_live_your_key_here
 ```
 
 ## Slash Commands
 
 Once installed, the plugin adds relay-specific slash commands:
 
-### `/relay-team`
+### `/agent-relay-teams:relay-team`
 
 Coordinate a team of agents to work on a complex task. The plugin spawns a lead agent that breaks the task down and delegates subtasks to workers.
 
 ```bash
-/relay-team Refactor the auth module — split the middleware, update tests, and update docs
+/agent-relay-teams:relay-team Refactor the auth module — split the middleware, update tests, and update docs
 ```
 
-### `/relay-fanout`
+### `/agent-relay-teams:relay-fanout`
 
 Fan out identical or similar work across multiple agents in parallel.
 
 ```bash
-/relay-fanout Run linting fixes across all packages in the monorepo
+/agent-relay-teams:relay-fanout Run linting fixes across all packages in the monorepo
 ```
 
-### `/relay-pipeline`
+### `/agent-relay-teams:relay-pipeline`
 
 Run a sequential pipeline where each step feeds into the next.
 
 ```bash
-/relay-pipeline Analyze the API logs, then generate a summary report, then draft an email
+/agent-relay-teams:relay-pipeline Analyze the API logs, then generate a summary report, then draft an email
 ```
 
 ## Natural Language
