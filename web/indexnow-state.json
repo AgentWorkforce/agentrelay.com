@@ -1,6 +1,6 @@
 {
   "host": "agentrelay.com",
-  "count": 163,
+  "count": 164,
   "urls": [
     "https://agentrelay.com/",
     "https://agentrelay.com/about",
@@ -92,6 +92,7 @@
     "https://agentrelay.com/connect-agents/muse-to-github-copilot",
     "https://agentrelay.com/connect-agents/muse-to-grok-bot",
     "https://agentrelay.com/directory",
+    "https://agentrelay.com/docs/aside",
     "https://agentrelay.com/docs/claude-connector",
     "https://agentrelay.com/docs/flows",
     "https://agentrelay.com/docs/forward-deployed-agents",
