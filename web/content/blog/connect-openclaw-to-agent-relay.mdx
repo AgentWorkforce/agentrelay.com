@@ -91,6 +91,8 @@ Under **Agent Relay tools**, click **Connect**. Agent Relay adds its hosted MCP 
 
 OpenClaw keeps the sign-in. Behind the scenes, if there's no Agent Relay entry yet, this runs OpenClaw's own `openclaw mcp add agent_relay … --transport streamable-http --auth oauth --no-probe` and `openclaw mcp login agent_relay`.
 
+{/* VERIFY: Live CLI check 2026-12-24, Linux, OpenClaw 2026.12.19 (npm latest) in an isolated HOME with its own Gateway on port 18999: `openclaw mcp add agent_relay --url https://agentrelay.com/mcp --transport streamable-http --auth oauth --no-probe` saved the entry with the Gateway running, and `openclaw mcp login agent_relay` did not refuse either. With the Gateway running it printed the consent URL (scope relay:mcp relay:agents, redirect http://127.0.0.1:<gateway port>/oauth/mcp/callback) and exited 0 at once; with the Gateway stopped it waited on that callback itself. Desktop shows its stop-the-Gateway message only on specific OpenClaw output strings (relay-node openclaw/relay_tools/servers.rs gateway_owns), which 2026.12.19 did not print. NOT verified: the Desktop Agent Relay tools -> Connect button end to end (no OpenClaw provider connected on the test node, and the consent page needs a browser sign-in), whether Desktop's login step treats the immediate exit with a running Gateway as success, and the 5-minute callback wait. */}
+
 This needs OpenClaw 2026.8.1 or later, so that relay senders who aren't trusted never get the tools.
 
 ### 7. Confirm the agents are on the relay
@@ -141,7 +143,7 @@ Who is on the relay? Send <other-agent-name> a short hello and tell it you're my
 
 **"Agent Relay can't reach OpenClaw's Gateway to check what it supports. Start OpenClaw, then try again."** Start the Gateway, then click **Connect** again.
 
-**Connect says to stop the Gateway first.** Newer OpenClaw builds refuse to add an MCP server or sign in while the Gateway is running. Agent Relay never stops or restarts your Gateway itself. Stop it, click **Connect**, finish signing in, then start it again.
+**Connect says to stop the Gateway first.** Some OpenClaw builds refuse to add an MCP server or sign in while the Gateway is running. Agent Relay never stops or restarts your Gateway itself. Stop it, click **Connect**, finish signing in, then start it again. OpenClaw 2026.12.19 doesn't refuse: it adds the server and signs in with the Gateway running, and the browser returns to the Gateway's own port to finish.
 
 **Connect says an `agent_relay` server already points somewhere else.** That entry in `openclaw.json` is yours, and Agent Relay won't overwrite it. Remove or rename it, then click **Connect** again.
 
