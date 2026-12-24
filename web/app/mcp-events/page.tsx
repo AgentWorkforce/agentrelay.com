@@ -233,8 +233,8 @@ export default function McpEventsPage() {
                   already. The GitHub connection must include the repository you want to watch.
                 </p>
                 <p>
-                  Slack only sends events from channels the Agent Relay app is in, so add the app to the channel first.
-                  Private channels need an invite. Then ask in plain words:
+                  A Slack channel can be watched only if it is public and the Agent Relay app is in it, so add the app to
+                  the channel first. Then ask in plain words:
                 </p>
                 <CopyPrompt text={WATCH_PROMPT} label="the example request" />
               </li>
