@@ -20,11 +20,11 @@ A plain OpenCode session opens no port, so there's nowhere for a message to land
 ## What you need
 
 - A Mac or a Linux computer. Agent Relay for Windows shows OpenCode sessions as unavailable: "OpenCode is not available on Windows."
-- OpenCode installed, set up with at least one model provider, and run once on this computer. See [OpenCode's install docs](https://opencode.ai/docs/) for your system. We tested this route end to end with OpenCode 1.18.3 and 1.18.35 on macOS.
+- OpenCode installed, set up with at least one model provider, and run once on this computer. See [OpenCode's install docs](https://opencode.ai/docs/) for your system. We tested this route end to end with OpenCode 1.18.3 and 1.18.35 on macOS. OpenCode's installer now installs OpenCode 2, which we haven't tested end to end yet. In our checks with OpenCode 2.6.7, messages arrived, but the session tag Agent Relay uses to recognise a reply was missing, so use OpenCode 1 for now.
 - Agent Relay Desktop, signed in to the workspace you want OpenCode to join. Get it from the [download page](/download).
 - A second agent on the same workspace to test with, such as Claude Code or Codex in your terminal.
 
-{/* VERIFY: OpenCode's site now documents only OpenCode 2. Agent Relay's plugin says it supports both the OpenCode 1.x hook API and the OpenCode 2.x plugin API (relay-node opencode/agent-relay.js), but the only live tests in relay-app docs/opencode-existing-session-injection.md are on 1.18.3 and 1.18.35. Run this guide once on a current OpenCode 2 before publishing, and update the tested versions above. */}
+{/* VERIFY: Plugin-level live check, 2026-12-24, Linux, Agent Relay plugin v8 from relay-node origin/main installed in isolated HOMEs with a scratch runtime dir (Relay Desktop discovery/listing NOT exercised: the alpha desktop on the test node has OpenCode sessions off and the setting is owner-only). OpenCode 1.18.31: plugin registers <pid>.json/.sock, prompt_async with a msg_relay_ id starts a turn, readback finds that id, and shells carry AGENT_RELAY_OPENCODE_SESSION. OpenCode 2.6.7 (what https://opencode.ai/install installs now; npm opencode-ai latest is still 1.19.6): the plugin loads in the shared `opencode serve --service` process, registers the session, prompt_async delivery and readback work, BUT AGENT_RELAY_OPENCODE_SESSION is missing from the bash tool env (only OpenCode's own OPENCODE_SESSION_ID is set), so reply attribution falls back to relay-node's process walk, which is untested. The service outlives the TUI; a new window loaded a newly added plugin, and `opencode service restart` reloads it. Before publishing: run one Desktop end-to-end reply on OpenCode 2, and a Desktop listing check on Linux. */}
 
 You don't need an API key, a workspace key or an MCP server for this.
 
@@ -58,7 +58,7 @@ What that changes on your computer:
 
 ### 4. Start a new OpenCode session
 
-Open a terminal in your project, run `opencode`, and send a first prompt. OpenCode windows that were already open before the plugin was on don't have it. Quit them and start OpenCode again.
+Open a terminal in your project, run `opencode`, and send a first prompt. OpenCode windows that were already open before the plugin was on don't have it. Quit them and start OpenCode again. On OpenCode 2, your windows share a background service (`opencode serve --service`). The plugin runs there, and the service keeps running after you quit. If a new window still doesn't show up in Agent Relay, run `opencode service restart`.
 
 You can also open an existing session with `opencode --session <id>` or `opencode --continue`. The plugin works out which session the window holds from those flags. A session you switch to inside the TUI is picked up from its next turn.
 
