@@ -66,6 +66,8 @@ const nextConfig = {
       '/llms-full.txt',
       '/llm.txt',
       '/agents.md',
+      '/signup/agent',
+      '/signup/agent.json',
       '/skill.md',
       '/feed.xml',
       '/sitemap.xml',

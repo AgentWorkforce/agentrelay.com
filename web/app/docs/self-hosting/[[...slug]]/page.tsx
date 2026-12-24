@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../../../lib/og-meta';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -23,7 +24,7 @@ import {
   type SelfhostRoute,
 } from '../../../../lib/selfhost-docs';
 import { renderSelfhostMarkdown } from '../../../../lib/selfhost-markdown';
-import { absoluteUrl, SITE_NAME } from '../../../../lib/site';
+import { absoluteUrl } from '../../../../lib/site';
 import s from './self-hosting.module.css';
 
 // Public guides, prerendered at build time from content/self-hosting/*.md like
@@ -89,12 +90,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!page) return { title: 'Not Found' };
   const title = page.audience === 'agent' && page.active !== 'agents' ? `${page.title} (agent runbook)` : page.title;
   const url = absoluteUrl(page.path);
-  return {
-    title: `${title} · Self-hosting`,
+  return pageMetadata({
+    title: title + ' · Self-hosting',
     description: page.description,
-    alternates: { canonical: url, types: { 'text/markdown': absoluteUrl(page.markdownPath) } },
-    openGraph: { siteName: SITE_NAME, title, description: page.description, url, type: 'article' },
-  };
+    url,
+    type: 'article',
+    markdown: absoluteUrl(page.markdownPath),
+  });
 }
 
 export default async function SelfHostingPage({ params }: PageProps) {

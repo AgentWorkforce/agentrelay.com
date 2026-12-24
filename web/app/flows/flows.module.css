@@ -1,24 +1,22 @@
 .page {
-  --flows-bg: #071724;
-  --flows-surface: rgba(13, 32, 49, 0.76);
-  --flows-surface-strong: rgba(18, 43, 63, 0.92);
-  --flows-line: rgba(116, 184, 226, 0.18);
-  --flows-line-strong: rgba(116, 184, 226, 0.32);
-  --flows-text: #edf4fb;
-  --flows-muted: #a8b8c8;
-  --flows-faint: #77879a;
-  --flows-accent: #74b8e2;
-  --flows-accent-strong: #9fd4f5;
+  --flows-bg: var(--bg);
+  --flows-surface: var(--surface);
+  --flows-surface-strong: var(--surface-strong);
+  --flows-line: var(--line);
+  --flows-line-strong: var(--card-hover-border);
+  --flows-text: var(--fg);
+  --flows-muted: var(--fg-muted);
+  --flows-faint: var(--fg-faint);
+  --flows-accent: var(--primary);
+  --flows-accent-strong: var(--primary-hover);
   --flows-orange: #d97757;
-  --flows-band-blue:
-    radial-gradient(circle at 18% 24%, rgba(116, 184, 226, 0.16), transparent 32%),
-    linear-gradient(180deg, #10273a 0%, #17364c 52%, #0d2638 100%);
-  --flows-band-dark: #0b1c2a;
-  --flows-band-deep: #081723;
+  --flows-band-blue: var(--page-glow), var(--bg);
+  --flows-band-dark: #090f1c;
+  --flows-band-deep: var(--bg);
   min-height: 100svh;
   /* Clip decoration without creating a scroll container for the sticky nav. */
   overflow-x: clip;
-  background: linear-gradient(180deg, #0b1e2d 0%, #0d2638 38%, #0b1c2a 100%);
+  background: var(--bg);
   color: var(--flows-text);
 }
 
@@ -59,11 +57,7 @@
 
 .hero::before {
   z-index: -2;
-  /* Carry the hero color behind the floating navigation to the page top. */
-  top: -100px;
-  background:
-    radial-gradient(circle at 18% 24%, rgba(116, 184, 226, 0.11), transparent 32%),
-    linear-gradient(180deg, #0b1e2d 0%, #112a3c 52%, #0b1e2d 100%);
+  background: var(--flows-band-blue);
 }
 
 .hero::after {
@@ -92,7 +86,7 @@
   font-size: clamp(2.25rem, 4.5vw, 4.2rem);
   font-weight: 500;
   line-height: 1.05;
-  letter-spacing: -0.03em;
+  letter-spacing: -.055em;
   opacity: 1;
 }
 
@@ -366,7 +360,7 @@
   font-weight: 620;
   font-size: clamp(2rem, 3.4vw, 3rem);
   line-height: 1.16;
-  letter-spacing: -0.035em;
+  letter-spacing: -.05em;
   color: var(--flows-text);
 }
 
@@ -466,7 +460,7 @@
 }
 
 .bandCode {
-  --section-bg: linear-gradient(180deg, #10273a 0%, #0d2638 100%);
+  --section-bg: var(--flows-band-dark);
   --section-pattern:
     radial-gradient(circle at 18% 12%, rgba(116, 184, 226, 0.18), transparent 22rem),
     linear-gradient(120deg, rgba(116, 184, 226, 0.1), transparent 32%);

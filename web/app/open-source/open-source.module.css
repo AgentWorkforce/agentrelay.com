@@ -1,13 +1,9 @@
-/* The open source catalog: a plain navy hero, the homepage's wave break,
-   then one band of ruled rows, one row of sections per category. Lines and
-   type do the work; no panels or glows. */
-
 /* ---- Hero ---- */
 
 .hero {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 144px 40px 104px;
+  padding: 92px 40px 80px;
 }
 
 .heroTitle {
@@ -15,8 +11,8 @@
   color: #fff;
   font-family: var(--font-heading), sans-serif;
   font-size: clamp(3rem, 6.4vw, 5rem);
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-weight: 560;
+  letter-spacing: -.055em;
   line-height: 1;
 }
 
@@ -64,7 +60,7 @@
   position: absolute;
   inset: 0 calc(50% - 50vw);
   z-index: -1;
-  background: #0b1c2a;
+  background: var(--section-bg);
   border-top: 1px solid rgba(116, 184, 226, 0.1);
   content: '';
 }

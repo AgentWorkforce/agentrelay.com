@@ -1,13 +1,13 @@
 .page {
   min-height: 100svh;
-  background: var(--bg);
+  background: var(--page-glow), var(--bg);
   color: var(--fg);
   font-family: var(--font-geist-sans), sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
 .content {
-  max-width: 760px;
+  max-width: 840px;
   margin: 0 auto;
   padding: 80px 24px 64px;
 }
@@ -20,9 +20,8 @@
 }
 
 .title {
-  font-size: 2.25rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font: 560 clamp(2.3rem, 4.5vw, 3.6rem)/1.12 var(--font-heading), sans-serif;
+  letter-spacing: -.055em;
   margin-bottom: 12px;
 }
 
@@ -34,7 +33,9 @@
 }
 
 .section {
-  margin-bottom: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+  margin-bottom: 32px;
 }
 
 .section h2 {
@@ -57,7 +58,7 @@
 .tableWrapper {
   overflow-x: auto;
   margin: 8px 0 20px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 8px;
 }
 
@@ -71,13 +72,13 @@
   text-align: left;
   font-weight: 600;
   padding: 10px 14px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   background: var(--code-bg, color-mix(in srgb, var(--fg) 4%, var(--bg)));
 }
 
 .table td {
   padding: 10px 14px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   color: var(--fg-muted);
   vertical-align: top;
 }
@@ -136,4 +137,15 @@
   .subtitle {
     margin-bottom: 36px;
   }
+}
+
+.pending {
+  display: inline-block;
+  padding: 2px 8px;
+  margin-right: 5px;
+  background: #ffca8c14;
+  color: #ffd1a4;
+  border-radius: 6px;
+  font-size: .85em;
+  font-weight: 560;
 }

@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: 'summary_large_image',
       title: `${doc.frontmatter.title} — Flows`,
       description: doc.frontmatter.description,
-      images: [absoluteUrl(ogPath)],
+      images: [ogImage(ogPath, `${doc.frontmatter.title} — Flows docs`)],
     },
   };
 }

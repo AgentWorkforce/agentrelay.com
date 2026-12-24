@@ -2,7 +2,7 @@
    sections sit on, the why row's heading, the wave break, and the closing
    call to action. */
 .page {
-  background: #0b1c2a;
+  background: var(--section-bg);
   overflow-x: clip;
 }
 

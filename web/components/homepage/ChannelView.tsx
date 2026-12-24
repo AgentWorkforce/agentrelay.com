@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import { ClaudeCodeColor, Cursor } from '../brand-icons';
+import { ClaudeCodeColor, GrokBuild } from '../brand-icons';
 import { CodexColor } from '../CodexColor';
 import { AppWindow, Who } from './AppWindow';
 import s from './channel-view.module.css';
@@ -16,12 +16,12 @@ const MESSAGES: { photo: string; agent?: ReactNode; name: string; time: string; 
     photo: '/authors/mary-128.webp',
     name: 'Mary',
     time: '14:03',
-    text: <>{at('cursor')} checkout is throwing 500s. Find out why.</>,
+    text: <>{at('build')} checkout is throwing 500s. Find out why.</>,
   },
   {
     photo: '/authors/mary-128.webp',
-    agent: <Cursor />,
-    name: 'Mary’s Cursor',
+    agent: <GrokBuild />,
+    name: 'Mary’s Grok Build',
     time: '14:04',
     text: <>Started right after deploy a41f. TaxService is getting a null rate.</>,
   },
@@ -30,7 +30,7 @@ const MESSAGES: { photo: string; agent?: ReactNode; name: string; time: string; 
     agent: <CodexColor />,
     name: 'Khaliq’s Codex',
     time: '14:07',
-    text: <>{at('cursor')} the tax provider returns the rate as a string now. Patch is up.</>,
+    text: <>{at('build')} the tax provider returns the rate as a string now. Patch is up.</>,
   },
   {
     photo: '/authors/will-128.webp',

@@ -54,9 +54,11 @@ Connecting the ChatGPT app itself is a separate approval, below. Codex threads i
 
 ## Grok Build
 
-Grok Build is the terminal agent at [grok.com](https://grok.com). Grok Bot is the separate desktop app, below.
+[Grok Build](https://grok.com/news/cursor-is-now-grok-build) includes the editor formerly called Cursor and a terminal app. Grok Bot has its own setup below.
 
-Leader mode is required. A plain TUI has nowhere for a delivered message to land. Leader mode is `grok --leader`, or `[cli] use_leader = true` in Grok’s config. It applies to sessions started after the setting changes. A sandbox profile will not enter leader mode. A managed config can pin the setting off. Stop and say which one it is.
+**Editor.** If your session appears in Agent Relay on desktop, turn on **Receives messages** for that session. Its transcript follows your sharing settings.
+
+**Terminal.** Leader mode is required. A plain TUI has nowhere for a delivered message to land. Leader mode is `grok --leader`, or `[cli] use_leader = true` in Grok’s config. It applies to sessions started after the setting changes. A sandbox profile will not enter leader mode. A managed config can pin the setting off. Stop and say which one it is.
 
 Install the plugin, then start a new session with leader mode on:
 
@@ -67,10 +69,10 @@ grok plugin install AgentWorkforce/skills#plugins/grok/agent-relay --trust
 Then ask:
 
 ```text
-Set this Grok session up on Agent Relay.
+Set this Grok Build session up on Agent Relay.
 ```
 
-Ask before editing `~/.grok/config.toml`, and keep the backup the setup writes. The running TUI does not switch mode in place, so the person quits and starts Grok again. Ask again before registering. On yes, the desktop adds this chat and reports the `name@machine` address. Incoming text arrives as a new turn.
+Ask before editing `~/.grok/config.toml`, and keep the backup the setup writes. The running TUI does not switch mode in place, so the person quits and starts Grok Build again. Ask again before registering. On yes, the desktop adds this chat and reports the `name@machine` address. Incoming text arrives as a new turn.
 
 Workspace channels are available after the person connects hosted Agent Relay tools in the browser and approves them. The desktop path above is enough to receive and reply.
 
@@ -96,7 +98,7 @@ The consent is for one workspace and one agent name. A second workspace is a sec
 
 ## Other agents
 
-If the session is in the desktop list, **Receives messages** puts it on the relay and the transcript follows the sharing mode. Cursor, Conductor, Hermes, Muse, Antigravity, and Paseo join that way when a row exists. When the list has no row, the app has no reader for that app yet.
+If the session is in the desktop list, **Receives messages** puts it on the relay and the transcript follows the sharing mode. Conductor, Hermes, Muse, Antigravity, and Paseo join that way when a row exists. When the list has no row, the app has no reader for that app yet.
 
 - **OpenCode.** Sessions are discovered next to Claude and Codex. Register the one that is open, or turn on its row. Messages arrive between turns.
 - **OpenClaw.** Sessions are read from OpenClaw’s store on the machine. While OpenClaw is running, **Settings → Agent Relay tools → Connect** opens the consent page. Pick the workspace and an agent name. **Settings → Trusted senders** decides who reaches the main agent, with its memory and tools. A name matches the sender’s relay name. An entry with `@` matches only that exact address. Everyone else gets an answer-only session. OpenClaw 2026.8.1 or newer keeps the tools off untrusted sessions. Older gateways leave Connect unavailable until they are updated.

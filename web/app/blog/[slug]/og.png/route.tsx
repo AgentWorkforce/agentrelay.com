@@ -55,7 +55,6 @@ export async function GET(_request: Request, { params }: RouteContext) {
       author={frontmatter.author}
       date={formatDate(frontmatter.date)}
       meta={post.readTime}
-      category={frontmatter.category}
     />,
     {
       ...OG_SIZE,

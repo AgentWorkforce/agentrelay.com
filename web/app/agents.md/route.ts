@@ -1,4 +1,4 @@
-// Markdown endpoint for /agents, relocated from app/agents/route.ts so that
+// Agent signup links followed by the Markdown endpoint for /agents, relocated from app/agents/route.ts so that
 // app/agents/page.tsx can serve the HTML gallery. Serves the AgentWorkforce/relay
 // README so any external LLM tooling that fetched the markdown keeps working at
 // /agents.md.
@@ -28,7 +28,8 @@ async function loadReadme(): Promise<string> {
 }
 
 export async function GET() {
-  return new Response(await loadReadme(), {
+  const signup = '[Agent signup](https://agentrelay.com/signup/agent) · [JSON steps](https://agentrelay.com/signup/agent.json)\n\n';
+  return new Response(signup + await loadReadme(), {
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',
       'Cache-Control': 'public, max-age=86400',

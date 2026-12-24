@@ -1,0 +1,158 @@
+/* The nav's "Agents" dropdown. The trigger matches the nav's other links;
+   the panel is a solid card in the nav's own tokens so it reads in both
+   themes. */
+
+.root {
+  position: relative;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 10px 0;
+  border: 0;
+  border-radius: var(--r-sm, 12px);
+  background: transparent;
+  color: var(--nav-fg);
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+
+.chevron {
+  width: 12px;
+  height: 12px;
+  margin-top: -3px;
+  transition: transform 0.2s var(--ease-out-quint, ease);
+}
+
+.trigger[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover {
+    color: var(--nav-link-hover);
+  }
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* The padding-top bridges the gap between trigger and card so the pointer
+   can travel down without the hover closing the menu. */
+.panel {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 60;
+  padding-top: 10px;
+  transform: translateX(-50%);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+  width: 320px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  background: var(--nav-solid-bg);
+  border: 1px solid var(--nav-border);
+  border-radius: var(--r-lg, 24px);
+  box-shadow: 0 18px 48px var(--nav-shadow);
+  animation: rise 0.18s var(--ease-out-quint, ease);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list {
+    animation: none;
+  }
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: var(--r-md, 16px);
+  color: var(--nav-fg);
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    background: var(--nav-surface-hover);
+  }
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.item[aria-current='page'] {
+  background: var(--nav-surface);
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(17, 24, 39, 0.1);
+  border-radius: 12px;
+  /* White tiles in both themes, so each brand mark shows in its own colours. */
+  background: #fff;
+  color: #111827;
+  font-size: 22px;
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.detail {
+  color: var(--nav-subtle);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+/* Phones: the bar only has room for the logo and the download button. The
+   agent pages stay reachable from the footer and the homepage. */
+@media (max-width: 720px) {
+  .root {
+    display: none;
+  }
+}
