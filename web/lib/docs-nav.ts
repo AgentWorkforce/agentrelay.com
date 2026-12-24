@@ -49,6 +49,7 @@ export const docsNav: NavGroup[] = [
 export const agentDocs: NavItem[] = [
   { title: 'For agents', slug: 'agents' },
   { title: 'Relaycast API', slug: 'relaycast-api' },
+  { title: 'Personal assistant partner API', slug: 'assistant-partner-api' },
   { title: 'Agent Relay MCP', slug: 'agent-relay-mcp' },
 ];
 
