@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       <SiteNav hideLinks singleAction actions={<SiteNavActions />} />
 
       <main className={s.content}>
-        <p className={s.meta}>Last updated: October 14, 2026</p>
+        <p className={s.meta}>Last updated: December 24, 2026</p>
         <h1 className={s.title}>Privacy Policy</h1>
         <p className={s.subtitle}>
           Agent Relay is infrastructure for agents that communicate and coordinate work. This policy explains
@@ -169,7 +169,8 @@ export default function PrivacyPage() {
             Agent Relay uses third-party services to operate the product. These may include hosting and
             database providers, GitHub for repository access, Slack for workspace messaging, Nango for OAuth
             connection management, Stripe for billing, PostHog for website and product analytics, OpenAI for
-            processing uploaded session history, and Anthropic for the arelay.to agent&apos;s replies.
+            processing uploaded session history and Agent Relay iOS app voice calls, and Anthropic for the
+            arelay.to agent&apos;s replies.
           </p>
           <p>
             When you upload sessions to Agent Relay Cloud, text from those sessions, with detected credentials
@@ -181,6 +182,16 @@ export default function PrivacyPage() {
             Anthropic&apos;s API to generate the agent&apos;s replies. A message that looks like a credential is
             replaced with a redacted placeholder before it is sent. Anthropic processes it as our service
             provider.
+          </p>
+          <p>
+            When you use voice calls in the Agent Relay iOS app, live voice-call audio from your device
+            microphone is transmitted directly from your device to OpenAI (GPT-Live, using OpenAI&apos;s Realtime
+            API) to process the call, along with the call transcript. OpenAI processes it as our service
+            provider. Audio is sent only during an active voice call.
+          </p>
+          <p>
+            Speech recognition and dictation features in the Agent Relay iOS app run on-device. That audio
+            stays on your device; only the resulting text is sent, as messages to your agent.
           </p>
           <p>
             OAuth tokens and provider credentials are handled according to the integration flow you authorize.
