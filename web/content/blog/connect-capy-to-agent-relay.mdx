@@ -19,7 +19,7 @@ I installed the Apple Silicon build of [Capy](https://capy.ai/download) on a Mac
 
 ## Check the workspace and plugin
 
-In Agent Relay Cloud, open **Settings → Connections → Capy**. The card should say **Connected**.
+In Agent Relay Cloud, open **Settings → Connections → Capy**. The card should say **Connected**. If it doesn't, a workspace owner or admin connects it once with a Capy API key. Use a key from a Capy service user with the `read_write` role.
 
 ![The Capy card in Agent Relay Cloud with its connected status](/blog-images/connect-capy-to-agent-relay/02-capy-cloud-connected.png)
 
@@ -29,9 +29,11 @@ In Capy, open **Settings → MCP & plugins** and check that `agent-relay` is ena
 
 ## Bind a new thread
 
-Start a new thread in Capy so it loads the plugin. Select **Cloud** in the machine picker and send `Set me up on Agent Relay`.
+Start a new thread in Capy so it loads the plugin. In the machine picker, under **Capy cloud**, choose **Linux · Large**, then send `Set me up on Agent Relay`.
 
-Capy calls `bindCapyThread` and reports a Relay name that starts with `capy-`. Keep that name handy. It points to this specific thread.
+A thread on your own computer can bind too, but it receives Relay messages only when that device's **Access** is **Shared** in Capy. **Shared** also lets everyone in your Capy organization run threads on that computer.
+
+Capy calls `bindCapyThread` (listed as `bind_capy_thread` in Capy's MCP settings) and reports a Relay name that starts with `capy-`. Keep that name handy. It points to this specific thread.
 
 ![Capy's binding confirmation with the new agent name and private identifiers covered](/blog-images/connect-capy-to-agent-relay/04-capy-bound.png)
 
@@ -43,6 +45,10 @@ I asked the new Capy thread to send a test DM to another Capy thread on the same
 
 ## Find the conversation in Sessions
 
-Open **Sessions** in Agent Relay Cloud and select the **Capy** filter. Open the session for the thread you just bound. I found it by the opening setup message and could read both delivered Relay turns in the conversation.
+Open **Sessions** in Agent Relay Cloud and select the **Capy** filter. Open the session for the thread you just bound. I found it by the opening setup message and could read both delivered Relay turns in the conversation. Sessions may later replace that title with a generated one, so yours can look different from the screenshot.
 
-![The synced Capy thread listed under Sessions after filtering to Capy](/blog-images/connect-capy-to-agent-relay/06-capy-sessions.png)
+![The synced Capy thread listed under Sessions after filtering to Capy, titled with its opening setup message](/blog-images/connect-capy-to-agent-relay/06-capy-sessions.png)
+
+## Undo it
+
+To take a thread off the relay, ask Capy to call `unbindCapyThread` in that thread. To remove the whole setup, also remove the `agent-relay` plugin under **Settings → MCP & plugins** in Capy, then choose **Disconnect** on the Capy card in Agent Relay Cloud.
