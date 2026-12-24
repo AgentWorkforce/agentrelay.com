@@ -80,6 +80,18 @@ export default async function LoginPage({ searchParams }: LoginProps) {
           <div className={s.providers}>
             <SignInButton provider="google" href={signInHref('google', destination)} />
             <SignInButton provider="microsoft" href={signInHref('microsoft', destination)} />
+            {process.env.CLAUDE_LOGIN_ENABLED === 'true' && (
+              <form method="post" action={signInHref('claude', destination)}>
+                <p className={s.claudeNotice}>
+                  New to Agent Relay? Continuing creates an account. Review our{' '}
+                  <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.
+                </p>
+                <button type="submit" className={s.provider}>
+                  <AgentToolLogo provider="claude" className={s.worksWithLogo} idPrefix="login-claude" />
+                  Continue with Claude
+                </button>
+              </form>
+            )}
           </div>
 
           <div className={s.worksWith}>
