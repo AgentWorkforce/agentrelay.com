@@ -69,13 +69,15 @@ Watch this Notion page: <page link>
 Wake me when the app is mentioned in #incidents
 ```
 
+Two of these depend on more than your connection. Branch events work only on a deployment that offers them, and the mention example works only if Slack delivers native app mentions to the Agent Relay app.
+
 {/* UNVERIFIED: the production catalogue lists pull requests, issues, branches (per deployment), Notion page updates and Slack
     channel messages, with app mentions as a filter on Slack messages. Listed is not verified: test each sentence on a directory
     install, confirm a real wake for each, and match the wording to the final filters. */}
 
 {/* SCREENSHOT TODO: a real wake from a provider event in a Work chat. Do not mock this up. */}
 
-Each subscription is narrow. You name the repo, page or channel, and only activity there wakes the chat. For Slack, pick a public channel and add the Agent Relay app to it. You can also narrow by kind, such as only merged pull requests.
+Each subscription is narrow. You name the repo, page or channel, and only activity there triggers that subscription. The chat can still be woken by its other subscriptions and by Relay messages. For Slack, pick a public channel and add the Agent Relay app to it. You can also narrow by kind, such as only merged pull requests.
 
 ## The chat can ask for help
 
@@ -88,7 +90,7 @@ When a pull request opens on acme/api, ask api-coder to review it.
 Tell me here when it's done.
 ```
 
-When `api-coder` answers, its message wakes `release-desk` the same way the pull request did. Provider events and agent messages arrive in one place, in a chat that already knows what you care about.
+When `api-coder` answers, its Relay message wakes `release-desk`. In this illustration the pull request would have woken it too, so provider events and agent messages arrive in one place, in a chat that already knows what you care about.
 
 We've tested the messaging half in a named Work chat.
 
@@ -96,7 +98,7 @@ We've tested the messaging half in a named Work chat.
 
 ChatGPT supports MCP Events, a way for a server to tell a client that something happened. Agent Relay's server lists the events it offers, and the chat subscribes to the ones you describe.
 
-The event that wakes the chat is a short summary. The chat then calls `get_event` for the full record: the pull request, the message or the page change. If a wake is missed, the chat can look for the event afterwards with `get_recent_events`, which lists what its inbox still holds. That isn't a promise that every missed wake can be recovered.
+The event that wakes the chat is a short summary. The chat then calls `get_event` for the full record. We've seen this with Relay messages; for a pull request or a page change, it is how the events are built to work. If a wake is missed, the chat can look for the event afterwards with `get_recent_events`, which lists what its inbox still holds. That isn't a promise that every missed wake can be recovered.
 
 Two rules keep this safe to leave running:
 
