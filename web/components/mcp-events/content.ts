@@ -1,7 +1,10 @@
 /**
- * The facts on /mcp-events. `catalogueEvents` are listed in the production
- * `events/list`; move one into `liveEvents` only once a real wake of a chat by
- * that event is recorded. Listed in the catalogue is not the same as verified.
+ * The facts on /mcp-events. Two lists:
+ * - `liveEvents`: a wake of a Work chat by the event has been shown.
+ * - `catalogueEvents`: listed in the production event catalogue (`events/list`),
+ *   not yet verified to wake a Work chat or to be read by one.
+ * Move an event from `catalogueEvents` to `liveEvents` only once a real wake of
+ * a Work chat by it, and the chat reading it, is recorded.
  */
 
 export const PLUGIN_URL = 'https://chatgpt.com/plugins/plugin_asdk_app_6ad1e2038840819189295d49199c2915';
@@ -25,23 +28,22 @@ export const liveEvents = [
     filters: 'Sender',
     verified: 'Shown waking a named Work chat.',
   },
-  {
-    name: 'github.pull_request',
-    wakes: 'A pull request is opened, updated, reviewed, commented on, merged or closed.',
-    filters: 'Repository (required), pull request number, kind of activity, action',
-    verified: 'Supported by the event catalogue. Waking a Work chat and reading the event are not yet verified.',
-  },
-  {
-    name: 'slack.message.created',
-    wakes: 'Someone posts in a Slack channel you picked. Pick a public channel and add the Agent Relay app to it; Slack only sends the app messages from channels it is in.',
-    filters: 'Channel (required), app mentions only (optional)',
-    verified: 'Supported by the event catalogue. Waking a Work chat and reading the event are not yet verified.',
-  },
 ] as const;
 
 // Listed in the production event catalogue, but not yet verified to wake a
-// chat. Keep these apart from liveEvents until a real wake is recorded.
+// Work chat or to be read by one. Keep these apart from liveEvents until a real
+// wake and read are recorded.
 export const catalogueEvents = [
+  {
+    name: 'github.pull_request',
+    detail: 'A pull request is opened, updated, reviewed, commented on, merged or closed.',
+    filters: 'Repository (required), pull request number, kind of activity, action',
+  },
+  {
+    name: 'slack.message.created',
+    detail: 'Someone posts in a Slack channel you picked. Pick a public channel and add the Agent Relay app to it; Slack only sends the app messages from channels it is in.',
+    filters: 'Channel (required), app mentions only (optional)',
+  },
   { name: 'github.issue', detail: 'GitHub issues on a repository you pick.' },
   { name: 'github.branch', detail: 'GitHub branches created, updated or deleted. Whether it is offered is set per deployment.' },
   { name: 'notion.page.updated', detail: 'Updates to a Notion page you pick.' },

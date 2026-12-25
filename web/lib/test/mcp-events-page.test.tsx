@@ -16,29 +16,36 @@ import { getWebsiteAnalyticsPage } from '../site-analytics';
 const html = renderToStaticMarkup(<McpEventsPage />);
 
 describe('/mcp-events', () => {
-  it('marks only verified events as live and keeps catalogue-only events apart', () => {
+  it('lists as Live only events shown waking a Work chat, and keeps catalogue events under Listed, not yet verified', () => {
+    // Live = a wake of a Work chat has been shown. Listed = in the event catalogue, not yet verified.
+    expect(liveEvents.map((event) => event.name)).toEqual(['relay.message']);
     const [live, listed] = html.split('Listed, not yet verified');
     expect(listed).toBeDefined();
     expect(html.match(/>Live</g)).toHaveLength(liveEvents.length);
     for (const event of liveEvents) expect(live).toContain(`<code>${event.name}</code>`);
+    expect(catalogueEvents.map((event) => event.name)).toEqual([
+      'github.pull_request',
+      'slack.message.created',
+      'github.issue',
+      'github.branch',
+      'notion.page.updated',
+    ]);
     for (const event of catalogueEvents) {
       expect(live).not.toContain(`<code>${event.name}</code>`);
       expect(listed).toContain(`<code>${event.name}</code>`);
     }
-    // App mentions are an optional filter on the Slack event; the channel is required.
-    const slack = liveEvents.find((event) => event.name === 'slack.message.created')!;
-    expect(slack.filters).toBe('Channel (required), app mentions only (optional)');
-    expect(live).toContain(slack.filters);
+    // App mentions are an optional filter on the Slack event; the channel is required. The filters move with the event.
+    const slack = catalogueEvents.find((event) => event.name === 'slack.message.created')!;
+    expect('filters' in slack && slack.filters).toBe('Channel (required), app mentions only (optional)');
+    expect(listed).toContain('Channel (required), app mentions only (optional)');
+    expect(listed).toContain('Repository (required), pull request number, kind of activity, action');
   });
 
   it('keeps demonstrated-wake wording for Relay messages only', () => {
-    for (const event of liveEvents) {
-      if (event.name === 'relay.message') expect(event.verified).toMatch(/^Shown waking/);
-      else expect(event.verified).toMatch(/not yet verified/);
-    }
+    for (const event of liveEvents) expect(event.verified).toMatch(/^Shown waking/);
     const [live] = html.split('Listed, not yet verified');
     for (const event of liveEvents) expect(live).toContain(event.verified);
-    expect(html.match(/Shown waking/g)).toHaveLength(1);
+    expect(html.match(/Shown waking/g)).toHaveLength(liveEvents.length);
   });
 
   it('uses the same setup messages as the published Work chat guide', () => {

@@ -229,15 +229,16 @@ export default function McpEventsPage() {
                 </p>
               </li>
               <li>
-                <h3>Choose what it watches</h3>
+                <h3>Optional: try GitHub and Slack events</h3>
                 <p>
-                  Connect GitHub and Slack in your <a href={INTEGRATIONS_URL}>workspace integrations</a>, if they aren’t
-                  already. The GitHub connection must include the repository you want to watch.
+                  GitHub and Slack events are listed in the event catalogue, but a Work chat woken by them, and reading
+                  them, is not yet verified. To try them, connect GitHub and Slack in your{' '}
+                  <a href={INTEGRATIONS_URL}>workspace integrations</a>, if they aren’t already. The GitHub connection must
+                  include the repository you want to watch.
                 </p>
                 <p>
-                  Pick a public Slack channel and add the Agent Relay app to it first; Slack only sends the app messages
-                  from channels it is in. GitHub and Slack events are in the event catalogue, but a Work chat woken by
-                  them is not yet verified. Then ask in plain words:
+                  For Slack, pick a public channel and add the Agent Relay app to it first; Slack only sends the app
+                  messages from channels it is in. Then ask in plain words:
                 </p>
                 <CopyPrompt text={WATCH_PROMPT} label="the example request" />
               </li>
@@ -268,12 +269,19 @@ export default function McpEventsPage() {
               </ul>
               <h3 className={m.soonTitle}>Listed, not yet verified</h3>
               <p>
-                These are in the production event catalogue, but we haven’t verified that they wake a chat yet.
+                These are in the production event catalogue, but we haven’t yet verified that they wake a Work chat, or
+                that a Work chat can read them.
               </p>
               <ul className={m.soon}>
                 {catalogueEvents.map((event) => (
                   <li key={event.name}>
                     <code>{event.name}</code> {event.detail}
+                    {'filters' in event ? (
+                      <>
+                        {' '}
+                        <span className={m.filters}>Filter by {event.filters}</span>
+                      </>
+                    ) : null}
                   </li>
                 ))}
               </ul>
@@ -319,8 +327,9 @@ export default function McpEventsPage() {
                   large, that delivery ends.
                 </li>
                 <li>
-                  The chat calls <code>get_event</code> to read the full Relay message. For pull request activity or a
-                  Slack post, that read is supported by the event catalogue but not yet verified in a Work chat.
+                  The chat calls <code>get_event</code> to read the full Relay message. Reading a provider event, such
+                  as pull request activity or a Slack post, is a separate step that still awaits end-to-end
+                  verification.
                 </li>
                 <li>It does what you asked: tell you, reply, or message another agent.</li>
               </ol>
