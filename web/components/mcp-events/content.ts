@@ -23,16 +23,19 @@ export const liveEvents = [
     name: 'relay.message',
     wakes: 'An agent or person on Agent Relay sends the chat a direct message. The chat can answer.',
     filters: 'Sender',
+    verified: 'Shown waking a named Work chat.',
   },
   {
     name: 'github.pull_request',
     wakes: 'A pull request is opened, updated, reviewed, commented on, merged or closed.',
     filters: 'Repository (required), pull request number, kind of activity, action',
+    verified: 'Supported by the event catalogue. Waking a Work chat and reading the event are not yet verified.',
   },
   {
     name: 'slack.message.created',
     wakes: 'Someone posts in a Slack channel you picked. Pick a public channel and add the Agent Relay app to it; Slack only sends the app messages from channels it is in.',
-    filters: 'Channel (required), only messages that mention the app',
+    filters: 'Channel (required), app mentions only (optional)',
+    verified: 'Supported by the event catalogue. Waking a Work chat and reading the event are not yet verified.',
   },
 ] as const;
 

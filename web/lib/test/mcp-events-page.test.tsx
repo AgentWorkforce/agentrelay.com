@@ -25,8 +25,20 @@ describe('/mcp-events', () => {
       expect(live).not.toContain(`<code>${event.name}</code>`);
       expect(listed).toContain(`<code>${event.name}</code>`);
     }
-    // App mentions are a filter on the Slack event, not an event of their own.
-    expect(live).toContain('only messages that mention the app');
+    // App mentions are an optional filter on the Slack event; the channel is required.
+    const slack = liveEvents.find((event) => event.name === 'slack.message.created')!;
+    expect(slack.filters).toBe('Channel (required), app mentions only (optional)');
+    expect(live).toContain(slack.filters);
+  });
+
+  it('keeps demonstrated-wake wording for Relay messages only', () => {
+    for (const event of liveEvents) {
+      if (event.name === 'relay.message') expect(event.verified).toMatch(/^Shown waking/);
+      else expect(event.verified).toMatch(/not yet verified/);
+    }
+    const [live] = html.split('Listed, not yet verified');
+    for (const event of liveEvents) expect(live).toContain(event.verified);
+    expect(html.match(/Shown waking/g)).toHaveLength(1);
   });
 
   it('uses the same setup messages as the published Work chat guide', () => {

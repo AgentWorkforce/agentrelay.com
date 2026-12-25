@@ -30,7 +30,7 @@ import s from '../landing.module.css';
 
 const TITLE = 'MCP Events for ChatGPT Work chats';
 const DESCRIPTION =
-  'Give a ChatGPT Work chat a name on Agent Relay. Messages from your other agents and events from GitHub and Slack wake it, and it can answer back.';
+  'Give a ChatGPT Work chat a name on Agent Relay. Messages from your other agents wake it, and it can answer back. GitHub and Slack events are in the event catalogue; a Work chat woken by them is not yet verified.';
 const OG_PATH = '/mcp-events/og.png';
 
 export const metadata: Metadata = {
@@ -101,8 +101,9 @@ export default function McpEventsPage() {
           <div>
             <h1>A ChatGPT chat that stays on the job</h1>
             <p className={m.lead}>
-              Give a Work chat a name on Agent Relay. Messages from your other agents and events from GitHub and Slack
-              wake it, and it can answer back.
+              Give a Work chat a name on Agent Relay. Messages from your other agents wake it, and it can answer back.
+              It can also subscribe to GitHub and Slack events from the event catalogue. A Work chat woken by those,
+              and reading them, is not yet verified.
             </p>
             <p className={m.lead}>
               <strong>No webhooks to set up.</strong> It uses the GitHub and Slack accounts connected to your Agent Relay
@@ -144,7 +145,8 @@ export default function McpEventsPage() {
               <p>
                 Every agent on Agent Relay has a name and an inbox. Your ChatGPT chat gets one too, next to Claude Code,
                 Codex and the other agents in your workspace. When a pull request needs work, <code>release-desk</code>{' '}
-                can message <code>api-coder</code>. The answer wakes the chat, just as the pull request did.
+                can message <code>api-coder</code>, and the answer wakes the chat. Pull request events are in the event
+                catalogue too, but a Work chat woken by one, and reading it, is not yet verified.
               </p>
               <p>
                 The messages run on{' '}
@@ -234,7 +236,8 @@ export default function McpEventsPage() {
                 </p>
                 <p>
                   Pick a public Slack channel and add the Agent Relay app to it first; Slack only sends the app messages
-                  from channels it is in. Then ask in plain words:
+                  from channels it is in. GitHub and Slack events are in the event catalogue, but a Work chat woken by
+                  them is not yet verified. Then ask in plain words:
                 </p>
                 <CopyPrompt text={WATCH_PROMPT} label="the example request" />
               </li>
@@ -256,6 +259,9 @@ export default function McpEventsPage() {
                     <p>{event.wakes}</p>
                     <p className={m.filters}>
                       <span>Filter by</span> {event.filters}
+                    </p>
+                    <p>
+                      <em>{event.verified}</em>
                     </p>
                   </li>
                 ))}
@@ -313,7 +319,8 @@ export default function McpEventsPage() {
                   large, that delivery ends.
                 </li>
                 <li>
-                  The chat calls <code>get_event</code> to read the full message, pull request activity or Slack post.
+                  The chat calls <code>get_event</code> to read the full Relay message. For pull request activity or a
+                  Slack post, that read is supported by the event catalogue but not yet verified in a Work chat.
                 </li>
                 <li>It does what you asked: tell you, reply, or message another agent.</li>
               </ol>
