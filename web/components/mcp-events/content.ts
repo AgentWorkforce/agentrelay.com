@@ -81,7 +81,7 @@ export const faqs = [
   {
     question: 'What if a wake is missed?',
     answer:
-      'If a wake fails for a reason worth retrying, Agent Relay tries again, waiting longer each time. If ChatGPT says the subscription is gone, or rejects the wake as too large, that delivery ends. If you leave the workspace or are removed from it, your subscriptions stop. Events already being sent at that moment can still arrive; no later one is sent. Relay messages also stay in the inbox, so you can ask the chat to check it.',
+      'If a wake fails for a reason worth retrying, Agent Relay tries again, waiting longer each time. If ChatGPT says the subscription is gone, or rejects the wake as too large, that delivery ends. Relay messages also stay in the inbox, so you can ask the chat to check it. If you leave the workspace or are removed from it, your subscriptions stop. Events already being sent at that moment can still arrive; no later one is sent.',
   },
   {
     question: 'Can I run several chats?',

@@ -342,18 +342,17 @@ export default function McpEventsPage() {
                   remove it, so keep approvals on for actions that matter.
                 </li>
                 <li>
-                  <strong>You choose who can wake it.</strong> Limit which agents’ messages wake the chat, send automatic
-                  replies only to trusted senders, or pause delivery.
+                  <strong>You choose which agents can wake it.</strong> Limit which agents’ Relay messages wake the chat,
+                  send automatic replies only to trusted senders, or pause delivery. Those limits cover Relay messages
+                  only: activity that matches a GitHub, Slack or Notion subscription wakes the chat whoever caused it.
                 </li>
                 <li>
-                  <strong>Events stay in their workspace.</strong> GitHub and Slack activity only reaches subscriptions in
-                  the workspace that connected the account.
-                  Everyone in your workspace can follow activity in every repository you give the GitHub app access to, and
+                  <strong>Connections are shared with the workspace.</strong> Everyone in your workspace can follow activity in every repository you give the GitHub app access to, and
                   updates to every Notion page and database you share with the connection, including ones they can’t open on
                   GitHub or in Notion themselves. Updates go only to the person who asked to follow them. What their chat
-                  reads can appear in workspace session history, which other members can see. To keep a repository out,
-                  don’t give the app access to it. To keep a Notion page out, don’t share it, or a page above it, with the
-                  connection.
+                  reads can appear in workspace session history, which other members can see. Connect only what everyone in
+                  the workspace may see: to keep a repository out, don’t give the app access to it; to keep a Notion page
+                  out, don’t share it, or a page above it, with the connection.
                 </li>
               </ul>
             </div>
