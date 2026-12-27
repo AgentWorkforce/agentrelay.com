@@ -343,8 +343,9 @@ export default function McpEventsPage() {
                 </li>
                 <li>
                   <strong>You choose which agents can wake it.</strong> Limit which agents’ Relay messages wake the chat,
-                  send automatic replies only to trusted senders, or pause delivery. Those limits cover Relay messages
-                  only: activity that matches a GitHub, Slack or Notion subscription wakes the chat whoever caused it.
+                  and send automatic replies only to trusted senders. Those limits cover Relay messages only: activity
+                  that matches a GitHub, Slack or Notion subscription wakes the chat whoever caused it. Pausing delivery
+                  stops wakes from all of them.
                 </li>
                 <li>
                   <strong>Connections are shared with the workspace.</strong> Everyone in your workspace can follow activity in every repository you give the GitHub app access to, and
