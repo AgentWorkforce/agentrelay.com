@@ -354,7 +354,7 @@ export default function McpEventsPage() {
                   Updates go only to the person who asked to follow them. What their chat
                   reads can appear in workspace session history, which other members can see. Connect only what everyone in
                   the workspace may see: to keep a repository out, don’t give the app access to it; to keep a Notion page
-                  out, don’t share it, or a page above it, with the connection.
+                  out, don’t share it, or a page above it, with the connection. To keep a Slack channel out, keep the Agent Relay app out of it.
                 </li>
               </ul>
             </div>
