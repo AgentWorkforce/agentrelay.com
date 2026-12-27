@@ -324,7 +324,8 @@ export default function McpEventsPage() {
                 <li>
                   It sends ChatGPT a signed wake with a short summary. If that fails for a reason worth retrying, it tries
                   again, waiting longer each time. If ChatGPT says the subscription is gone, or rejects the wake as too
-                  large, that delivery ends.
+                  large, that delivery ends. If you leave the workspace or are removed from it, your subscriptions stop.
+                  Events already being sent at that moment can still arrive; no later one is sent.
                 </li>
                 <li>
                   The chat calls <code>get_event</code> to read the full Relay message. Reading a provider event, such
