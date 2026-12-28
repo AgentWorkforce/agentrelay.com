@@ -57,6 +57,27 @@ describe("maybeRecord", () => {
     vi.useRealTimers();
   });
 
+  it.each(["PUT", "DELETE", "POST"])("skips %s mobile device exchanges before sampling or reading bodies", async method => {
+    const { env, put, get } = createEnv("100");
+    const { ctx, waitUntil } = createCtx();
+    for (const path of [
+      "/cloud/api/v1/workspaces/ws/mobile/push-device",
+      "/api/v1/workspaces/ws/mobile/push-device/",
+      "/cloud/api/v1/workspaces/ws/mobile/%70ush-device",
+    ]) {
+      const body = JSON.stringify({ device_token: "private", session_id: "private" });
+      const init = { method, body };
+      const request = new Request("https://router.test" + path, init);
+      const response = Response.json({ ok: true, data: { eligible: true } });
+      await maybeRecord(request, response, env, ctx);
+      expect(request.bodyUsed).toBe(false);
+      expect(response.bodyUsed).toBe(false);
+    }
+    expect(get).not.toHaveBeenCalled();
+    expect(put).not.toHaveBeenCalled();
+    expect(waitUntil).not.toHaveBeenCalled();
+  });
+
   it("writes a record when sampling is 100 percent", async () => {
     const { env, put, get } = createEnv("100");
     const { ctx, waitUntil, waits } = createCtx();

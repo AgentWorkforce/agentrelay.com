@@ -66,7 +66,21 @@ function headerEntries(headers: HeaderInput): Iterable<[string, string]> {
   return Object.entries(headers);
 }
 
+// Device registration carries APNs tokens. Verification carries private session
+// and outbox identifiers. Skip the entire exchange, even if its JSON is invalid.
+function privateDevicePath(path: string): boolean {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(path);
+  } catch {
+    // Ambiguous path encodings are unsafe to classify for recording.
+    return true;
+  }
+  return /\/mobile\/push-device(?:\/|$)/i.test(decoded.replace(/\/{2,}/g, "/"));
+}
+
 function shouldFullyRedactBody(path: string): boolean {
+  if (privateDevicePath(path)) return true;
   return FULL_BODY_REDACTION_PATHS.some((pattern) => pattern.test(path));
 }
 
@@ -128,6 +142,7 @@ export function redactBody(
 }
 
 export function shouldRecord(path: string): boolean {
+  if (privateDevicePath(path)) return false;
   if (path === "/favicon.ico" || path === "/api/health") {
     return false;
   }
