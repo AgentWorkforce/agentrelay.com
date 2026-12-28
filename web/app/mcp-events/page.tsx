@@ -350,11 +350,12 @@ export default function McpEventsPage() {
                 <li>
                   <strong>Connections are shared with the workspace.</strong> Everyone in your workspace can follow activity in every repository you give the GitHub app access to, and
                   updates to every Notion page and database you share with the connection, including ones they can’t open on
-                  GitHub or in Notion themselves. They can also follow any public Slack channel the Agent Relay app is in.
+                  GitHub or in Notion themselves. They can also follow any public Slack channel the Agent Relay app is in, even if they haven’t joined it.
                   Updates go only to the person who asked to follow them. What their chat
                   reads can appear in workspace session history, which other members can see. Connect only what everyone in
                   the workspace may see: to keep a repository out, don’t give the app access to it; to keep a Notion page
                   out, don’t share it, or a page above it, with the connection. To keep a Slack channel out, keep the Agent Relay app out of it.
+                  Choosing a public channel for an agent or in your Slack settings also adds the app. If a public channel becomes private, new messages stop, but ones already received can stay readable for about 30 days.
                 </li>
               </ul>
             </div>
