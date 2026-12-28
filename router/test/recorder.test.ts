@@ -62,6 +62,9 @@ describe("maybeRecord", () => {
     const { ctx, waitUntil } = createCtx();
     for (const path of [
       "/cloud/api/v1/workspaces/ws/mobile/push-device",
+      "/cloud/api/v1/workspaces/ws/mobile/%2570ush-device",
+      "/cloud/api/v1/workspaces/ws/mobile/x%2F..%2Fpush-device",
+      "/cloud/api/v1/workspaces/ws/mobile%5Cpush-device",
       "/api/v1/workspaces/ws/mobile/push-device/",
       "/cloud/api/v1/workspaces/ws/mobile/%70ush-device",
     ]) {

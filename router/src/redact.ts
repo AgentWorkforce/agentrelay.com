@@ -76,6 +76,9 @@ function privateDevicePath(path: string): boolean {
     // Ambiguous path encodings are unsafe to classify for recording.
     return true;
   }
+  // Routers may unescape again, normalize separators or resolve dot segments.
+  // Avoid capturing any ambiguous path before upstream canonicalization.
+  if (/[%\\?#]/.test(decoded) || /(?:^|\/)\.{1,2}(?:\/|$)/.test(decoded)) return true;
   return /\/mobile\/push-device(?:\/|$)/i.test(decoded.replace(/\/{2,}/g, "/"));
 }
 
