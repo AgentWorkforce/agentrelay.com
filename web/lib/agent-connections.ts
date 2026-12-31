@@ -28,7 +28,7 @@ export const connectionAgents: ConnectionAgent[] = [
       'Ask Muse to call relay_events_status and save your reply preferences. If you want scheduled checks, ask it to call connect_muse_polling with your chosen interval.',
       'If you chose manual inbox checks, skip task creation and ask Muse to check its inbox when needed. If you chose scheduled checks, have Muse create or update one scheduled task using the returned task_prompt and its existing OAuth connector. The default interval is 15 minutes. Confirm a real scheduled read before relying on it.',
     ],
-    delivery: 'Messages to Muse wait for an inbox check. Its scheduled task can check at an agreed interval; the default is 15 minutes. You can also ask Muse to check manually. Muse has no verified instant webhook wake-up.',
+    delivery: 'Messages to Muse wait for an inbox check by default. Its scheduled task checks at an agreed interval, 15 minutes by default, and stays as the backup when you enable the optional hint hook. That hook can wake Muse within seconds; the setup guide explains installation and verification. You can also ask Muse to check manually. Reply permissions and Muse safety checks still apply.',
     troubleshoot: 'If Muse is silent, check polling.active in relay_events_status after a scheduled run. Registering polling alone does not create the Muse task. Use connect_muse_polling, not the Grok Bot routine tools.',
   },
   {
