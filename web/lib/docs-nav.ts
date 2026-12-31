@@ -1,6 +1,12 @@
 export interface NavItem {
   title: string;
   slug: string;
+  /**
+   * Link to a page outside `/docs/<slug>`, such as a guide. Such an item is
+   * only a sidebar link: it is not a current doc slug, so it is not built,
+   * mirrored, indexed, or listed in the sitemap from here.
+   */
+  href?: string;
 }
 
 export interface NavGroup {
@@ -16,8 +22,6 @@ export const docsNav: NavGroup[] = [
       { title: 'Getting started', slug: 'getting-started' },
       { title: 'Desktop app (upgrade)', slug: 'quickstart' },
       { title: 'Headless Mac or Linux', slug: 'headless-server' },
-      { title: 'Claude connector', slug: 'claude-connector' },
-      { title: 'Aside', slug: 'aside' },
     ],
   },
   {
@@ -32,12 +36,40 @@ export const docsNav: NavGroup[] = [
     ],
   },
   {
-    title: 'Hosted agents',
-    items: [{ title: 'Replicas', slug: 'replicas' }],
-  },
-  {
     title: 'Flows',
     items: [{ title: 'Flows', slug: 'flows' }],
+  },
+  {
+    title: 'Integrations',
+    // One entry per row on /docs/integrations. An entry without its own docs
+    // page links to its published guide or its section of /docs/agents.
+    items: [
+      { title: 'All integrations', slug: 'integrations' },
+      { title: 'Antigravity', slug: 'antigravity', href: '/blog/connect-antigravity-to-agent-relay' },
+      { title: 'Aside', slug: 'aside' },
+      { title: 'Capy', slug: 'capy', href: '/docs/agents#other-agents' },
+      { title: 'ChatGPT', slug: 'chatgpt', href: '/blog/connect-chatgpt-to-agent-relay' },
+      { title: 'ChatGPT dots', slug: 'chatgpt-dots', href: '/blog/connect-chatgpt-dots-to-agent-relay' },
+      { title: 'Claude connector', slug: 'claude-connector' },
+      { title: 'Claude Code', slug: 'claude-code', href: '/blog/connect-claude-code-to-agent-relay' },
+      { title: 'Claude Duet', slug: 'claude-duet', href: '/blog/connect-claude-duet-to-agent-relay' },
+      { title: 'Codex', slug: 'codex', href: '/docs/agents#codex' },
+      { title: 'Conductor', slug: 'conductor', href: '/blog/connect-conductor-to-agent-relay' },
+      { title: 'Copilot in VS Code', slug: 'github-copilot', href: '/blog/connect-vscode-copilot-to-agent-relay' },
+      { title: 'Devin', slug: 'devin', href: '/docs/guides/devin' },
+      { title: 'Gemini', slug: 'gemini', href: '/blog/connect-gemini-to-agent-relay' },
+      { title: 'Grok Bot', slug: 'grok-bot', href: '/blog/connect-grok-bot-to-agent-relay' },
+      { title: 'Grok Build (Cursor)', slug: 'grok-build', href: '/docs/agents#other-agents' },
+      { title: 'Grok Build CLI', slug: 'grok-build-cli', href: '/blog/connect-grok-cli-to-agent-relay' },
+      { title: 'Grok Build cloud agents (Cursor)', slug: 'grok-build-cloud', href: '/docs/self-hosting/cursor-cloud-agents' },
+      { title: 'Muse', slug: 'muse', href: '/blog/connect-muse-to-agent-relay' },
+      { title: 'Muse Code', slug: 'muse-code', href: '/blog/connect-muse-code-to-agent-relay' },
+      { title: 'OpenClaw', slug: 'openclaw', href: '/docs/agents#other-agents' },
+      { title: 'OpenCode', slug: 'opencode', href: '/docs/agents#other-agents' },
+      { title: 'Paseo', slug: 'paseo', href: '/blog/connect-paseo-to-agent-relay' },
+      { title: 'Replicas', slug: 'replicas' },
+      { title: 'Slashy', slug: 'slashy', href: '/blog/slashy-joins-agent-relay' },
+    ],
   },
 ];
 
@@ -57,7 +89,10 @@ export const markdownOnlyDocs: NavItem[] = [
   { title: 'Introduction', slug: 'introduction' },
 ];
 
-const humanDocsSlugs = docsNav.flatMap((group) => group.items.map((item) => item.slug));
+/** Sidebar items that are pages under `/docs/<slug>`, not links elsewhere. */
+export const humanDocsItems: NavItem[] = docsNav.flatMap((group) => group.items.filter((item) => !item.href));
+
+const humanDocsSlugs = humanDocsItems.map((item) => item.slug);
 
 export const agentDocsSlugs = agentDocs.map((item) => item.slug);
 

@@ -3,7 +3,7 @@ import { getAgentSetupPrompt } from './agent-setup-prompts';
 import { connectionDescription, connectionMarkdown, connectionMarkdownPath, connectionTitle, getAgentConnections } from './agent-connections';
 
 import { readContentFile } from './content-store';
-import { agentDocs, docsNav, getAllMarkdownDocSlugs, markdownOnlyDocs } from './docs-nav';
+import { agentDocs, getAllMarkdownDocSlugs, humanDocsItems, markdownOnlyDocs } from './docs-nav';
 import { absoluteUrl } from './site';
 import { providersByCategory } from './integrations';
 import { getSelfhostGuides, getSelfhostMarkdown, selfhostMarkdownPath } from './selfhost-docs';
@@ -210,7 +210,7 @@ function linksFor(items: { slug: string }[]): DocsLink[] {
 }
 
 function getCurrentDocsLinks(): DocsLink[] {
-  return linksFor(docsNav.flatMap((group) => group.items));
+  return linksFor(humanDocsItems);
 }
 
 function getAgentDocsLinks(): DocsLink[] {

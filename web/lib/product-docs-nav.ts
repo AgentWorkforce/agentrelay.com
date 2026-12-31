@@ -9,6 +9,8 @@ import type { DocsPackage } from './docs-packages.mjs';
 export interface NavItem {
   title: string;
   slug: string;
+  /** Link to a page outside this section; not built or indexed as a section slug. */
+  href?: string;
 }
 
 export interface NavGroup {
@@ -116,7 +118,7 @@ export function getProductSectionForPath(pathname: string): ProductDocSection | 
 export function getProductDocSlugs(section: ProductDocSection): string[] {
   return [
     ...new Set([
-      ...section.nav.flatMap((group) => group.items.map((item) => item.slug)),
+      ...section.nav.flatMap((group) => group.items.filter((item) => !item.href).map((item) => item.slug)),
       ...(section.unlistedSlugs ?? []),
     ]),
   ];
