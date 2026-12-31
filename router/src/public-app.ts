@@ -46,7 +46,7 @@ function within(pathname: string, prefix: string): boolean {
 // Paths the dashboard host routes to relay-control at the ALB (the infra
 // chart's eksDefaultControlPaths), kept as they are.
 const CONTROL_PATHS = [
-  "/cloud/api", "/cloud/mcp", "/cloud/.well-known", "/cloud/oauth", "/mcp", "/login",
+  "/cloud/api", "/cloud/mcp", "/cloud/.well-known", "/cloud/oauth", "/cloud/assistants", "/mcp", "/login",
   "/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server",
   "/.well-known/openid-configuration",
 ];
@@ -66,7 +66,7 @@ const CONNECT_INVITE_PATH = /^\/connect\/[A-Za-z0-9_-]{32,64}(?:\.(?:json|md))?\
  * the path stays with the marketing site.
  *
  *   /login                          -> /login            (Control sign-in)
- *   /cloud/api/**, /cloud/mcp, /cloud/.well-known/**, /cloud/oauth/**,
+ *   /cloud/api/**, /cloud/mcp, /cloud/.well-known/**, /cloud/oauth/**, /cloud/assistants/**,
  *   /mcp, /.well-known/oauth-*, /.well-known/openid-configuration*
  *                                   -> same path         (Control at the ALB)
  *   /cloud, /cloud/                 -> /
