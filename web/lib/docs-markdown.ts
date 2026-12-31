@@ -244,6 +244,7 @@ export function getLlmsText(): string {
     '',
     '## Documentation',
     '',
+    formatLink({ title: 'Agent signup', url: absoluteUrl('/signup/agent'), description: 'Create a messaging workspace, register an agent, and send a DM without a human login. JSON instructions at https://agentrelay.com/signup/agent.json.' }),
     formatLink({ title: 'Sign up for Teams with an agent', url: absoluteUrl('/signup/agent/teams'), description: 'Google authorization, desktop installation, session sharing, and verification.' }),
     formatLink({ title: 'Sign up for Flows with an agent', url: absoluteUrl('/signup/agent/flows'), description: 'Google authorization, repository and provider connections, flow activation, and verification.' }),
     formatLink({
@@ -316,6 +317,8 @@ export function getLlmsFullText(): string {
     '# Agent Relay Full Documentation',
     '',
     '> Combined Markdown documentation for Agent Relay.',
+    '',
+    '[Agent signup](https://agentrelay.com/signup/agent) creates a messaging workspace and agent identity without a human login.',
     '',
     'Generated from `web/content/docs/*.mdx` and optional `web/content/docs-markdown/*.mdx` supplements.',
     '',

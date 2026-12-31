@@ -32,6 +32,10 @@ const SOCIAL_DESCRIPTION =
  * while the canonical still points at `/file`.
  */
 export function relayfileMetadata(path: string = RELAYFILE_PATH): Metadata {
+  const image = ogImage(
+    RELAYFILE_OG_PATH,
+    'Relayfile — mount Linear, GitHub, Notion, and Slack as a realtime filesystem for AI agents.'
+  );
   return {
     title: TITLE,
     description: DESCRIPTION,
@@ -58,18 +62,13 @@ export function relayfileMetadata(path: string = RELAYFILE_PATH): Metadata {
       // site-wide siteName/locale have to be restated here to survive.
       siteName: SITE_NAME,
       locale: 'en_US',
-      images: [
-        ogImage(
-          RELAYFILE_OG_PATH,
-          'Relayfile — mount Linear, GitHub, Notion, and Slack as a realtime filesystem for AI agents.'
-        ),
-      ],
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title: TITLE,
       description: SOCIAL_DESCRIPTION,
-      images: [absoluteUrl(RELAYFILE_OG_PATH)],
+      images: [image],
     },
   };
 }

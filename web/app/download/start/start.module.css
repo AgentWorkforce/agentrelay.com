@@ -7,7 +7,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-height: 100dvh;
-  background: #0b1c2a;
+  background: var(--section-bg);
   color: var(--fg);
 }
 

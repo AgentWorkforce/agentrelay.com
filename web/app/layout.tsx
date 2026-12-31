@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { HOME_HERO_DESCRIPTION } from '../lib/home-copy';
 import { WebsitePostHogProvider } from './WebsitePostHogProvider';
 import { Geist_Mono, Inter, Sora } from 'next/font/google';
 import type { ReactNode } from 'react';
@@ -36,8 +37,7 @@ export const metadata: Metadata = {
     default: 'Agent Relay',
     template: '%s | Agent Relay',
   },
-  description:
-    'Add channels, DMs, durable delivery, event listeners, and Zod-typed actions to any agent runtime.',
+  description: HOME_HERO_DESCRIPTION,
   keywords: [
     'Agent Relay',
     'multi-agent',
@@ -45,7 +45,6 @@ export const metadata: Metadata = {
     'MCP',
     'AI SDK',
     'agent relay',
-    'headless slack for agents',
     'agent actions',
     'agent delivery',
   ],
@@ -64,7 +63,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    images: [defaultOgImage().url],
+    images: [defaultOgImage()],
   },
 };
 
@@ -84,8 +83,7 @@ const siteStructuredData = {
         '@type': 'ImageObject',
         url: absoluteUrl('/agent-relay-logo-white.svg'),
       },
-      description:
-        'Agent Relay is the messaging layer for AI agents: channels, DMs, durable delivery, event listeners, and typed actions for any agent runtime.',
+      description: HOME_HERO_DESCRIPTION,
       sameAs: [
         'https://github.com/agentworkforce/relay',
         'https://twitter.com/agent_relay',
@@ -108,8 +106,7 @@ const siteStructuredData = {
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'Any',
       publisher: { '@id': `${SITE_URL}/#organization` },
-      description:
-        'Add channels, DMs, durable delivery, event listeners, and Zod-typed actions to any agent runtime.',
+      description: HOME_HERO_DESCRIPTION,
       softwareHelp: { '@type': 'CreativeWork', url: absoluteUrl('/docs') },
     },
   ],
@@ -131,6 +128,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         {/* Machine-readable mirrors of this site, advertised on every page so an
             agent that lands anywhere can find the plain-text and feed formats. */}
+        <link rel="service-doc" type="text/markdown" href={absoluteUrl('/signup/agent')} title="Agent signup" />
+        <link rel="api-catalog" type="application/linkset+json" href={absoluteUrl('/.well-known/api-catalog')} />
         <link rel="alternate" type="text/plain" href={absoluteUrl('/llms.txt')} title="llms.txt" />
         <link
           rel="alternate"

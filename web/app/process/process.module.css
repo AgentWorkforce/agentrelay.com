@@ -30,15 +30,6 @@
   gap: 22px;
 }
 
-.eyebrow {
-  margin: 0;
-  color: #7eb8da;
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
 
 .hero h1,
 .sectionHeader h2,
@@ -56,7 +47,7 @@
   line-height: 0.92;
 }
 
-.heroCopy > p:not(.eyebrow),
+.heroCopy > p,
 .sectionHeader p,
 .loopCopy p,
 .principleCard p,
@@ -66,7 +57,7 @@
   line-height: 1.68;
 }
 
-.heroCopy > p:not(.eyebrow) {
+.heroCopy > p {
   max-width: 62ch;
   font-size: 1.08rem;
 }

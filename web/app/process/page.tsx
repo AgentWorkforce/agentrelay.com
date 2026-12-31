@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../lib/og-meta';
 import Link from 'next/link';
 
 import { FadeIn } from '../../components/FadeIn';
@@ -8,14 +9,11 @@ import { SiteNavActions } from '../../components/SiteNavActions';
 import { absoluteUrl } from '../../lib/site';
 import s from './process.module.css';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Agent Relay Process - Put agents at the center of the workflow.',
-  description:
-    'Agent Relay is a process layer for agent-centered work: messaging, proactive agents, Relayfile, and typed rails for autonomous workflows.',
-  alternates: {
-    canonical: absoluteUrl('/process'),
-  },
-};
+  description: 'Agent Relay is a process layer for agent-centered work: messaging, proactive agents, Relayfile, and typed rails for autonomous workflows.',
+  url: absoluteUrl('/process'),
+});
 
 const principles = [
   {
@@ -63,7 +61,6 @@ export default function ProcessPage() {
       <main>
         <section className={s.hero}>
           <FadeIn direction="up" className={s.heroCopy}>
-            <p className={s.eyebrow}>Agent Relay Process</p>
             <h1>Put the agent at the center of the workflow</h1>
             <p>
               Agent Relay is not only a messaging SDK. It is the process layer for agent-centered work:

@@ -233,72 +233,17 @@ export function Frame({
   );
 }
 
-const HERO_FONT_SIZE_DEFAULT = 76;
-
-/**
- * The hero headline "Headless Slack for Agents".
- *
- * By default the second line ("for Agents") renders in primary blue, matching
- * the live two-tone hero used on the default/docs/blog cards. The landing card
- * passes `accent={false}` to render the full headline in white, and bumps
- * `fontWeight` for a heavier, more solid Sora bold.
- */
-export function HeroHeadline({
-  headingFamily,
-  fontSize = HERO_FONT_SIZE_DEFAULT,
-  accent = true,
-  fontWeight = 700,
-}: {
-  headingFamily: string;
-  fontSize?: number;
-  /** When false, the whole headline is white (no blue on "for Agents"). */
-  accent?: boolean;
-  /** Sora weight for the headline. */
-  fontWeight?: 700 | 800;
-}): ReactElement {
-  return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        fontFamily: headingFamily,
-        fontWeight,
-        fontSize,
-        lineHeight: 1.0,
-        letterSpacing: '-0.045em',
-        color: PALETTE.fg,
-      }}
-    >
-      <span style={{ display: 'flex', fontWeight }}>Headless Slack</span>
-      <span style={{ display: 'flex', fontWeight, color: accent ? PALETTE.primary : PALETTE.fg }}>
-        for Agents
-      </span>
-    </div>
-  );
-}
-
-const SUBTITLE =
-  'Channels, threads, DMs, reactions, and real-time events — everything you’d expect from Slack, exposed as an SDK.';
-
-// ───────────────────────────────────────────────────────────────────────────
-// Variant: DEFAULT — logo + wordmark, hero headline, subtitle, swoop band.
-// Used by the site-wide fallback OG and by doc pages.
-// ───────────────────────────────────────────────────────────────────────────
-
+// Documentation cards share the site lockup and keep the page title prominent.
 export function DefaultVariant({
   headingFamily,
   bodyFamily,
   title,
-  subtitle = SUBTITLE,
-  eyebrow,
+  subtitle,
 }: {
   headingFamily: string;
   bodyFamily: string;
-  /** Optional override headline. When set, replaces the two-line hero. */
-  title?: string;
-  subtitle?: string;
-  /** Optional small uppercase label above the headline (e.g. "Documentation"). */
-  eyebrow?: string;
+  title: string;
+  subtitle: string;
 }): ReactElement {
   return (
     <Frame bodyFamily={bodyFamily}>
@@ -318,45 +263,20 @@ export function DefaultVariant({
           <BrandLockup scale={1.4} />
         </div>
 
-        {eyebrow ? (
-          <div
-            style={{
-              display: 'flex',
-              alignSelf: 'flex-start',
-              padding: '8px 16px',
-              borderRadius: 999,
-              background: 'rgba(116,184,226,0.12)',
-              border: `1px solid ${PALETTE.line}`,
-              color: PALETTE.primaryHover,
-              fontSize: 18,
-              fontWeight: 500,
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase',
-              marginBottom: 26,
-            }}
-          >
-            {eyebrow}
-          </div>
-        ) : null}
-
-        {title ? (
-          <div
-            style={{
-              display: 'flex',
-              fontFamily: headingFamily,
-              fontWeight: 700,
-              fontSize: 64,
-              lineHeight: 1.05,
-              letterSpacing: '-0.04em',
-              color: PALETTE.fg,
-              maxWidth: 940,
-            }}
-          >
-            {title}
-          </div>
-        ) : (
-          <HeroHeadline headingFamily={headingFamily} accent={false} />
-        )}
+        <div
+          style={{
+            display: 'flex',
+            fontFamily: headingFamily,
+            fontWeight: 700,
+            fontSize: title.length > 58 ? 48 : 64,
+            lineHeight: 1.1,
+            letterSpacing: '-0.04em',
+            color: PALETTE.fg,
+            maxWidth: 980,
+          }}
+        >
+          {title}
+        </div>
 
         <div
           style={{
@@ -1050,7 +970,6 @@ export function BlogVariant({
   author,
   date,
   meta,
-  category,
 }: {
   headingFamily: string;
   bodyFamily: string;
@@ -1060,7 +979,6 @@ export function BlogVariant({
   date?: string;
   /** Reading time or similar secondary meta. */
   meta?: string;
-  category?: string;
 }): ReactElement {
   const authorInitial = author ? author[0].toUpperCase() : 'A';
   const footerBits = [date, meta].filter(Boolean) as string[];
@@ -1079,28 +997,7 @@ export function BlogVariant({
           position: 'relative',
         }}
       >
-        {/* Top: lockup + optional category */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <BrandLockup scale={1.4} />
-          {category ? (
-            <div
-              style={{
-                display: 'flex',
-                padding: '7px 15px',
-                borderRadius: 999,
-                background: 'rgba(116,184,226,0.12)',
-                border: `1px solid ${PALETTE.line}`,
-                color: PALETTE.primaryHover,
-                fontSize: 16,
-                fontWeight: 500,
-                letterSpacing: '0.12em',
-                textTransform: 'uppercase',
-              }}
-            >
-              {category}
-            </div>
-          ) : null}
-        </div>
+        <BrandLockup scale={1.4} />
 
         {/* Middle: title */}
         <div
@@ -1108,12 +1005,11 @@ export function BlogVariant({
             display: 'flex',
             fontFamily: headingFamily,
             fontWeight: 700,
-            fontSize: 62,
+            fontSize: title.length > 96 ? 48 : title.length > 70 ? 54 : 62,
             lineHeight: 1.06,
             letterSpacing: '-0.04em',
             color: PALETTE.fg,
-            maxWidth: 1040,
-            // satori clamps with these in flex context; keep it readable to ~3 lines.
+            maxWidth: title.length > 32 && title.length < 51 ? 800 : 1040,
           }}
         >
           {title}

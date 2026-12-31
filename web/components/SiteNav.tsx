@@ -1,8 +1,9 @@
 'use client';
 
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { Menu, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
 import s from './site-nav.module.css';
@@ -55,147 +56,91 @@ export function SiteNav({
   center,
   actions,
   mobileMenuContent,
-  hideLinks,
+  hideLinks: hideDesktopLogin,
   hideMobileDocsLink,
   singleAction = false,
 }: {
   center?: React.ReactNode;
   actions?: React.ReactNode;
   mobileMenuContent?: React.ReactNode;
+  /** Legacy prop. Custom actions supply their own desktop login. All pages share the main links. */
   hideLinks?: boolean;
   hideMobileDocsLink?: boolean;
   singleAction?: boolean;
 } = {}) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  // The mobile menu mounts on demand. Enable the trigger once it can respond to taps.
+  const [open, setOpen] = useState<boolean | null>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const home = pathname === '/';
 
   useEffect(() => {
+    if (!home) return;
     const onScroll = () => setScrolled(window.scrollY > 20);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [home]);
 
   useEffect(() => {
-    setMenuOpen(false);
+    setOpen(false);
   }, [pathname]);
 
+  function links(mobile: boolean) {
+    return (
+      <>
+        <Link href="/enterprise" aria-current={pathname === '/enterprise' ? 'page' : undefined}>Enterprise</Link>
+        {(!mobile || !hideMobileDocsLink) && (
+          <Link href="/docs" aria-current={pathname.startsWith('/docs') ? 'location' : undefined}>Docs</Link>
+        )}
+        <Link href="/blog" aria-current={pathname.startsWith('/blog') ? 'location' : undefined}>Blog</Link>
+      </>
+    );
+  }
+
   return (
-    <div className={s.navOuter}>
-      <header className={`${s.navBar} ${scrolled ? s.navBarScrolled : ''}`}>
-        <nav className={`${s.nav} ${singleAction ? s.singleAction : ''}`}>
-          <Link href="/" className={s.logo} aria-label="Agent Relay home">
-            <LogoIcon />
-            <LogoWordmark />
-          </Link>
-
-          {center && <div className={s.navCenter}>{center}</div>}
-
-          <div className={s.navRight}>
-            {!hideLinks && (
-              <ul className={s.links}>
-                <li>
-                  <a href="/login" className={s.link}>
-                    Log in
-                  </a>
-                </li>
-                <li>
-                  <Link href="/docs" className={s.link}>
-                    Docs
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/blog" className={s.link}>
-                    Blog
-                  </Link>
-                </li>
-              </ul>
-            )}
-            <div className={s.actions}>{actions}</div>
-          </div>
-
-          {/* Mobile hamburger */}
-          {!singleAction && <button
-            className={s.hamburger}
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            aria-controls="site-nav-mobile-menu"
-          >
-            {menuOpen ? (
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            ) : (
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
-            )}
-          </button>}
-        </nav>
-
-        {/* Mobile menu dropdown */}
-        {menuOpen && (
-          <div
-            id="site-nav-mobile-menu"
-            className={s.mobileMenu}
-            onClick={(event) => {
-              const target = event.target;
-              if (target instanceof Element && target.closest('a')) {
-                setMenuOpen(false);
-              }
-            }}
-          >
-            {!hideLinks && (
-              <a href="/login" className={s.mobileLink} onClick={() => setMenuOpen(false)}>
-                Log in
-              </a>
-            )}
-            {!hideLinks && !hideMobileDocsLink && (
-              <Link href="/docs" className={s.mobileLink} onClick={() => setMenuOpen(false)}>
-                Docs
-              </Link>
-            )}
-            {!hideLinks && (
-              <>
-                <Link href="/blog" className={s.mobileLink} onClick={() => setMenuOpen(false)}>
-                  Blog
-                </Link>
-                <a
-                  href="https://github.com/agentworkforce/relay"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={s.mobileLink}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  GitHub
-                </a>
-              </>
-            )}
+    <header
+      className={s.header}
+      data-home={home || undefined}
+      data-solid={!home || open || scrolled || undefined}
+      onBlur={event => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={event => {
+        if (open && event.key === 'Escape') {
+          setOpen(false);
+          toggle.current?.focus();
+        }
+      }}
+    >
+      <nav className={s.nav} aria-label="Main" onClick={event => {
+        if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+      }}>
+        <Link href="/" className={s.brand} aria-label="Agent Relay home">
+          <LogoIcon />
+          <LogoWordmark />
+        </Link>
+        {center && <div className={s.center}>{center}</div>}
+        <div className={s.links}>{links(false)}</div>
+        <div className={s.actions} data-pinned={singleAction || undefined}>
+          {!hideDesktopLogin && <a className={s.login} href="/login">Log in</a>}
+          {actions}
+        </div>
+        <button ref={toggle} className={s.menu} type="button" aria-label={open ? 'Close menu' : 'Open menu'}
+          disabled={open === null} aria-expanded={!!open} aria-controls="site-nav-mobile-menu" onClick={() => setOpen(!open)}>
+          {open ? <X size={22} /> : <Menu size={22} />}
+        </button>
+        {open && (
+          <div id="site-nav-mobile-menu" className={s.mobile}>
             {mobileMenuContent}
+            {links(true)}
+            <a href="/login">Log in</a>
+            <a href="https://github.com/agentworkforce/relay">GitHub</a>
           </div>
         )}
-      </header>
-    </div>
+      </nav>
+      {open && <div className={s.backdrop} onClick={() => setOpen(false)} aria-hidden="true" />}
+    </header>
   );
 }

@@ -11,12 +11,6 @@
     color 0.3s ease;
 }
 
-/* Code-block surface for the docs scope (dark only). Flows into <pre>,
-   .shiki, code groups, and the tab header via the --code-bg token. */
-:global(html[data-theme='dark']) .docsPage {
-  --code-bg: #0b1c2a;
-}
-
 .docsBody {
   --docs-rail-top-padding: 1.5rem;
   --docs-content-top-padding: 2.75rem;

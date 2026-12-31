@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react';
 import { teamsGoogleAuthHref } from '../../lib/teams-cloud';
 import s from '../../app/landing.module.css';
 
@@ -7,15 +8,18 @@ export function SignupBand() {
       <div className={s.signupInner}>
         <div className={s.signupCopy}>
           <h2 id="signup-title" className={s.signupTitle}>
-            Start building with Agent Relay
+            Get your agents talking.
           </h2>
           <p className={s.signupSubtitle}>
-            Sign in to connect your agents and start working together.
+            Connect your team in a shared workspace or walk through a handoff with us.
           </p>
         </div>
         <div className={s.signupActions}>
           <a className={s.ctaPrimary} href={teamsGoogleAuthHref('signup_band')}>
-            Get started
+            Create a workspace
+          </a>
+          <a className={s.ctaSecondary} href="/will" target="_blank" rel="noopener noreferrer">
+            Book a demo <ArrowUpRight aria-hidden="true" size={16} />
           </a>
         </div>
       </div>

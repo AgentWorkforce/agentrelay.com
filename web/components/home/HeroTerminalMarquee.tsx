@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { Fragment, type CSSProperties } from 'react';
 
-import { AgentToolLogo, type AgentTool } from '../AgentToolLogos';
+import { AgentToolLogo, ClaudeLogo, type AgentTool } from '../AgentToolLogos';
 import { Grok } from '../brand-icons';
 import { APP_META, HeroAppWindow, type AppWindowCard } from './HeroAppWindow';
 import { HeroPhone, PHONE_META, type PhoneCard } from './HeroPhone';
@@ -648,7 +648,7 @@ function ClaudeTerminalBody({ card }: { card: TerminalCard }) {
         <div className={s.heroClaudeScrollTrack}>
           <div className={s.heroClaudeScrollSequence}>
             <div className={s.heroClaudeIdentity}>
-              <span className={s.heroClaudeMascot} aria-hidden="true" />
+              <ClaudeLogo size={38} />
               <div className={s.heroClaudeIdentityCopy}>
                 <strong className={s.heroClaudeIdentityTitle}>
                   Claude Code <span>v2.1.251</span>

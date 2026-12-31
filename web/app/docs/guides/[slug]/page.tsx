@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       types: { 'text/markdown': getProductDocMarkdownUrl(guidesSection.id, slug) },
     },
     openGraph: { title, description, url, siteName: SITE_NAME, type: 'article', images: [image] },
-    twitter: { card: 'summary_large_image', title, description, images: [image.url] },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
   };
 }
 

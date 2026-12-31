@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [defaultOgImage()],
   },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [defaultOgImage().url] },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [defaultOgImage()] },
 };
 
 const BASE = 'https://agentrelay.com/cloud/api/v1/events-shim';

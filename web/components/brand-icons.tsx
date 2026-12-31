@@ -111,12 +111,16 @@ function CursorMono(props: IconProps) {
   );
 }
 
-function GrokMono(props: IconProps) {
+function GrokMono({ title = 'Grok', ...props }: IconProps & { title?: string }) {
   return (
-    <IconSvg title="Grok" {...props}>
+    <IconSvg title={title} {...props}>
       <path d={GROK_PATH} />
     </IconSvg>
   );
+}
+
+export function GrokBuild(props: IconProps) {
+  return <GrokMono title="Grok Build" {...props} />;
 }
 
 function HermesAgentMono(props: IconProps) {

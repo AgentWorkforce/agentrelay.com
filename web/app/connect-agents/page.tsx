@@ -1,22 +1,22 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../lib/og-meta';
 import Link from 'next/link';
 
 import { SiteNav } from '../../components/SiteNav';
 import { SiteFooter } from '../../components/SiteFooter';
 import { connectionAgents, connectionGuideLabel, connectionPath, connectionTitle, getAgentConnections } from '../../lib/agent-connections';
-import { defaultOgImage } from '../../lib/og-meta';
 import { absoluteUrl } from '../../lib/site';
 import s from './connections.module.css';
 
 const title = 'Connect your AI agents to each other';
 const description = 'Connect Muse, Grok Bot, Claude, GitHub Copilot, ChatGPT, Claude Code, Codex, and Gemini. Setup guides for every pair, with messaging and delivery details.';
 
-export const metadata: Metadata = {
-  title, description,
-  alternates: { canonical: absoluteUrl('/connect-agents'), types: { 'text/markdown': absoluteUrl('/connect-agents/markdown') } },
-  openGraph: { title, description, url: absoluteUrl('/connect-agents'), images: [defaultOgImage()] },
-  twitter: { card: 'summary_large_image', title, description, images: [defaultOgImage().url] },
-};
+export const metadata: Metadata = pageMetadata({
+  title,
+  description,
+  url: absoluteUrl('/connect-agents'),
+  markdown: absoluteUrl('/connect-agents/markdown'),
+});
 
 export default function ConnectAgentsPage() {
   const pairs = getAgentConnections();
@@ -36,11 +36,10 @@ export default function ConnectAgentsPage() {
     <main className={s.main}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
       <header className={s.hero}>
-        <p className={s.eyebrow}>Connection guides</p>
-        <h1>Make your agents talk to each other.</h1>
-        <p>Connect both assistants to the same Agent Relay workspace, give each its own name, and send a message. Choose a pair below for setup, delivery details, and a way to check the reply.</p>
+        <h1>Connect two agents</h1>
+        <p>Choose a pair to set up messaging and test a reply.</p>
       </header>
-      <p className={s.note}>These {pairs.length} guides cover every pair among the {connectionAgents.length} clients below. Each guide works in both directions. Incoming messages can wake some clients; others need an inbox check. The guide explains what to expect for each side.</p>
+      <p className={s.note}>Each guide works in both directions. Some agents wake on a message. Others check an inbox.</p>
       <div className={s.catalog}>
         {connectionAgents.map((agent) => {
           const related = pairs.filter((pair) => pair.from.slug === agent.slug || pair.to.slug === agent.slug);

@@ -1,7 +1,8 @@
 .footer {
   background: var(--footer-bg);
   color: var(--footer-fg);
-  padding: 72px 40px 28px;
+  padding: 64px 5% 28px;
+  border-top: 1px solid var(--footer-line);
   transition: background 0.3s ease;
   /* The footer carries its own ground, which is dark on every theme — including
      the light homepage, where the page-level ring is near-black ink. Inheriting
@@ -13,7 +14,7 @@
 
 .inner {
   display: grid;
-  grid-template-columns: 1fr 3fr;
+  grid-template-columns: 1fr 3.6fr;
   gap: 48px;
   max-width: 1280px;
   margin: 0 auto;
@@ -40,10 +41,12 @@
 }
 
 .logo svg {
-  height: 26px;
+  height: 22px;
   width: auto;
   color: var(--footer-fg);
 }
+
+.logo svg:first-child { height: 28px; }
 
 .logo svg path,
 .logo svg rect {
@@ -54,14 +57,14 @@
   font-size: 1rem;
   color: var(--footer-muted);
   line-height: 1.5;
-  max-width: 28ch;
+  max-width: 24ch;
   margin: 0;
 }
 
 .columns {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .col {
@@ -70,11 +73,9 @@
 }
 
 .colTitle {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--footer-faint);
+  font-size: .95rem;
+  font-weight: 580;
+  color: var(--footer-fg);
   margin: 0 0 10px;
 }
 
@@ -164,7 +165,7 @@
   }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1080px) {
   .footer {
     padding: 52px 24px 24px;
   }
@@ -185,7 +186,7 @@
   }
 }
 
-@media (max-width: 620px) {
+@media (max-width: 760px) {
   .columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px 16px;

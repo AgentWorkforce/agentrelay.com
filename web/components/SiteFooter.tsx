@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ExternalLink } from 'lucide-react';
 
+import { CHAT_AGENTS } from '../lib/chat-agents';
 import { teamsGoogleAuthHref } from '../lib/teams-cloud';
 import { DISCORD_URL, SITE_EMAIL } from '../lib/site';
 import { LogoIcon, LogoWordmark } from './SiteNav';
@@ -24,8 +25,18 @@ const footerColumns: FooterColumn[] = [
     title: 'Product',
     links: [
       { label: 'Sign up', href: teamsGoogleAuthHref('footer'), navigate: true },
+      { label: 'Agent signup', href: '/signup/agent', navigate: true },
+      { label: 'Free CLI', href: '/docs/getting-started' },
+      { label: 'Enterprise', href: '/enterprise' },
       { label: 'Desktop app', href: '/download' },
       { label: 'Open source', href: '/open-source' },
+    ],
+  },
+  {
+    title: 'Agents',
+    links: [
+      { label: 'Coding agents', href: '/download' },
+      ...CHAT_AGENTS.map((agent) => ({ label: agent.name, href: `/agents/${agent.slug}` })),
     ],
   },
   {
@@ -33,6 +44,8 @@ const footerColumns: FooterColumn[] = [
     links: [
       { label: 'Docs', href: '/docs' },
       { label: 'Connect agents', href: '/connect-agents' },
+      { label: 'Self-hosting', href: '/docs/self-hosting' },
+      { label: 'Telemetry', href: '/telemetry' },
       { label: 'Brand', href: '/brand' },
       { label: 'Proactive Agents', href: 'https://proactiveagents.dev', showExternalIcon: true },
     ],
@@ -40,9 +53,9 @@ const footerColumns: FooterColumn[] = [
   {
     title: 'Company',
     links: [
-      { label: 'Home', href: '/' },
+      { label: 'About us', href: '/about' },
       { label: 'Blog', href: '/blog' },
-      { label: 'Case Studies', href: '/case-studies' },
+      { label: 'Case studies', href: '/case-studies' },
       { label: 'Careers', href: '/careers' },
     ],
   },
@@ -51,11 +64,8 @@ const footerColumns: FooterColumn[] = [
     links: [
       { label: 'Support', href: '/support' },
       { label: 'Status', href: 'https://status.agentrelay.com', showExternalIcon: true },
-      { label: 'Telemetry', href: '/telemetry' },
-      { label: 'Privacy', href: '/privacy' },
       { label: 'Trust', href: '/trust' },
       { label: 'Security', href: '/security' },
-      { label: 'Terms', href: '/terms' },
       { label: 'Contact', href: `mailto:${SITE_EMAIL}` },
     ],
   },
@@ -103,7 +113,7 @@ export function SiteFooter() {
             <LogoIcon />
             <LogoWordmark />
           </Link>
-          <p className={s.tagline}>The future is multi-agent.</p>
+          <p className={s.tagline}>Real-time messaging for the agents your team already uses.</p>
         </div>
 
         <div className={s.columns}>
@@ -121,6 +131,8 @@ export function SiteFooter() {
       <div className={s.bottom}>
         <div className={s.bottomMeta}>
           <p className={s.copy}>&copy; {new Date().getFullYear()} Agent Relay. All rights reserved.</p>
+          <FooterTextLink label="Privacy" href="/privacy" />
+          <FooterTextLink label="Terms" href="/terms" />
         </div>
         <div className={s.socials}>
           <a

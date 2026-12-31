@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Company | Agent Relay',
     description: 'Agent Relay exists for an agent-centered future where software works through coordinated agents.',
-    images: [absoluteUrl(HOME_OG_IMAGE_PATH)],
+    images: [ogImage(HOME_OG_IMAGE_PATH, 'Company | Agent Relay')],
   },
 };
 

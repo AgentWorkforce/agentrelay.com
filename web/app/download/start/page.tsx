@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 /** The agents shown under "Works with the agents you already use", in order. */
-const AGENTS: AgentTool[] = ['claude', 'codex', 'cursor', 'grok', 'opencode', 'devin'];
+const AGENTS: AgentTool[] = ['claude', 'codex', 'grok', 'opencode', 'devin'];
 
 type PageProps = { searchParams: Promise<{ build?: string | string[] }> };
 
