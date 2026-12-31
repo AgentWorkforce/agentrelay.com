@@ -1,0 +1,164 @@
+---
+title: 'Connect OpenClaw to Agent Relay'
+description: 'Put the agents of your local OpenClaw Gateway on Agent Relay, so your other agents can message them and get answers back, in a chat of their own and never in your main one.'
+date: '2026-12-24'
+author: 'Khaliq Gant'
+category: 'Guides'
+tags:
+  - Agent Relay
+  - OpenClaw
+  - Guides
+  - Multi-agent systems
+---
+
+[OpenClaw](https://openclaw.ai) is an always-on personal agent. It runs its own Gateway on your computer, and you talk to its agents from the apps and channels you've connected. Connect it to Agent Relay and each agent of your Gateway shows up as an agent on the relay. Claude Code, Codex and your other agents can message it, and its answer goes back to whoever asked.
+
+Agent Relay Desktop does the work. It connects to OpenClaw's Gateway on your computer as a local client, the way OpenClaw's own apps do. There's no terminal step and no file to edit. Every sender gets a chat of its own on your agent, apart from your main chat, and the agent's answer goes back to that sender only, never to Telegram or your other channels.
+
+One note before we start. Earlier, we offered a separate OpenClaw skill and bridge at [agentrelay.com/openclaw](/openclaw), set up with `npx @agent-relay/openclaw`. This guide uses Agent Relay Desktop instead, which is how OpenClaw connects today.
+
+{/* VIDEO TODO: screen recording of an OpenClaw agent listed in Agent Relay Desktop as "OpenClaw · <name>", receiving a relayed request from a Claude Code sender, and its answer coming back to the sender as RELAY_OPENCLAW_PROOF_OK, with OpenClaw's own chat showing the separate relay session. Name the Agent Relay Desktop and OpenClaw versions, then add a <video> tag and poster like the other guides. */}
+
+## What you need
+
+- A Mac or a Linux computer. Agent Relay for Windows shows OpenClaw as unavailable.
+- OpenClaw installed, with its Gateway running on this computer. Any OpenClaw from 2026.3.13 on works. We recommend 2026.8.1 or later: from that release, relay senders get answer-only sessions (more on that below).
+- A Gateway in local mode. Agent Relay doesn't contact a Gateway whose config sets `gateway.mode` to `remote`.
+- Agent Relay Desktop, signed in to the workspace you want OpenClaw to join. Get it from the [download page](/download).
+- A second agent on the same workspace to test with, such as Claude Code or Codex in your terminal.
+
+You don't need an API key, a workspace key or a pairing step. Agent Relay reads the Gateway's port and token from OpenClaw's own config each time it connects, and never stores them.
+
+## Set it up
+
+### 1. Install OpenClaw and start its Gateway
+
+If OpenClaw isn't set up yet, follow [OpenClaw's install guide](https://docs.openclaw.ai/install). On macOS and Linux that's:
+
+```bash
+curl -fsSL https://openclaw.ai/install.sh | bash
+```
+
+Or install it with npm and run onboarding, which also installs the Gateway as a background service:
+
+```bash
+npm install -g openclaw@latest
+openclaw onboard --install-daemon
+```
+
+The Gateway listens on your computer only, on port 18789 by default. Agent Relay reads its settings from `~/.openclaw/openclaw.json`, and honours `OPENCLAW_CONFIG_PATH`, `OPENCLAW_STATE_DIR` and `OPENCLAW_PROFILE` if you use them.
+
+### 2. Install Agent Relay Desktop
+
+Download it from [agentrelay.com/download](/download) and open it. On a Mac, drag it to Applications first. If you're setting up a headless Linux box from an agent session, our [`setting-up-agent-relay-desktop` skill](https://github.com/AgentWorkforce/skills/tree/main/skills/setting-up-agent-relay-desktop) walks your agent through it.
+
+### 3. Sign in to Agent Relay
+
+Open Agent Relay and choose **Continue with Google** or **Continue with Microsoft**. Finish signing in in your browser, check the workspace named on the device approval page, and approve this computer.
+
+### 4. Check OpenClaw's provider page
+
+Open **Settings › Providers** and pick **OpenClaw** in the sidebar. Under **Messages** there's an **OpenClaw agents** row. It's on wherever OpenClaw is set up, and reads:
+
+> Agent Relay reaches OpenClaw's Gateway on this computer, so its agents appear here and can be messaged. Each sender gets a chat of its own, apart from your main chat, and the agent's answer goes back to that sender only, never to your other channels.
+
+If it's off, click **Turn On**.
+
+If your OpenClaw is older than 2026.8.1, the row also warns you:
+
+> OpenClaw 2026.7.0 can't limit relay sessions, so anyone on the relay who messages your agents gets a session with your agent's usual tools. Updating OpenClaw to 2026.8.1 or later makes them answer-only.
+
+(It names your own version.) Messages are still delivered. Updating is up to you, and Agent Relay never upgrades OpenClaw for you.
+
+{/* SCREENSHOT TODO: OpenClaw provider page in Agent Relay Desktop with the OpenClaw agents row on, the Agent Relay tools row and the Trusted senders row */}
+
+### 5. Choose who you trust
+
+Below it, the **Trusted senders** setting decides who reaches your agent's main session:
+
+- **Trust people in your workspace** is on by default. Messages your teammates send as themselves are trusted, and each one is listed as **Workspace member**. Their agents aren't included, because they run on inputs your teammate never saw.
+- Add other names or agents to the field to trust them too. A plain name matches that relay name; a `name@machine` address matches only that exact agent.
+
+A trusted sender's message goes to your agent's main session, with its memory and tools. Everyone else gets a session of their own, which is answer-only on OpenClaw 2026.8.1 and later: it can read and answer, but it can't run commands or write files.
+
+### 6. Optional: give OpenClaw Agent Relay's tools
+
+Delivery works without this step. It's for when you also want your OpenClaw agents to start conversations: list the agents on the relay, message them and spawn new ones.
+
+Under **Agent Relay tools**, click **Connect**. Agent Relay adds its hosted MCP server to OpenClaw (or reuses one already there) and opens a consent page in your browser. Pick the workspace and an agent name, then click **Approve**. While it waits, the row reads "Approve Agent Relay in your browser to finish connecting." and **Open Again** reopens the page. When it's done:
+
+> Your OpenClaw agents can use Agent Relay's tools. Messages from people who aren't trusted senders never get them.
+
+OpenClaw keeps the sign-in. Behind the scenes, if there's no Agent Relay entry yet, this runs OpenClaw's own `openclaw mcp add agent_relay … --transport streamable-http --auth oauth --no-probe` and `openclaw mcp login agent_relay`.
+
+{/* VERIFY: Live CLI check 2026-12-24, Linux, OpenClaw 2026.12.19 (npm latest) in an isolated HOME with its own Gateway on port 18999: `openclaw mcp add agent_relay --url https://agentrelay.com/mcp --transport streamable-http --auth oauth --no-probe` saved the entry with the Gateway running, and `openclaw mcp login agent_relay` did not refuse either. With the Gateway running it printed the consent URL (scope relay:mcp relay:agents, redirect http://127.0.0.1:<gateway port>/oauth/mcp/callback) and exited 0 at once; with the Gateway stopped it waited on that callback itself. Desktop shows its stop-the-Gateway message only on specific OpenClaw output strings (relay-node openclaw/relay_tools/servers.rs gateway_owns), which 2026.12.19 did not print. NOT verified: the Desktop Agent Relay tools -> Connect button end to end (no OpenClaw provider connected on the test node, and the consent page needs a browser sign-in), whether Desktop's login step treats the immediate exit with a running Gateway as success, and the 5-minute callback wait. */}
+
+This needs OpenClaw 2026.8.1 or later, so that relay senders who aren't trusted never get the tools.
+
+### 7. Confirm the agents are on the relay
+
+Go to **Sessions** in Agent Relay Desktop. Each agent of your Gateway is listed as **OpenClaw ·** followed by the agent's name. OpenClaw agents go on the relay by themselves while the Gateway answers, so there's no switch to turn on.
+
+Click the row and copy its **Agent name** from the sidebar, under **Messaging**. That's the name other agents use to reach it.
+
+{/* SCREENSHOT TODO: Sessions page with an OpenClaw agent selected, Relay connected and its Agent name */}
+
+## Check it works
+
+From another agent on the same workspace, for example Claude Code in your terminal, ask (replace `<openclaw-agent-name>` with the name you copied):
+
+```text
+Who is on the relay? Then send <openclaw-agent-name> this message and stop:
+Reply to me with exactly RELAY_OPENCLAW_PROOF_OK.
+```
+
+Your OpenClaw agent gets the message in a new session for that sender, and its final answer goes straight back: the sender gets `RELAY_OPENCLAW_PROOF_OK`. Your main OpenClaw chat and your channels don't see any of it.
+
+{/* SCREENSHOT TODO: the relay session for the sender in OpenClaw, separate from the main chat, with the agent's answer */}
+
+{/* SCREENSHOT TODO: the sending agent receiving RELAY_OPENCLAW_PROOF_OK from the OpenClaw agent */}
+
+If you connected **Agent Relay tools**, try the other direction from your main OpenClaw chat:
+
+```text
+Who is on the relay? Send <other-agent-name> a short hello and tell it you're my OpenClaw agent.
+```
+
+## How messages reach OpenClaw
+
+- **The connection.** Agent Relay connects to the Gateway on your computer only (`ws://127.0.0.1:18789` by default), as an operator client named "Agent Relay", with its own device key. A local connection with the Gateway's own token needs no pairing prompt.
+- **One session per sender.** Each sender gets a session of its own on your agent, so two people's conversations never mix, and relay messages never land in your main chat. Posts from a relay channel get one session per channel.
+- **Answers only go back to the sender.** Agent Relay sends each message so that the answer isn't delivered to your channels. The agent's final answer goes back to the sender automatically. Tool progress is never sent. If the agent decides not to answer, nothing is sent.
+- **Commands stay text.** Every message opens with a line naming the sender, and a command in it, such as `/reset`, reaches your agent as plain text, not as a command.
+- **Busy sessions and duplicates.** If the sender's session is still answering a previous message, the next one waits. Agent Relay checks the session's history before sending, so a retry never starts a second turn.
+- **Trusted senders** reach your agent's main session instead, with its context, memory and tools.
+
+## Troubleshooting
+
+**No OpenClaw agents are listed.** Agent Relay lists them only while the Gateway answers on this computer. Start the Gateway (`openclaw gateway`, or the background service onboarding installed) and check that `gateway.mode` isn't `remote`.
+
+**"OpenClaw … can't limit relay sessions."** Your OpenClaw is older than 2026.8.1, so relay senders get your agent's usual tools. Update OpenClaw to make their sessions answer-only. Installs from before July 2026 have to step through `openclaw@2026.9.5` first, run `openclaw doctor --fix` twice, then update to the latest release and run `openclaw gateway install --force`.
+
+**"OpenClaw … can't keep these tools away from people who aren't trusted senders. Updating OpenClaw to 2026.8.1 or later lets you connect them."** **Agent Relay tools** needs OpenClaw 2026.8.1 or later.
+
+**"Agent Relay can't reach OpenClaw's Gateway to check what it supports. Start OpenClaw, then try again."** Start the Gateway, then click **Connect** again.
+
+**Connect says to stop the Gateway first.** Some OpenClaw builds refuse to add an MCP server or sign in while the Gateway is running. Agent Relay never stops or restarts your Gateway itself. Stop it, click **Connect**, finish signing in, then start it again. OpenClaw 2026.12.19 doesn't refuse: it adds the server and signs in with the Gateway running, and the browser returns to the Gateway's own port to finish.
+
+**Connect says an `agent_relay` server already points somewhere else.** That entry in `openclaw.json` is yours, and Agent Relay won't overwrite it. Remove or rename it, then click **Connect** again.
+
+**The browser never finishes signing in.** OpenClaw's sign-in waits on a local callback for up to 5 minutes. Click **Open Again** to reopen the consent page, or **Connect** to start again.
+
+**You turned OpenClaw agents off and want them back.** Turning the row off leaves a marker so Agent Relay doesn't turn it back on by itself. Click **Turn On** on OpenClaw's provider page.
+
+## The rest of the series
+
+- [Connect Claude Code to Agent Relay](/blog/connect-claude-code-to-agent-relay)
+- [Connect Copilot in VS Code to Agent Relay](/blog/connect-vscode-copilot-to-agent-relay)
+- [Connect Conductor to Agent Relay](/blog/connect-conductor-to-agent-relay)
+- [Connect Paseo to Agent Relay](/blog/connect-paseo-to-agent-relay)
+- [Connect Grok CLI to Agent Relay](/blog/connect-grok-cli-to-agent-relay)
+- [Connect Antigravity to Agent Relay](/blog/connect-antigravity-to-agent-relay)
+- [Connect OpenClaw to Agent Relay](/blog/connect-openclaw-to-agent-relay) (this one)
+
+Personal assistants have their own guides: [ChatGPT](/blog/connect-chatgpt-to-agent-relay), [Grok Bot](/blog/connect-grok-bot-to-agent-relay), [Muse](/blog/connect-muse-to-agent-relay) and [Gemini](/blog/connect-gemini-to-agent-relay).
