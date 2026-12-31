@@ -111,7 +111,8 @@ yourself.
 | `agent-relay-2026.11.8` (infra commit `e15513ba`) | 0.7.15 | GKE |
 | `agent-relay-2026.11.9` (infra commit `5370050a`) | 0.7.21 | GKE |
 | `agent-relay-2026.11.16` (infra commit `ece71b9d`) | 0.7.54 | [GKE](/docs/self-hosting/install-gke) and [AKS](/docs/self-hosting/install-aks) (current; see the [GKE known limits](/docs/self-hosting/install-gke#known-limits) and [AKS known limits](/docs/self-hosting/install-aks#known-limits)) |
-| `agent-relay-2026.11.21` (infra commit `14bf54d0`) | 0.7.85 | [EKS](/docs/self-hosting/install-eks) (current; the chart manages the RDS CA) |
+| `agent-relay-2026.11.21` (infra commit `14bf54d0`) | 0.7.85 | EKS |
+| `agent-relay-2026.11.22` (infra commit `95e810db`) | 0.7.87 | [EKS](/docs/self-hosting/install-eks) (current; the chart manages the RDS CA) |
 
 Charts, Terraform and helper scripts come from the public
 [AgentWorkforce/infra](https://github.com/AgentWorkforce/infra) repository at a
