@@ -32,11 +32,11 @@ Worked example — Babysitter on Software Garden:
   "schema": 2,
   "kind": "flow-extension",
   "name": "babysitter",
-  "version": "0.2.0",
+  "version": "0.2.2",
   "description": "Native Babysitter for Software Factory: turns a verified PR delivery into one cloud:babysitter-turn request.",
   "compat": {
-    "surface": "^2.0.26",
-    "sdk": "^2.0.26",
+    "surface": "^3.0.0",
+    "sdk": "^3.0.0",
     "base": [{ "name": "software-factory", "version": "^2.0.0" }]
   },
   "entry": "babysitter.flow.ts",
@@ -67,7 +67,7 @@ Rules that matter at review time:
 - Manifest triggers are validated against the surface registry `providerEventTypes`. An event the registry cannot route is `plugin_event_unroutable`.
 
 <Warning>
-  Relayflows SDK 2.0.31 carries the isolated hosted runtime for the reviewed Babysitter artifact, but no Cloud capability adapter or Relay native existing-session delivery release exists yet. The catalog therefore remains metadata-only and exposes no install control. Cloud may enable Babysitter only after both dependencies are merged and deployed; an arbitrary labelled pull request is not execution authority.
+  Relayflows SDK 3.1.1 carries the isolated hosted runtime for the reviewed Babysitter artifact, but no Cloud capability adapter or Relay native existing-session delivery release exists yet. The catalog therefore remains metadata-only and exposes no install control. Cloud may enable Babysitter only after both dependencies are merged and deployed; an arbitrary labelled pull request is not execution authority.
 </Warning>
 
 ## `flows add`
@@ -118,7 +118,7 @@ The gallery and the deploy wizard display a tier. **The label is never used to s
 | **verified** | bundle `identity.json` keyid matches a publisher key registered in Cloud |
 | **community** | anything else |
 
-Babysitter in plugin catalog v3 and Recommended catalog v4 is **first-party**: its reviewed `v2.0.26` artifact commit is reachable from `AgentWorkforce/flows` main, and the hosted runtime provenance is the published SDK `v2.0.31` release. The Recommended entry makes the blocked extension discoverable alongside Software Garden; the label does not widen runtime authority.
+Babysitter in plugin catalog v3 and Recommended catalog v4 is **first-party**: its reviewed 0.2.2 artifact, released in `v3.1.1`, is pinned at a commit reachable from `AgentWorkforce/flows` main, and the hosted runtime provenance is the published SDK `v3.1.1` release. The Recommended entry makes the blocked extension discoverable alongside Software Garden; the label does not widen runtime authority.
 
 <Note>
   `permissions.writes` stays a reviewed declaration labelled UNENFORCED until gate 8. Displaying a first-party or verified badge does not enforce write scope, skip the digest, or route an event the registry does not carry.

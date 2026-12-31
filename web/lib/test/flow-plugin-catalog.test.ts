@@ -39,11 +39,11 @@ describe('flow plugin catalog', () => {
     const babysitter = getFlowPlugin('babysitter');
     expect(babysitter).toMatchObject({
       source: { owner: 'AgentWorkforce', repo: 'flows', path: 'extensions/babysitter' },
-      ref: '8b33ebab8347514f80d9da5a81206a087f641714',
-      digest: 'bdf2187b9a242667d34bbc63e7a744753e146dc8cd6f4047047f2aed28f406ee',
-      manifestSha256: '5631a06bbdc8186f4ee0ff955610ead24d001c5197b59fb1fe81fe422c44f226',
-      compat: { surface: '^2.0.26', sdk: '^2.0.26', base: ['software-factory'] },
-      runtime: { package: '@relayflows/sdk', version: '2.0.31', release: 'v2.0.31' },
+      ref: 'fb8ef7b9cb8e580f2343df39164113439abda023',
+      digest: '983c9c734f87b0b430606c11f4d15404b1c98cb0b9d7998e94503a6b99207c55',
+      manifestSha256: 'de8b5ceff5f9c8a953d7c32c7778903f019ca085febc5ca45f09c955f1e24ca3',
+      compat: { surface: '^3.0.0', sdk: '^3.0.0', base: ['software-factory'] },
+      runtime: { package: '@relayflows/sdk', version: '3.1.1', release: 'v3.1.1' },
       activation: {
         state: 'blocked',
         liveProof: null,
