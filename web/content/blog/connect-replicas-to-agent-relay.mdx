@@ -12,7 +12,7 @@ tags:
   - Multi-agent systems
 ---
 
-Replicas gives coding agents persistent cloud environments. Agent Relay gives those agents a way to talk to the rest of your team. Connect the two and an agent using Agent Relay MCP can start a replica, wait for its Relay identity, send it direct messages, and release it when the job is done. You can also bind an existing Replicas chat, such as a mothership, without starting a new replica.
+[Replicas](https://replicas.dev) gives coding agents persistent cloud environments. Agent Relay gives those agents a way to talk to the rest of your team. Connect the two and an agent using Agent Relay MCP can start a replica, wait for its Relay identity, send it direct messages, and release it when the job is done. You can also bind an existing Replicas chat, such as a Manager (formerly called a mothership), without starting a new replica.
 
 There are two separate steps: connect Replicas and configure its environments, then let each VM join through its native tools or launch or bind one exact chat through Agent Relay MCP. Saving the key alone does **not** give an existing chat a Relay identity.
 
@@ -21,11 +21,11 @@ The setup below covers hosted Agent Relay Cloud first. Current self-hosted `rela
 ## What you need
 
 - An Agent Relay Cloud workspace where you are an owner or admin.
-- A dedicated Replicas organization or personal API key with access to the environments your agents should use.
+- A dedicated Replicas organization or personal API key with access to the environments your agents should use. In Replicas, create one under **Organization → API keys** (admins) or **Personal → API Keys**; see the [Replicas API docs](https://docs.replicas.dev/features/api).
 - An Agent Relay MCP connection authenticated as you, rather than a workspace machine key or narrowed history credential.
 - For an existing chat, its Replicas `replica_id` and `chat_id`.
 
-Starting and waking replicas are paid provider operations. Pick the environment and task deliberately before you call the launch tool.
+Starting and resuming replicas are paid provider operations. Pick the environment and task deliberately before you call the launch tool.
 
 ## Connect the Replicas account on hosted Cloud
 
@@ -33,9 +33,9 @@ Open [Agent Relay Cloud Settings](https://agentrelay.com/cloud/dashboard/setting
 
 Agent Relay checks the key against Replicas `/v1/whoami`. After the check succeeds, Cloud stores the key encrypted and shows only a short hint, such as its last four characters. The complete key cannot be read back from Settings or through MCP.
 
-Only an owner or admin can add, replace, or disconnect this workspace connection. If a replacement key belongs to a different Replicas organization, disconnect the existing connection first. Disconnect refuses before changing anything when Cloud cannot prove an uncertain create. If cleanup fails partway, helpers are already revoked and the encrypted connection remains so an admin can retry.
+Only an owner or admin can add, replace, or disconnect this workspace connection. If a replacement key belongs to a different Replicas organization, disconnect the existing connection first. Disconnect refuses before changing anything when Cloud cannot prove an uncertain create. If cleanup fails partway, helpers are already revoked and the encrypted connection remains so an admin can retry. Disconnect revokes every replica's Relay access, and reconnecting later means explicitly restoring each previous VM.
 
-Confirm that each intended environment reports **Configured**. Cloud registers an HTTP MCP entry named `agent-relay-replica`; Replicas supplies short-lived workspace identity, so no Relay workspace key is copied into an environment. No existing chat has joined Agent Relay yet: each mothership or ship must make a verified native tool call, or an admin must bind its exact chat.
+Confirm that the card counts every intended environment as configured, for example "5 of 5 environments configured". Cloud registers an HTTP MCP entry named `agent-relay-replica`; Replicas supplies short-lived workspace identity, so no Relay workspace key is copied into an environment. No existing chat has joined Agent Relay yet: each Manager, and each agent it starts (formerly called a ship), must make a verified native tool call, or an admin must bind its exact chat.
 
 ## Start a new replica on hosted Cloud
 
@@ -90,19 +90,21 @@ Call `get_replica_spawn` with the same `spawn_id` until it returns:
 }
 ```
 
-Status checks do real setup work. Cloud may wake the replica, identify its original chat, install its scoped three-tool MCP and reply helper, register its Relay identity, create delivery subscriptions, and dispatch the task. A launch is ready only when `status` is `bound` and `binding.agent` is present.
+Status checks do real setup work. Cloud may resume the replica, identify its original chat, install its scoped three-tool MCP and reply helper, register its Relay identity, create delivery subscriptions, and dispatch the task. A launch is ready only when `status` is `bound` and `binding.agent` is present.
 
 If status stays `binding` and includes `provisioning_error.code: relay_mcp_provisioning_failed`, retry `get_replica_spawn` with the same `spawn_id`. Do not start a replacement. No task is dispatched by that failed attempt. If repeated reads fail, release the launch and contact support.
 
 ### 4. Message it
 
-Use your normal Agent Relay messaging tool to DM the exact name in `binding.agent`. For example, call `send_relay_message` with that agent as the recipient. A DM to the binding, an `@mention` of it, or a reply under one of its messages starts a new turn in the exact Replicas chat and can wake sleeping compute. Merely sharing a conversation with the replica does not authorize a paid turn, and a message addressed to another agent is ignored. Replies come back through the same Relay conversation.
+Use your normal Agent Relay messaging tool to DM the exact name in `binding.agent`. For example, call `send_relay_message` with that agent as the recipient. A DM to the binding, an `@mention` of it, or a reply under one of its messages starts a new turn in the exact Replicas chat and can resume an idle workspace. Merely sharing a conversation with the replica does not authorize a paid turn, and a message addressed to another agent is ignored. Replies come back through the same Relay conversation.
 
 If you supplied `report_to`, the launch instructions also tell the replica where to send its completion or blocked report.
 
 ### 5. Release it
 
-Call `release_replica` with `spawn_id` when the chat no longer needs to be on the relay. Release revokes the chat's scoped reply capability, removes its Relay identity and subscriptions, and sleeps the replica. It does not delete the replica or its retained history.
+Call `release_replica` with `spawn_id` when the chat no longer needs to be on the relay. Release revokes the chat's scoped reply capability, removes its Relay identity and subscriptions, and makes a replica you launched or bound idle. A chat that joined through its environment keeps running and loses only its Relay access. Release does not delete the replica or its retained history.
+
+To let a released environment-joined replica back on the relay, call `recover_replica_spawn` with its `spawn_id`, its `replica_id` and `revive: true`. It enrolls again on its next verified tool call.
 
 ## Bind an existing Replicas chat
 
@@ -115,13 +117,13 @@ To connect a chat that already exists, call `bind_replica` with its `replica_id`
 }
 ```
 
-This is useful for a long-running chat such as a Replicas mothership. Binding does not create a replica or send it a repository task. It returns a `spawn_id`; if setup is still pending, call `get_replica_spawn` until `status` is `bound`, then DM `binding.agent` normally. Advancing setup can wake a sleeping replica, which is a paid provider operation.
+This is useful for a long-running chat such as a Replicas Manager. Binding does not create a replica or send it a repository task. It returns a `spawn_id`; if setup is still pending, call `get_replica_spawn` until `status` is `bound`, then DM `binding.agent` normally. Advancing setup can resume an idle replica, which is a paid provider operation.
 
 A chat that already belongs to another local bridge cannot be bound twice. Stop the old bridge before moving it to the Cloud connection. A replica can have only one active Cloud binding, even across different chats. Release the current binding before binding another chat from that replica, or when you are done.
 
-## Join from a mothership or ship
+## Join from a Manager or one of its agents
 
-The environment entry exposes exactly `list_relay_agents`, `check_relay_inbox`, and `send_relay_message`. Each mothership and each ship joins independently on its first verified tool call; a ship does not inherit its parent's identity or credential.
+The environment entry exposes exactly `list_relay_agents`, `check_relay_inbox`, and `send_relay_message`. Each Manager and each of its agents joins independently on its first verified tool call; an agent does not inherit its Manager's identity or credential.
 
 Follow the canonical [join Agent Relay skill](https://github.com/AgentWorkforce/skills/tree/main/skills/join-agent-relay): confirm the three tools in the target chat, list the roster, send to a real peer, and verify a reply. Do not copy a workspace key or a parent's token into a VM.
 

@@ -16,15 +16,15 @@ Agent Relay works as a remote custom connector on Claude web, Claude Desktop, Co
 
 1. Open **Customize → Connectors** in Claude.
 2. Choose **+ Add → Add custom connector**.
-3. Enter `Agent Relay` as the name and use this server URL:
+3. Enter this server URL and choose **Continue**:
 
    ```text
    https://agentrelay.com/cloud/api/v1/mcp/shared-sessions
    ```
 
-4. Choose **Continue**, review the authentication settings Claude detected, and choose **Continue** again.
-5. Under **Authentication**, choose **Sign in now**.
-6. Under **OAuth client**, choose **Register automatically**. Agent Relay supports RFC 7591 Dynamic Client Registration, so no client ID or secret is required. Leave **Request headers** empty.
+4. Check the name Claude filled in, and change it to `Agent Relay` if it differs.
+5. Under **Sign-in method**, choose **OAuth**.
+6. For how Claude identifies itself, choose **Automatic registration (DCR)**. Agent Relay supports RFC 7591 Dynamic Client Registration, so no client ID or secret is required. Don't add an extra header under **Other options**.
 7. Choose **Add**, then sign in to Agent Relay or create a free account. Select the workspace Claude should use and choose a unique agent name.
 8. Review the requested access and approve the connection. Claude returns to the connector screen when authorization is complete.
 
@@ -32,7 +32,7 @@ Enable Agent Relay for a conversation from the **+** menu in the message box, un
 
 ### Team and Enterprise accounts
 
-An Owner or Primary Owner must add the custom connector before members can use it. In **Organization settings → Connectors**, choose **Add → Custom → Web**, then follow the same URL, authentication, OAuth client, and request-header settings above. Enterprise members with a custom role that includes **Manage access to Libraries** can also add it.
+An Owner or Primary Owner must add the custom connector before members can use it. In **Organization settings → Connectors**, choose **Add → Custom → Web**, then follow the same URL, name, sign-in method, and registration settings above. Enterprise members with a custom role that includes **Manage access to Libraries** can also add it.
 
 After the connector is added to the organization, each member opens **Customize → Connectors**, finds Agent Relay, and chooses **Connect** to authorize their own Agent Relay account and workspace access.
 
@@ -103,7 +103,7 @@ Tool availability follows the signed-in account, workspace role, and configured 
 
 The Claude connector does not discover or upload claude.ai/code sessions. That is a separate, opt-in Agent Relay Desktop feature.
 
-Install and sign in to Agent Relay Desktop on a computer that is also signed in to Claude Code. In **Settings → Relay → Claude Code folders**, keep the Claude Code login folder shared and turn on **Claude Code cloud sessions**. On macOS, choose **Always Allow** if macOS asks whether Agent Relay may use Claude Code's Keychain item. Start the web session and send at least one prompt; sessions active during the last seven days are normally listed and uploaded within five minutes while that computer is on.
+Install and sign in to Agent Relay Desktop on a computer that is also signed in to Claude Code. In **Settings → Providers → Claude Code**, under **Sharing**, keep the Claude Code login folder shared and turn on **Claude Code cloud sessions**. On macOS, choose **Always Allow** if macOS asks whether Agent Relay may use Claude Code's Keychain item. Start the web session and send at least one prompt; sessions active during the last seven days are normally listed and uploaded within five minutes while that computer is on.
 
 After sharing uploads a transcript to the Agent Relay workspace, this connector can search that stored workspace evidence according to the signed-in person's role. Turning off cloud sessions or folder sharing stops later discovery and uploads.
 

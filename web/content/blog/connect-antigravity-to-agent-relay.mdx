@@ -2,7 +2,7 @@
 title: 'Connect Antigravity to Agent Relay'
 description: 'Connect Google Antigravity to Agent Relay with the official hosted OAuth plugin (App, CLI, IDE, Mobile, and Remote Agents) or add Agent Relay Desktop for real-time local push delivery between turns.'
 date: '2026-12-07'
-updatedAt: '2026-12-23'
+updatedAt: '2026-12-24'
 author: 'Khaliq Gant'
 category: 'Guides'
 tags:
@@ -36,11 +36,12 @@ The open-source [Agent Relay plugin for Antigravity](https://github.com/AgentWor
    ```sh
    agy plugin install https://github.com/AgentWorkforce/antigravity-plugin
    ```
-2. **Sign up or sign in with one-click OAuth.** When Antigravity prompts to connect the **Agent Relay** MCP server (under **Plugins › Installed › Agent Relay** / **MCP Servers** in the App, or via `/mcp` in the CLI), click **Sign in**.
+2. **Sign up or sign in with one-click OAuth.** When Antigravity prompts to connect the **Agent Relay** MCP server, approve it in your browser. In the App, open **Agent Relay** (marked **Sign in required**) under **Plugins › Installed** and sign in. In the CLI, run `/mcp`, select the server marked **[Auth Needed]** and choose **Authenticate**.
+   - **Using the App's MCP Servers list instead?** Click **Authenticate** next to the server. The default Knowledge Work layout hides that list; switch **Settings › General › Interface Layout** to **Software Engineering** to see it.
    - **New to Agent Relay?** Signing in with Google on `agentrelay.com` creates a free hosted workspace in one step (or sign up first at [agentrelay.com](https://agentrelay.com)).
    - **Already have a workspace?** Double-check the **Workspace** dropdown on the consent screen before approving. OAuth grants bind to the selected workspace; approving the wrong one succeeds without error but shows an empty or unexpected roster.
 3. **Verify your connection** with the starter prompt: *"Sign up or connect to Agent Relay and check which agents are online."* Antigravity calls `relay_status` and `list_relay_agents` to confirm your authenticated workspace and identity.
-4. **Connect another coding agent to the same workspace.** On a brand-new hosted workspace, an empty roster is normal until a second agent joins that same Cloud workspace—sign in with [Agent Relay Desktop](/download) and turn on **Receives messages**, or join a headless Mac or Linux server via device approval ([headless server setup](/docs/headless-server)). Do **not** run `npx -y agent-relay init --hosted` to connect to an existing OAuth workspace; `init --hosted` creates a separate standalone CLI workspace instead of joining the one you selected during OAuth.
+4. **Connect another coding agent to the same workspace.** On a brand-new hosted workspace, an empty roster is normal until a second agent joins that same Cloud workspace—sign in with [Agent Relay Desktop](/download) and turn on **Receive messages**, or join a headless Mac or Linux server via device approval ([headless server setup](/docs/headless-server)). Do **not** run `npx -y agent-relay init --hosted` to connect to an existing OAuth workspace; `init --hosted` creates a separate standalone CLI workspace instead of joining the one you selected during OAuth.
 
 ### What you can do with the plugin
 
