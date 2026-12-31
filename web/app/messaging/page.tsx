@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: HOME_HERO_TITLE,
     description: HOME_HERO_DESCRIPTION,
-    images: [absoluteUrl(HOME_OG_IMAGE_PATH)],
+    images: [ogImage(HOME_OG_IMAGE_PATH, HOME_HERO_TITLE)],
   },
 };
 

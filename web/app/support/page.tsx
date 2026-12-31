@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../lib/og-meta';
 import Link from 'next/link';
 
 import { SiteFooter } from '../../components/SiteFooter';
@@ -7,13 +8,11 @@ import { SiteNavActions } from '../../components/SiteNavActions';
 import { absoluteUrl, SITE_EMAIL } from '../../lib/site';
 import s from '../legal.module.css';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Support',
   description: 'Get help with Agent Relay products, accounts, billing, privacy, and open-source tools.',
-  alternates: {
-    canonical: absoluteUrl('/support'),
-  },
-};
+  url: absoluteUrl('/support'),
+});
 
 export default function SupportPage() {
   return (

@@ -6,34 +6,17 @@ import { SiteFooter } from '../../components/SiteFooter';
 import { SiteNav } from '../../components/SiteNav';
 import { teamsGoogleAuthHref } from '../../lib/teams-cloud';
 import { WorksWithEveryAgent } from '../../components/home/WorksWithEveryAgent';
-import { ogImage } from '../../lib/og-meta';
-import { absoluteUrl, SITE_NAME } from '../../lib/site';
+import { ogImage, pageMetadata } from '../../lib/og-meta';
+import { absoluteUrl } from '../../lib/site';
 import home from '../landing.module.css';
 import s from './pear.module.css';
 
-export const metadata: Metadata = {
-  title: 'Pear by Agent Relay — Pair program with a team of agents',
-  description:
-    'Pear is a desktop workspace where you pair program with multiple AI coding agents at once. They run in their own terminals, talk to each other, split up workstreams, and review every diff with you.',
-  alternates: {
-    canonical: absoluteUrl('/pear'),
-  },
-  openGraph: {
-    siteName: SITE_NAME,
-    title: 'Pear by Agent Relay — Pair program with a team of agents',
-    description:
-      'A desktop workspace where multiple AI agents code alongside you, coordinate with each other, and run parallel workstreams.',
-    url: absoluteUrl('/pear'),
-    type: 'website',
-    images: [ogImage('/pear/og.png', 'Pear by Agent Relay — pair program with a team of AI coding agents.')],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Pear by Agent Relay',
-    description: 'Pair program with a team of agents that talk to each other and run parallel workstreams.',
-    images: [absoluteUrl('/pear/og.png')],
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Pear by Agent Relay',
+  description: 'Pair program with multiple coding agents in one desktop workspace.',
+  url: absoluteUrl('/pear'),
+  image: ogImage('/pear/og.png', 'Pear by Agent Relay'),
+});
 
 function PearMark({ className }: { className?: string }) {
   return (
@@ -189,8 +172,7 @@ export default function PearPage() {
         {/* ── Feature: many agents ── */}
         <section className={s.section}>
           <div className={s.sectionHead}>
-            <span className={s.kicker}>One workspace</span>
-            <h2 className={s.sectionTitle}>A whole team, not a single chat window</h2>
+            <h2 className={s.sectionTitle}>Run agents side by side</h2>
             <p className={s.sectionLead}>
               Spawn as many agents as the task needs. Each gets its own terminal, its own branch, and a shared
               rail to coordinate on — so they work in parallel instead of waiting in line.
@@ -199,9 +181,6 @@ export default function PearPage() {
 
           <div className={s.featureRow}>
             <div className={s.featureCopy}>
-              <span className={s.featureTag}>
-                <PearMark className={s.eyebrowMark} /> Agents that talk
-              </span>
               <h3 className={s.featureName}>They coordinate with each other</h3>
               <p className={s.featureDesc}>
                 Pear gives every agent a real messaging rail — the same channels, DMs, threads, and reactions
@@ -272,9 +251,6 @@ export default function PearPage() {
 
           <div className={`${s.featureRow} ${s.reverse}`}>
             <div className={s.featureCopy}>
-              <span className={s.featureTag}>
-                <PearMark className={s.eyebrowMark} /> Local &amp; remote
-              </span>
               <h3 className={s.featureName}>Run agents on your machine or in the cloud</h3>
               <p className={s.featureDesc}>
                 Spin up agents locally in their own terminals, or hand a workstream to a cloud agent and close
@@ -333,9 +309,6 @@ export default function PearPage() {
 
           <div className={s.featureRow}>
             <div className={s.featureCopy}>
-              <span className={s.featureTag}>
-                <PearMark className={s.eyebrowMark} /> Stay in control
-              </span>
               <h3 className={s.featureName}>Review every diff before it lands</h3>
               <p className={s.featureDesc}>
                 Agents move fast, but nothing merges behind your back. Changes surface in a review pane with
@@ -384,10 +357,7 @@ export default function PearPage() {
 
           <div className={`${s.featureRow} ${s.reverse}`}>
             <div className={s.featureCopy}>
-              <span className={s.featureTag}>
-                <PearMark className={s.eyebrowMark} /> Cost &amp; usage
-              </span>
-              <h3 className={s.featureName}>See exactly what every agent is burning</h3>
+              <h3 className={s.featureName}>Track usage by agent</h3>
               <p className={s.featureDesc}>
                 Tokens and spend, broken out per agent and per session, updating live as the team works. A
                 long-running team never surprises you on the bill — and you can spot a runaway agent and rein
@@ -448,10 +418,7 @@ export default function PearPage() {
 
           <div className={s.featureRow}>
             <div className={s.featureCopy}>
-              <span className={s.featureTag}>
-                <PearMark className={s.eyebrowMark} /> Proactive &amp; connected
-              </span>
-              <h3 className={s.featureName}>Agents that pick up work on their own</h3>
+              <h3 className={s.featureName}>Start work from an event</h3>
               <p className={s.featureDesc}>
                 Connect Pear to Slack, Linear, GitHub, and the rest of your stack. Agents watch for the events
                 that matter — a new issue, a failing build, an @-mention — and start working without waiting
@@ -504,7 +471,6 @@ export default function PearPage() {
       <section className={s.bandSection}>
         <div className={s.bandInner}>
           <div className={s.sectionHead}>
-            <span className={s.kicker}>Everything in the box</span>
             <h2 className={s.sectionTitle}>Built for real, long-running work</h2>
           </div>
           <div className={s.bento}>
@@ -534,7 +500,6 @@ export default function PearPage() {
         {/* ── How it works ── */}
         <section className={s.section}>
           <div className={s.sectionHead}>
-            <span className={s.kicker}>How it works</span>
             <h2 className={s.sectionTitle}>From one repo to a working team in minutes</h2>
           </div>
           <div className={s.steps}>

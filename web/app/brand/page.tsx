@@ -3,16 +3,17 @@ import type { Metadata } from 'next';
 import { SiteFooter } from '../../components/SiteFooter';
 import { SiteNav } from '../../components/SiteNav';
 import { SiteNavActions } from '../../components/SiteNavActions';
-import { absoluteUrl, SITE_NAME } from '../../lib/site';
+import { pageMetadata, shareImage } from '../../lib/og-meta';
+import { absoluteUrl } from '../../lib/site';
 import { BrandShowcase } from './BrandShowcase';
 
-const title = 'Brand Kit';
-const description =
-  'Agent Relay brand assets: downloadable logo, mark, and wordmark PNGs in every variant. Grab the kit as a zip or individual files.';
-
 export const metadata: Metadata = {
-  title,
-  description,
+  ...pageMetadata({
+    title: 'Agent Relay Brand Kit',
+    description: 'Download Agent Relay logos, wordmarks and brand colors.',
+    url: absoluteUrl('/brand'),
+    image: shareImage('brand'),
+  }),
   keywords: [
     'Agent Relay brand',
     'Agent Relay logo',
@@ -21,31 +22,6 @@ export const metadata: Metadata = {
     'Agent Relay color palette',
     'Agent Relay design system',
   ],
-  alternates: {
-    canonical: absoluteUrl('/brand'),
-  },
-  openGraph: {
-    siteName: SITE_NAME,
-    title: `${title} · Agent Relay`,
-    description,
-    url: absoluteUrl('/brand'),
-    type: 'website',
-    images: [
-      {
-        url: absoluteUrl('/brand-kit/agent-relay-logo-circle.png'),
-        width: 1024,
-        height: 1024,
-        type: 'image/png',
-        alt: 'Agent Relay logo',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${title} · Agent Relay`,
-    description,
-    images: [absoluteUrl('/brand-kit/agent-relay-logo-circle.png')],
-  },
 };
 
 export default function BrandPage() {

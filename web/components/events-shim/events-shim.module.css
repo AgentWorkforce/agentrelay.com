@@ -49,8 +49,8 @@
   padding: 0.75rem 1.4rem;
   border: 0;
   border-radius: 0.65rem;
-  background: var(--primary-bg, var(--primary));
-  color: var(--primary-fg, #fff);
+  background: var(--cta-bg);
+  color: var(--cta-fg);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -473,8 +473,8 @@
 .ctaPrimary {
   composes: ctaLink;
   border-color: transparent;
-  background: var(--primary-bg, var(--primary));
-  color: var(--primary-fg, #fff);
+  background: var(--cta-bg);
+  color: var(--cta-fg);
 }
 
 .oneInbox {

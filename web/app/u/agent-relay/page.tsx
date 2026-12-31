@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: absoluteUrl('/u/agent-relay') },
   openGraph: { title: TITLE, description: DESCRIPTION, url: absoluteUrl('/u/agent-relay'), type: 'website', images: [defaultOgImage()] },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [defaultOgImage().url] },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [defaultOgImage()] },
 };
 
 const STEPS = [

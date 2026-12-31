@@ -11,7 +11,6 @@ const RING: Tool[] = [
   'muse',
   'codex',
   'dots',
-  'cursor',
   'hermes',
   'opencode',
   'capy',

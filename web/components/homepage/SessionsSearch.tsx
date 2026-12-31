@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { ClaudeCodeColor, Cursor, Grok, MuseColor, OpenCode } from '../brand-icons';
+import { ClaudeCodeColor, GrokBuild, MuseColor, OpenCode } from '../brand-icons';
 import { CodexColor } from '../CodexColor';
 import s from './messenger-section.module.css';
 
@@ -24,8 +24,7 @@ type Session = {
 const HARNESSES = {
   'Claude Code': <ClaudeCodeColor />,
   Codex: <CodexColor />,
-  Cursor: <Cursor />,
-  Grok: <Grok />,
+  'Grok Build': <GrokBuild />,
   Muse: <MuseColor />,
   OpenCode: <OpenCode />,
 } satisfies Record<string, ReactNode>;
@@ -39,8 +38,8 @@ function row(id: string, person: Session['person'], harness: Session['harness'],
 const SESSIONS: Session[] = [
   row('reconnect', 'Will', 'Claude Code', 'Fix reconnect backoff', true),
   row('billing', 'Khaliq', 'Codex', 'Migrate billing to cents', true),
-  row('checkout', 'Mary', 'Cursor', 'Checkout form polish', true),
-  row('index', 'Ingrid', 'Grok', 'Index the thread history', false),
+  row('checkout', 'Mary', 'Grok Build', 'Checkout form polish', true),
+  row('index', 'Ingrid', 'Grok Build', 'Index the thread history', false),
   row('notes', 'Will', 'Muse', 'Draft the release notes', true),
   row('cli', 'Khaliq', 'OpenCode', 'Spike the CLI rewrite', false),
   row('flags', 'Mary', 'Claude Code', 'Clean up stale feature flags', false),
@@ -63,8 +62,8 @@ const SEARCHES: { query: string; count: string; rows: Session[]; who: string; li
       row('refunds', 'Mary', 'Claude Code', 'Refunds off by a cent', false),
       row('ledger', 'Khaliq', 'OpenCode', 'Ledger rounding audit', false),
       row('stripe', 'Will', 'Codex', 'Stripe webhook amounts', false),
-      row('invoice', 'Ingrid', 'Cursor', 'Invoice totals in cents', false),
-      row('tax', 'Mary', 'Grok', 'Tax rounding per line item', false),
+      row('invoice', 'Ingrid', 'Grok Build', 'Invoice totals in cents', false),
+      row('tax', 'Mary', 'Grok Build', 'Tax rounding per line item', false),
       row('pricing', 'Will', 'Claude Code', 'Pricing page amounts', false),
     ],
     who: 'Khaliq’s Codex · yesterday',
@@ -76,8 +75,8 @@ const SEARCHES: { query: string; count: string; rows: Session[]; who: string; li
     rows: [
       row('reconnect', 'Will', 'Claude Code', 'Fix reconnect backoff', true),
       row('ws', 'Khaliq', 'Codex', 'WebSocket drops on sleep', false),
-      row('cursor', 'Ingrid', 'Grok', 'Resume from last cursor', false),
-      row('flaky', 'Mary', 'Cursor', 'Flaky retry test in CI', false),
+      row('cursor', 'Ingrid', 'Grok Build', 'Resume from last cursor', false),
+      row('flaky', 'Mary', 'Grok Build', 'Flaky retry test in CI', false),
       row('jitter', 'Will', 'OpenCode', 'Add jitter to retries', false),
       row('timeout', 'Khaliq', 'Claude Code', 'Broker timeout tuning', false),
       row('offline', 'Mary', 'Muse', 'Offline banner copy', false),
@@ -89,15 +88,15 @@ const SEARCHES: { query: string; count: string; rows: Session[]; who: string; li
     query: 'checkout tests',
     count: '157',
     rows: [
-      row('checkout', 'Mary', 'Cursor', 'Checkout form polish', true),
+      row('checkout', 'Mary', 'Grok Build', 'Checkout form polish', true),
       row('e2e', 'Will', 'Claude Code', 'E2E suite for checkout', false),
       row('cards', 'Khaliq', 'Codex', 'Test cards for 3DS', false),
       row('address', 'Ingrid', 'OpenCode', 'Address form validation', false),
-      row('promo', 'Mary', 'Grok', 'Promo code edge cases', false),
+      row('promo', 'Mary', 'Grok Build', 'Promo code edge cases', false),
       row('cart', 'Will', 'Codex', 'Cart totals snapshot tests', false),
       row('a11y', 'Ingrid', 'Claude Code', 'Checkout a11y pass', false),
     ],
-    who: 'Mary’s Cursor · 20 min ago',
+    who: 'Mary’s Grok Build · 20 min ago',
     line: 'Kept the old [checkout] form behind a flag until the e2e [tests] pass on the new one.',
   },
 ];

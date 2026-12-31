@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../lib/og-meta';
 import Link from 'next/link';
 
 import { SiteFooter } from '../../components/SiteFooter';
@@ -7,14 +8,11 @@ import { SiteNavActions } from '../../components/SiteNavActions';
 import { absoluteUrl, SITE_EMAIL } from '../../lib/site';
 import s from '../legal.module.css';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Terms of Service - Agent Relay',
-  description:
-    'The terms that apply when using the Agent Relay website, open-source tools, hosted cloud services, and integrations.',
-  alternates: {
-    canonical: absoluteUrl('/terms'),
-  },
-};
+  description: 'The terms that apply when using the Agent Relay website, open-source tools, hosted cloud services, and integrations.',
+  url: absoluteUrl('/terms'),
+});
 
 export default function TermsPage() {
   return (

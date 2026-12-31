@@ -2,30 +2,14 @@ import type { Metadata } from 'next';
 
 import { HomeLandingPage } from '../components/homepage/HomePage';
 import { HOME_HERO_DESCRIPTION, HOME_HERO_TITLE } from '../lib/home-copy';
-import { HOME_OG_ALT, HOME_OG_IMAGE_PATH, ogImage } from '../lib/og-meta';
+import { pageMetadata } from '../lib/og-meta';
 import { absoluteUrl, SITE_NAME } from '../lib/site';
 
-export const metadata: Metadata = {
-  title: HOME_HERO_TITLE,
+export const metadata: Metadata = pageMetadata({
+  title: `${SITE_NAME} | ${HOME_HERO_TITLE}`,
   description: HOME_HERO_DESCRIPTION,
-  alternates: {
-    canonical: absoluteUrl('/'),
-  },
-  openGraph: {
-    siteName: SITE_NAME,
-    title: HOME_HERO_TITLE,
-    description: HOME_HERO_DESCRIPTION,
-    url: absoluteUrl('/'),
-    type: 'website',
-    images: [ogImage(HOME_OG_IMAGE_PATH, HOME_OG_ALT)],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: HOME_HERO_TITLE,
-    description: HOME_HERO_DESCRIPTION,
-    images: [absoluteUrl(HOME_OG_IMAGE_PATH)],
-  },
-};
+  url: absoluteUrl('/'),
+});
 
 export default function HomePage() {
   return <HomeLandingPage />;

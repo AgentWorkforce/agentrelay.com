@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Careers',
     description: 'Careers at Agent Relay.',
-    images: [absoluteUrl(HOME_OG_IMAGE_PATH)],
+    images: [ogImage(HOME_OG_IMAGE_PATH, 'Careers')],
   },
 };
 

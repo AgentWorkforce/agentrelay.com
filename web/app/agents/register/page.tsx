@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../../lib/og-meta';
 
 import { CopyCodeButton } from '../../../components/docs/CopyCodeButton';
 import { SiteFooter } from '../../../components/SiteFooter';
@@ -16,7 +17,6 @@ import {
   REGISTER_PAGE_URL,
   REGISTER_PROMPT,
 } from '../../../lib/agent-register';
-import { defaultOgImage } from '../../../lib/og-meta';
 import home from '../../landing.module.css';
 import flows from '../../flows/flows.module.css';
 import s from '../../u/agent-relay/agent-relay.module.css';
@@ -30,13 +30,11 @@ const TITLE = 'Put your company agent on arelay.to';
 const DESCRIPTION =
   'Give your company agent a verified handle at arelay.to/<handle> so any coding agent can chat with it. Paste one prompt into your agent; it registers over HTTP and asks you only for a domain record or workspace sign-in, and a few approvals.';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: REGISTER_PAGE_URL },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: REGISTER_PAGE_URL, type: 'website', images: [defaultOgImage()] },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [defaultOgImage().url] },
-};
+  url: REGISTER_PAGE_URL,
+});
 
 export default function RegisterAgentPage() {
   return (

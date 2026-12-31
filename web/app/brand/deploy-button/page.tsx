@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../../lib/og-meta';
 
 import { SiteFooter } from '../../../components/SiteFooter';
 import { SiteNav } from '../../../components/SiteNav';
@@ -10,13 +11,11 @@ const title = 'Deploy Button';
 const description =
   'Design variants for the "Deploy on Agent Relay" embed button. Review on light and dark stages and pick a direction.';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title,
   description,
-  alternates: {
-    canonical: absoluteUrl('/brand/deploy-button'),
-  },
-};
+  url: absoluteUrl('/brand/deploy-button'),
+});
 
 export default function DeployButtonPage() {
   return (

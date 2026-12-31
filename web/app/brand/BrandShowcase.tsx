@@ -1,95 +1,105 @@
 import Link from 'next/link';
-import { Download } from 'lucide-react';
+import { ArrowRight, Download } from 'lucide-react';
 
 import s from './brand.module.css';
 
-type BrandKitAsset = {
-  file: string;
-  label: string;
-  darkPreview?: boolean;
-  altFile?: string;
-};
+const files = [
+  ['Horizontal logo', 'logo-horizontal', 'logo-light-horizontal', 'logo-horizontal-transparent', 'logo-light-horizontal-transparent'],
+  ['Stacked logo', 'logo', 'logo-light', 'logo-tight', 'logo-light-tight'],
+  ['Circular logo', 'logo-circle', 'logo-light-circle'],
+  ['Mark', 'mark', null, 'mark-transparent', null, 'mark'],
+  ['Circular mark', 'mark-circle', 'mark-light-circle'],
+  ['Wordmark', null, null, null, null, 'wordmark'],
+] as const;
 
-const BRAND_KIT: BrandKitAsset[] = [
-  { file: 'agent-relay-logo.png', label: 'Logo' },
-  { file: 'agent-relay-logo-light.png', label: 'Logo · Light', darkPreview: true },
-  { file: 'agent-relay-logo-tight.png', label: 'Logo · Tight' },
-  { file: 'agent-relay-logo-light-tight.png', label: 'Logo · Light, Tight', darkPreview: true },
-  { file: 'agent-relay-logo-horizontal.png', label: 'Logo · Horizontal' },
-  { file: 'agent-relay-logo-horizontal-transparent.png', label: 'Logo · Horizontal, Transparent' },
-  { file: 'agent-relay-logo-light-horizontal.png', label: 'Logo · Light, Horizontal', darkPreview: true },
-  {
-    file: 'agent-relay-logo-light-horizontal-transparent.png',
-    label: 'Logo · Light, Horizontal, Transparent',
-  },
-  { file: 'agent-relay-logo-circle.png', label: 'Logo · Circle' },
-  { file: 'agent-relay-logo-light-circle.png', label: 'Logo · Light, Circle', darkPreview: true },
-  { file: 'agent-relay-mark.png', label: 'Mark' },
-  { file: 'agent-relay-mark-transparent.png', label: 'Mark · Transparent', altFile: 'agent-relay-mark.svg' },
-  { file: 'agent-relay-mark-circle.png', label: 'Mark · Circle' },
-  { file: 'agent-relay-mark-light-circle.png', label: 'Mark · Light, Circle', darkPreview: true },
-  { file: 'agent-relay-wordmark.svg', label: 'Wordmark · SVG', darkPreview: true },
-];
+const formats = ['Navy', 'White', 'For dark backgrounds', 'For light backgrounds', 'SVG'];
+
+function AssetLink({ file, label, format }: { file: string; label: string; format: string }) {
+  const extension = format === 'SVG' ? 'svg' : 'png';
+  const ariaLabel = 'Download ' + label + ' ' + format + (extension === 'svg' || format === 'PNG' ? '' : ' PNG');
+  return (
+    <a href={'/brand-kit/agent-relay-' + file + '.' + extension} download className={s.fileLink}
+      aria-label={ariaLabel}>
+      <Download size={15} aria-hidden />
+      <span>{format}</span>
+    </a>
+  );
+}
 
 export function BrandShowcase() {
   return (
-    <main className={s.page}>
-      <section className={s.hero}>
-        <div className={s.sectionHeader}>
-          <div>
-            <p className={s.sectionEyebrow}>Brand Kit</p>
-            <h1 className={s.sectionTitle}>Logos &amp; assets</h1>
-            <p className={s.sectionText}>PNGs in various forms of the logo, mark and wordmark.</p>
-          </div>
-          <a href="/brand-kit/agent-relay-brand-kit.zip" download className={s.kitDownloadAll}>
-            <Download aria-hidden />
-            Download all (.zip)
+    <main id="main" className={s.page}>
+      <header className={s.heading}>
+        <h1>Brand kit</h1>
+        <div className={s.actions}>
+          <Link href="/brand/theme" className={s.textLink}>Web theme <ArrowRight size={16} /></Link>
+          <a href="/brand-kit/agent-relay-brand-kit.zip" download className="btn btn-primary">
+            <Download size={17} /> Download kit
           </a>
         </div>
+      </header>
 
-        <div className={s.kitGrid}>
-          {BRAND_KIT.map((asset) => (
-            <article key={asset.file} className={s.kitCard}>
-              <div className={`${s.kitPreview} ${asset.darkPreview ? s.kitPreviewDark : ''}`}>
-                <img src={`/brand-kit/${asset.file}`} alt={asset.label} loading="lazy" />
-              </div>
-              <div className={s.kitMeta}>
-                <div>
-                  <p className={s.tokenName}>{asset.label}</p>
-                  <code className={s.kitFile}>{asset.file}</code>
-                </div>
-                <div className={s.kitDownloadRow}>
-                  <a
-                    href={`/brand-kit/${asset.file}`}
-                    download
-                    className={s.kitDownloadBtn}
-                    aria-label={`Download ${asset.label} ${asset.file.split('.').pop()?.toUpperCase()}`}
-                  >
-                    <Download aria-hidden />
-                    {asset.file.split('.').pop()?.toUpperCase()}
-                  </a>
-                  {asset.altFile ? (
-                    <a
-                      href={`/brand-kit/${asset.altFile}`}
-                      download
-                      className={s.kitDownloadBtn}
-                      aria-label={`Download ${asset.label} ${asset.altFile.split('.').pop()?.toUpperCase()}`}
-                    >
-                      <Download aria-hidden />
-                      {asset.altFile.split('.').pop()?.toUpperCase()}
-                    </a>
-                  ) : null}
-                </div>
-              </div>
-            </article>
+      <div className={s.artwork}>
+        <figure>
+          <div className={s.lockup}>
+            <img src="/brand-kit/agent-relay-logo-horizontal-transparent.png" alt="Agent Relay" width="2000" height="2000" />
+          </div>
+          <figcaption>Horizontal logo <AssetLink label="horizontal logo for dark backgrounds" file="logo-horizontal-transparent" format="PNG" /></figcaption>
+        </figure>
+        <figure>
+          <div className={s.mark}>
+            <img src="/brand-kit/agent-relay-mark.svg" alt="Agent Relay mark" width="112" height="91" />
+          </div>
+          <figcaption>Mark <AssetLink label="mark" file="mark" format="SVG" /></figcaption>
+        </figure>
+      </div>
+
+      <section className={s.section}>
+        <div className={s.row}>
+          <h2>Brand colors</h2>
+          <Link href="/brand/theme" className={s.textLink}>Color guidelines <ArrowRight size={16} /></Link>
+        </div>
+        <div className={s.strip}>
+          {[
+            ['Action', 'cta-bg'], ['Mark', 'logo-primary'], ['Facet', 'logo-secondary'],
+            ['Navy', 'bg'], ['Surface', 'surface-strong'], ['Text', 'fg'],
+          ].map(([label, color]) => (
+            <div key={color} style={{ background: 'var(--' + color + ')' }}>{label}</div>
           ))}
         </div>
       </section>
 
-      <section className={s.themeLinkSection}>
-        <Link href="/brand/theme" className={s.themeLink}>
-          Explore the Agent Relay web theme →
-        </Link>
+      <section className={s.section}>
+        <h2>Logo files</h2>
+        <p>PNGs are 2000 × 2000. Choose a transparent logo for your background.</p>
+        <div className={s.fileTable}>
+          <div className={s.fileHead} aria-hidden="true">
+            <span>Asset</span><span>Solid PNG</span><span>Transparent PNG</span><span>Vector</span>
+          </div>
+          {files.map(([name, ...variants]) => (
+            <section key={name} className={s.fileRow} aria-label={name}>
+              <h3>
+                <img
+                  className={s.thumbnail}
+                  src={'/brand-kit/agent-relay-' + (variants[0] ? variants[0] + '.png' : 'wordmark.svg')}
+                  alt="" width={52} height={52} loading="lazy"
+                />
+                {name}
+              </h3>
+              {['Solid PNG', 'Transparent PNG', 'Vector'].map((group, i) => {
+                const entries = variants.slice(i * 2, i * 2 + 2);
+                return (
+                  <div key={group} className={s.fileGroup}>
+                    {entries.some(Boolean) && <span>{group}</span>}
+                    {entries.map((file, j) => file && (
+                      <AssetLink key={file} file={file} label={name} format={file === 'mark-transparent' ? 'Any background' : formats[i * 2 + j]} />
+                    ))}
+                  </div>
+                );
+              })}
+            </section>
+          ))}
+        </div>
       </section>
     </main>
   );

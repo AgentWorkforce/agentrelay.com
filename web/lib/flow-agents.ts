@@ -3,12 +3,12 @@ export const CODING_AGENTS = [
   { id: 'codex', label: 'Codex', available: true },
   { id: 'gemini', label: 'Gemini CLI', available: false },
   { id: 'opencode', label: 'OpenCode', available: false },
-  { id: 'cursor', label: 'Cursor', available: true },
+  { id: 'cursor', label: 'Grok Build (cursor-agent)', available: true },
   { id: 'copilot', label: 'GitHub Copilot', available: false },
   { id: 'windsurf', label: 'Windsurf', available: false },
   { id: 'aider', label: 'Aider', available: false },
   { id: 'goose', label: 'Goose', available: false },
-  { id: 'grok', label: 'Grok', available: true },
+  { id: 'grok', label: 'Grok Build TUI', available: true },
   { id: 'pi', label: 'Pi', available: false },
 ] as const;
 export type AgentId = (typeof CODING_AGENTS)[number]['id'];

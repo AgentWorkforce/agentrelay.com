@@ -1,0 +1,39 @@
+<svg viewBox="0 0 720 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="stroke" x1="0" x2="1" y1="0" y2=".3">
+      <stop stop-color="#97d9ff" stop-opacity="0"/>
+      <stop offset=".6" stop-color="#71b8ff"/>
+      <stop offset="1" stop-color="#448dff" stop-opacity=".1"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#b5e4ff"/>
+      <stop offset=".24" stop-color="#54adff" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#2a72ff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" x="8" y="12" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".9" fill="#a6cfff" opacity=".25"/>
+    </pattern>
+    <g id="node">
+      <circle r="30" fill="url(#light)"/>
+      <circle r="9" stroke="#87cdff" stroke-opacity=".4"/>
+      <circle r="3.5" fill="#fff"/>
+    </g>
+    <path id="lane" d="M0 360Q222 17 464 148T840 78"/>
+  </defs>
+  <path fill="url(#grid)" d="M0 0h720v400H0z"/>
+  <g stroke="url(#stroke)" stroke-width="1.2">
+    <use href="#lane" opacity=".25" y="-33"/>
+    <use href="#lane" opacity=".12" y="-66"/>
+    <use href="#lane" opacity=".1" y="-99"/>
+    <use href="#lane"/>
+    <path d="M-80 14C230 340 395 355 500 218S710 10 880 60"/>
+    <path d="M-80 62C230 388 395 403 500 266S710 58 880 108" opacity=".35"/>
+    <path d="M-80 110C230 436 395 451 500 314S710 106 880 156" opacity=".16"/>
+    <path d="M42 424Q330 -40 740 -35" opacity=".55"/>
+    <path d="M70 450Q358 -14 768 -9" opacity=".24"/>
+    <path d="M0 313Q355 -38 785 383" stroke-dasharray="3 6" opacity=".7"/>
+  </g>
+  <use href="#node" x="464" y="148"/>
+  <use href="#node" x="500" y="218"/>
+  <use href="#node" x="227" y="135"/>
+</svg>

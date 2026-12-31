@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata, shareImage } from '../../lib/og-meta';
 import Link from 'next/link';
 
 import styles from '../../components/blog/blog.module.css';
@@ -7,31 +8,17 @@ import { SiteNav } from '../../components/SiteNav';
 import { SiteNavActions } from '../../components/SiteNavActions';
 import { getListedCaseStudies } from '../../lib/case-studies';
 import { getAuthorInitials, getBlogAuthor } from '../../lib/blog-authors';
-import { defaultOgImage } from '../../lib/og-meta';
 import { absoluteUrl, SITE_NAME, SITE_URL } from '../../lib/site';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Agent Relay Case Studies — How Teams Run Their Agents' },
-  description:
-    'How real teams put their coding agents to work on Agent Relay — the workflows they run, what changed, and the results in their own words.',
-  alternates: {
-    canonical: absoluteUrl('/case-studies'),
-  },
-  openGraph: {
-    siteName: SITE_NAME,
-    title: `${SITE_NAME} Case Studies`,
-    description: 'How real teams put their coding agents to work on Agent Relay.',
-    url: absoluteUrl('/case-studies'),
-    type: 'website',
-    images: [defaultOgImage()],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${SITE_NAME} Case Studies`,
-    description: 'How real teams put their coding agents to work on Agent Relay.',
-    images: [defaultOgImage().url],
-  },
-};
+const title = `Customer stories | ${SITE_NAME}`;
+const description = 'How teams connect their agents across tools and machines, and what changes when they do.';
+
+export const metadata: Metadata = pageMetadata({
+  title,
+  description,
+  url: absoluteUrl('/case-studies'),
+  image: shareImage('customers'),
+});
 
 function formatDate(dateStr: string): string {
   const [year, month, day] = dateStr.split('-').map(Number);
@@ -49,9 +36,9 @@ export default function CaseStudiesIndexPage() {
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: `${SITE_NAME} Case Studies`,
+    name: title,
     url: absoluteUrl('/case-studies'),
-    description: 'How real teams put their coding agents to work on Agent Relay.',
+    description,
     isPartOf: SITE_URL,
     mainEntity: {
       '@type': 'ItemList',
@@ -78,20 +65,10 @@ export default function CaseStudiesIndexPage() {
 
         <section className={styles.blogHero}>
           <div className={styles.blogHeroInner}>
-            <h1 className={styles.blogTitle}>Teams putting their agents to work</h1>
-            <p className={styles.blogSubtitle}>
-              How real teams run their coding agents on Agent Relay — the workflows they built, what changed,
-              and the results in their own words.
-            </p>
+            <h1 className={styles.blogTitle}>Customer stories</h1>
+            <p className={styles.blogSubtitle}>{description}</p>
           </div>
         </section>
-        <div className={styles.blogWaveDivider} aria-hidden="true">
-          <svg viewBox="0 0 1200 80" fill="none" preserveAspectRatio="none">
-            <path d="M0 0H1200V18C986 58 826 24 624 46C404 70 228 34 0 60V0Z" />
-            <path d="M-80 34C170 58 372 54 612 40C858 26 1018 20 1280 42" />
-            <path d="M-80 48C184 70 384 66 632 52C878 38 1036 34 1280 56" />
-          </svg>
-        </div>
 
         {studies.length > 0 ? (
           <section

@@ -11,8 +11,8 @@ import { InvestorStrip } from '../../components/InvestorStrip';
 
 import { SiteFooter } from '../../components/SiteFooter';
 import { SiteNav } from '../../components/SiteNav';
-import { FLOWS_OG_ALT, FLOWS_OG_IMAGE_PATH, ogImage } from '../../lib/og-meta';
-import { absoluteUrl, SITE_NAME } from '../../lib/site';
+import { FLOWS_OG_ALT, FLOWS_OG_IMAGE_PATH, ogImage, pageMetadata } from '../../lib/og-meta';
+import { absoluteUrl } from '../../lib/site';
 import { flowsGoogleAuthHref } from '../../lib/flows-cloud';
 import home from '../landing.module.css';
 import s from './flows.module.css';
@@ -20,29 +20,12 @@ import { FlowExamples } from './FlowExamples';
 import { IntegrationMarquee } from './IntegrationMarquee';
 import { AgentSignup } from '../../components/AgentSignup';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Flows: Script your agents',
-  description:
-    'Write the steps once. Flows runs your agents in order, checks their work, and pauses for human approval.',
-  alternates: {
-    canonical: absoluteUrl('/flows'),
-  },
-  openGraph: {
-    siteName: SITE_NAME,
-    title: 'Flows: Script your agents',
-    description:
-      'Write the steps once. Flows runs your agents in order, checks their work, and pauses for human approval.',
-    url: absoluteUrl('/flows'),
-    type: 'website',
-    images: [ogImage(FLOWS_OG_IMAGE_PATH, FLOWS_OG_ALT)],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Flows: Script your agents',
-    description: 'Write the steps once. Flows runs your agents and checks their work before moving on.',
-    images: [absoluteUrl(FLOWS_OG_IMAGE_PATH)],
-  },
-};
+  description: 'Write the steps once. Flows runs your agents in order, checks their work, and pauses for human approval.',
+  url: absoluteUrl('/flows'),
+  image: ogImage(FLOWS_OG_IMAGE_PATH, FLOWS_OG_ALT),
+});
 
 function WaveBreak({ tone = 'blue' }: { tone?: 'blue' | 'orange' }) {
   return (

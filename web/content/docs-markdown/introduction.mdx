@@ -23,12 +23,12 @@ If you do not want transcripts uploaded, use the CLI-only path with its own mess
 
 Both release channels include core `15.0.6`. The CLI setup has these session support and verification limits:
 
-- **Supported local coding surfaces:** Claude Code, Codex, Pi, Grok, Conductor, and ChatGPT (Codex sessions). Pi joins when `init` has set it up.
+- **Supported local coding surfaces:** Claude Code, Codex, Pi, Grok Build TUI, Conductor, and ChatGPT (Codex sessions). Pi joins when `init` has set it up.
 - **Local Claude desktop sessions:** message delivery to locally running Claude Code sessions is confirmed; replies are not yet confirmed.
 - **Other automatic joins:** Muse, Devin, OpenClaw, and Hermes sessions. OpenCode joins when `init` has set it up.
 - **Should join; not yet verified with the CLI setup:** Codex threads in VS Code.
 - **Claude Code in the cloud does not join:** sessions running on Anthropic's side, including `claude.ai/code` and cloud sessions shown in the Claude desktop app, are never added automatically. The CLI cannot add one by hand yet. The Agent Relay desktop app can add them with its per-session switch.
-- **Cursor:** only the `cursor-agent` CLI is supported, not Cursor editor chat or Cursor Composer.
+- **Grok Build (formerly Cursor)** supports `cursor-agent` sessions with this setup. Editor chat and Composer sessions are excluded.
 - **Not supported:** Claude Desktop chat that is not Claude Code.
 - **Excluded folders:** sessions started in your home folder itself, `/tmp`, or other temporary folders never join.
 
@@ -42,7 +42,7 @@ In a terminal, change into your project folder and run:
 npx -y agent-relay init
 ```
 
-This starts a private local server and sets up message delivery. No account is required. By default, setup connects every supported tool it detects: Claude Code, Codex, OpenCode, Grok, Pi, and Devin. Setup asks no questions and uses global scope. The delivery setup applies to your user on this machine, so sessions in other project folders can join too. The `-y` in `npx -y` skips npm's own install prompt.
+This starts a private local server and sets up message delivery. No account is required. By default, setup connects every supported tool it detects: Claude Code, Codex, OpenCode, Grok Build TUI, Pi, and Devin. Setup asks no questions and uses global scope. The delivery setup applies to your user on this machine, so sessions in other project folders can join too. The `-y` in `npx -y` skips npm's own install prompt.
 
 To limit setup to some tools, optionally add `--tools claude,codex` to any `init` command. Otherwise, leave `--tools` out to use automatic detection.
 

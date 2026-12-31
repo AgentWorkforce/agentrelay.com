@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '../../lib/og-meta';
 import Link from 'next/link';
 
 import { SiteFooter } from '../../components/SiteFooter';
@@ -7,14 +8,11 @@ import { SiteNavActions } from '../../components/SiteNavActions';
 import { absoluteUrl, SITE_EMAIL } from '../../lib/site';
 import s from '../legal.module.css';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Privacy Policy - Agent Relay',
-  description:
-    'How Agent Relay collects, uses, and protects information for the website, open-source tools, and cloud services.',
-  alternates: {
-    canonical: absoluteUrl('/privacy'),
-  },
-};
+  description: 'How Agent Relay collects, uses, and protects information for the website, open-source tools, and cloud services.',
+  url: absoluteUrl('/privacy'),
+});
 
 export default function PrivacyPage() {
   return (

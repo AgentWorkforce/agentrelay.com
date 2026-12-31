@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { WaveDivider } from '../../components/home/icons';
 import sections from '../../components/home/home-sections.module.css';
 import { LiveStarsProvider, StarCount, TotalStars } from '../../components/open-source/LiveStars';
 import { SiteFooter } from '../../components/SiteFooter';
@@ -34,7 +33,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${TITLE} | ${SITE_NAME}`,
     description: DESCRIPTION,
-    images: [absoluteUrl(DEFAULT_OG_IMAGE_PATH)],
+    images: [ogImage(DEFAULT_OG_IMAGE_PATH, `${TITLE} | ${SITE_NAME}`)],
   },
 };
 
@@ -111,9 +110,6 @@ export default async function OpenSourcePage() {
             </p>
           </header>
 
-          <div className={sections.waveBreak}>
-            <WaveDivider />
-          </div>
 
           <div className={o.catalog}>
             {OSS_CATEGORIES.map((category) => (

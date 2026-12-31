@@ -2,8 +2,7 @@ import { FlowFileAnimation } from './FlowFileAnimation';
 import Image from 'next/image';
 import { ArrowRight, Check } from 'lucide-react';
 import { FadeIn } from '../FadeIn';
-import s from '../../app/enterprise/enterprise.module.css';
-import layout from './deployment-call.module.css';
+import s from './deployment-call.module.css';
 
 type Contact = { name: string; role: string; image: string; href: string };
 
@@ -20,13 +19,13 @@ export function DeploymentCall({
   contact = { name: 'Khaliq Gant', role: 'Founder and CTO', image: '/authors/khaliq-128.webp', href: '/khaliq' },
 }: { title?: string; example?: 'flow' | 'agent'; contact?: Contact; description?: string; topics?: readonly string[] } = {}) {
   return (
-        <section className={`${s.ctaSection} ${layout.section}`}>
-          <FadeIn className={s.ctaInner}>
-            <div className={s.ctaCopy}>
+        <section className={s.section}>
+          <FadeIn className={s.inner}>
+            <div className={s.copy}>
               <h2>{title}</h2>
               <p>{description}</p>
 
-              <ul className={s.ctaChecklist} aria-label="Topics covered on the call">
+              <ul className={s.checklist} aria-label="Topics covered on the call">
                 {topics.map((topic) => (
                   <li key={topic}>
                     <Check aria-hidden="true" />
@@ -35,13 +34,13 @@ export function DeploymentCall({
                 ))}
               </ul>
 
-              <div className={`${s.ctaOwner} ${layout.owner}`}>
+              <div className={s.owner}>
                 <Image alt={contact.name} height={56} src={contact.image} width={56} unoptimized />
                 <div>
                   <strong>{contact.name}</strong>
                   <span>{contact.role}</span>
                 </div>
-                <a className={`${s.salesButton} ${layout.bookCall}`} href={contact.href}>Book Call<ArrowRight aria-hidden="true" /></a>
+                <a className={s.bookCall} href={contact.href}>Book Call<ArrowRight aria-hidden="true" /></a>
               </div>
             </div>
 

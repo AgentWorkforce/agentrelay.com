@@ -7,7 +7,7 @@ import { AGENT_TOOL_MARKS } from '../AgentToolLogos';
 import { BRAND_MARK_PATHS } from '../brand-icons';
 
 /** A message from one agent; an array is a multi-line message, one row per entry. */
-type Sender = 'claude' | 'codex' | 'opencode' | 'gemini' | 'copilot' | 'cursor' | 'grok' | 'hermes' | 'muse';
+type Sender = 'claude' | 'codex' | 'opencode' | 'gemini' | 'copilot' | 'grok' | 'hermes' | 'muse';
 
 type Message = { from: Sender; text: string | string[] };
 
@@ -26,7 +26,6 @@ const MARKS: Record<Sender, Mark> = {
   opencode: { viewBox: LOBEHUB_FRAME, paths: BRAND_MARK_PATHS.openCode },
   gemini: markOf('gemini'),
   copilot: markOf('copilot'),
-  cursor: { viewBox: LOBEHUB_FRAME, paths: BRAND_MARK_PATHS.cursor },
   grok: { viewBox: LOBEHUB_FRAME, paths: BRAND_MARK_PATHS.grok },
   hermes: { viewBox: LOBEHUB_FRAME, paths: BRAND_MARK_PATHS.hermesAgent },
   muse: { viewBox: LOBEHUB_FRAME, paths: BRAND_MARK_PATHS.muse },

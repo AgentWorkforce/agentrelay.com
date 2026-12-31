@@ -22,14 +22,6 @@
   padding: 2rem 0 3rem;
 }
 
-.eyebrow {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--primary);
-  margin: 0 0 12px;
-}
 
 .headline {
   font-family: var(--font-heading), sans-serif;

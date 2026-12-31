@@ -1,61 +1,56 @@
 // Run from web: node scripts/generate-home-og.mjs
-// Local asset rendering only; no server or deployed preview is needed.
+// Set PLAYWRIGHT_CHANNEL=chrome to use an installed Chrome instead of bundled Chromium.
+// Local asset rendering only. No deployed preview is needed.
 import { chromium } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createJiti } from 'jiti';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 const jiti = createJiti(import.meta.url, { jsx: { runtime: 'automatic' } });
-const { BrandLockup, SwoopLines, loadBrandFonts } = await jiti.import('../lib/og/template.tsx');
-const { HOME_OG_IMAGE_PATH } = await jiti.import('../lib/og-meta.ts');
-const { ClaudeCodeColor } = await jiti.import('../components/brand-icons.tsx');
-const { OpenAILogo } = await jiti.import('../components/AgentToolLogos.tsx');
+const { BrandLockup, loadBrandFonts } = await jiti.import('../lib/og/template.tsx');
+const { HOME_HERO_TITLE_LINES } = await jiti.import('../lib/home-copy.ts');
+const { HOME_OG_IMAGE_PATH, shareHeadlines, shareImage } = await jiti.import('../lib/og-meta.ts');
+const earth = await readFile(new URL('../public/img/relay-earth.webp', import.meta.url), 'base64');
 
 const { fonts } = await loadBrandFonts();
-if (!fonts.some(font => font.name === 'Sora') || !fonts.some(font => font.name === 'Inter')) {
-  throw new Error('Brand fonts are required to preserve the original card design');
-}
-const fontCss = fonts.map(font => `@font-face { font-family: ${font.name}; font-weight: ${font.weight}; src: url(data:font/woff;base64,${Buffer.from(font.data).toString('base64')}); }`).join('\n');
-const brand = renderToStaticMarkup(React.createElement(BrandLockup, { scale: 1.2 }));
-const waves = renderToStaticMarkup(React.createElement(SwoopLines, { top: 420, opacity: 0.18 }));
+const heading = fonts.find(font => font.name === 'Sora' && font.weight === 700);
+if (!heading) throw new Error('The Sora heading font is required to render the homepage card');
+const brand = renderToStaticMarkup(React.createElement(BrandLockup, { scale: 1.3 }));
 
-const logo = Icon => renderToStaticMarkup(React.createElement(Icon, { size: 64 }));
-const pill = (Icon, name) => `<span class="pill">${logo(Icon)}<span>${name}</span></span>`;
-
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   await page.setContent(`<!doctype html><html><head><style>
-    ${fontCss}
-    * { box-sizing: border-box; }
-    body { margin: 0; width: 1200px; height: 630px; overflow: hidden; color: #edf4fb;
-      font-family: Inter, sans-serif;
-      background: radial-gradient(70% 60% at 50% 0%, rgba(116,184,226,.12), transparent 70%), linear-gradient(180deg, #121c28 0%, #0d1620 100%); }
-    main { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; }
-    .brand { position: absolute; top: 56px; left: 80px; }
-    h1 { display: grid; justify-items: center; gap: 14px; margin: 24px 0 0; font-family: Sora; font-weight: 700; font-size: 88px; line-height: 1; letter-spacing: -.045em; }
-    .row { display: flex; align-items: center; gap: 22px; white-space: nowrap; }
-    .pill { display: inline-flex; align-items: center; gap: 18px; padding: 12px 26px 16px 22px; border: 2px solid rgba(160,205,235,.16); border-radius: 18px; background: rgba(6,16,28,.62); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); color: #fff; }
-    .pill svg { width: 64px; height: 64px; flex: none; }
-    p { margin: 40px 0 0; font-size: 28px; line-height: 1.4; color: #a8b8c8; }
-  </style></head><body><main>${waves}
-    <div class="brand">${brand}</div>
-    <h1>
-      <span class="row">Let ${pill(ClaudeCodeColor, 'Claude Code')}</span>
-      <span class="row">talk to ${pill(OpenAILogo, 'Codex')}</span>
-    </h1>
-    <p>Real-time agent to agent messaging</p>
+    @font-face { font-family: Sora; font-weight: 700; src: url(data:font/woff;base64,${Buffer.from(heading.data).toString('base64')}); }
+    body { margin: 0; height: 630px; overflow: hidden; color: white; background: radial-gradient(ellipse at bottom, #0a2250, transparent 75%), #030712; }
+    main { display: grid; justify-items: center; padding-top: 64px; text-align: center; }
+    h1 { width: 1080px; margin: 49px 0 0; font: 700 94px/1.07 Sora, sans-serif; letter-spacing: -.06em; }
+    h1 span { display: block; color: #badbff; }
+    img { position: absolute; z-index: -1; top: 273px; width: 100%; mask-image: linear-gradient(transparent, black 32%); }
+  </style></head><body><main>
+    ${brand}
+    <h1></h1>
+    <img src="data:image/webp;base64,${earth}" alt="" />
   </main></body></html>`);
-  await page.evaluate(() => document.fonts.ready);
-  const fits = await page.evaluate(() =>
-    [...document.querySelectorAll('h1 .row, p')].every(el => {
-      const box = el.getBoundingClientRect();
-      return box.left >= 40 && box.right <= 1160 && box.bottom <= 600;
-    }),
-  );
-  if (!fits) throw new Error('Headline overflows the OG image');
-  await page.screenshot({ path: fileURLToPath(new URL(`../public${HOME_OG_IMAGE_PATH}`, import.meta.url)) });
+  const cards = { home: HOME_HERO_TITLE_LINES, ...shareHeadlines };
+  for (const [card, lines] of Object.entries(cards)) {
+    await page.locator('h1').evaluate(async (element, [first, second]) => {
+      const accent = document.createElement('span');
+      accent.textContent = second;
+      element.replaceChildren(first, accent);
+      element.style.fontSize = '94px';
+      await document.fonts.load('700 94px Sora');
+      while (element.offsetHeight > parseFloat(element.style.fontSize) * 2.2 && parseFloat(element.style.fontSize) > 64) {
+        element.style.fontSize = parseFloat(element.style.fontSize) - 2 + 'px';
+      }
+    }, lines);
+    const box = await page.locator('h1').boundingBox();
+    if (box.x < 40 || box.height > 210 || box.y + box.height > 390) throw new Error(`Card overflow: ${card}`);
+    const path = card === 'home' ? HOME_OG_IMAGE_PATH : new URL(shareImage(card).url).pathname;
+    await page.screenshot({ path: fileURLToPath(new URL(`../public${path}`, import.meta.url)) });
+  }
 } finally {
   await browser.close();
 }

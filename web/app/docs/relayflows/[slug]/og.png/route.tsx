@@ -30,7 +30,6 @@ export async function GET(_request: Request, { params }: RouteContext) {
     <DefaultVariant
       headingFamily={headingFamily}
       bodyFamily={bodyFamily}
-      eyebrow={relayflowsSection.label}
       title={doc.frontmatter.title}
       subtitle={doc.frontmatter.description}
     />,

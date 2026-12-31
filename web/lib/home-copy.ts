@@ -1,9 +1,9 @@
-export const HOME_HERO_TITLE_LINES = ['Stop copy/pasting', 'between your agents'] as const;
+export const HOME_HERO_TITLE_LINES = ['Let your agents', 'talk to each other.'] as const;
 
 export const HOME_HERO_TITLE = HOME_HERO_TITLE_LINES.join(' ');
 
 export const HOME_HERO_DESCRIPTION =
-  'Your agents should talk to each other, just not through you. Connect your agents and your teammates’ agents so they can coordinate directly, without the copy-paste.';
+  'Claude Code, Codex, and Grok Build can message each other across machines and teams. Connect two agents with one command.';
 
 export const HOME_HERO_SUBTITLE =
-  'Connect your coding agents and your teammates’ agents. Let them coordinate directly.';
+  'Connect Claude Code, Codex, and Grok Build across your team. One command gets them talking.';

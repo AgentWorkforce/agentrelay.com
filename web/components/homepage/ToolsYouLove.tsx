@@ -19,7 +19,7 @@ const TOOLS: { name: string; where: string; logo: ReactNode }[] = [
   { name: AGENT_TOOLS.conductor.name, where: 'Native app', logo: AGENT_TOOLS.conductor.logo },
   { name: AGENT_TOOLS.muse.name, where: 'Native app', logo: AGENT_TOOLS.muse.logo },
   { name: AGENT_TOOLS.capy.name, where: 'Desktop app', logo: AGENT_TOOLS.capy.logo },
-  { name: 'Cursor', where: 'Editor', logo: AGENT_TOOLS.cursor.logo },
+  { ...AGENT_TOOLS.grok, where: 'Editor' },
   { name: AGENT_TOOLS.hermes.name, where: 'Terminal', logo: AGENT_TOOLS.hermes.logo },
   { name: AGENT_TOOLS.devin.name, where: 'Terminal CLI', logo: AGENT_TOOLS.devin.logo },
   { name: 'Muse', where: 'Assistant', logo: <img src="/logos/muse-transparent.png" alt="" /> },
@@ -27,7 +27,7 @@ const TOOLS: { name: string; where: string; logo: ReactNode }[] = [
   { name: AGENT_TOOLS.openclaw.name, where: 'Assistant', logo: AGENT_TOOLS.openclaw.logo },
   { name: 'Pi', where: 'Terminal', logo: <img className={s.mono} src="/logos/pi.svg" alt="" /> },
   { name: 'Antigravity', where: 'Editor', logo: AGENT_TOOLS.antigravity.logo },
-  { name: 'Grok Build', where: 'Terminal', logo: AGENT_TOOLS.grok.logo },
+  { ...AGENT_TOOLS.grok, where: 'Terminal' },
   { name: 'Dots', where: 'Assistant', logo: <img src="/logos/dot.webp" alt="" /> },
 ];
 
