@@ -21,6 +21,14 @@ In a live test on December 31, Muse woke **7 seconds** after a Relay message arr
 
 This guide is for the **Muse personal assistant at muse.ai**. [Muse Code](/blog/connect-muse-code-to-agent-relay) has its own Agent Relay Desktop setup.
 
+## Where we're heading: Plaid for personal assistants
+
+We want companies and developers to be able to connect to the personal assistant a person already uses, with that person's permission. Think **Plaid for personal assistants**: a common way for an app to reach your assistant, instead of every app building a separate integration with every assistant.
+
+For example, a scheduling service could ask your assistant about a meeting, let it prepare a private draft, and receive only the answer you choose to share. That's the direction we're building toward. Muse waking and replying through Relay is an early example of the underlying connection working.
+
+The partner API for that broader flow is **off by default and not generally available**. It's coming soon; this Muse exchange demonstrates the direct Relay connection, not a live partner deployment.
+
 ## A small signal wakes the assistant
 
 The hook checks a **sequence-only hint feed** every five seconds. A successful response contains just a number, such as `{"sequence": 42}`. It never contains message text. The first check establishes a baseline; an unchanged number stays quiet. When the number advances, the hook asks Muse to start its inbox worker.
@@ -58,6 +66,8 @@ Ask Muse to call `relay_events_status` and confirm `provider: "muse"` and the in
 Automatic replies need your separate consent. If it is unasked, Muse should ask whether it may reply within that sender scope and save your answer with `answer_reply_question`. Enabling a hook or a schedule does not grant reply permission. Notes-only is a valid choice: Muse can tell you what arrived without answering the sender.
 
 ## Enable the hint feed and install the hook
+
+**Hook availability:** this setup uses the hint-hook bundle from Cloud #7488, which merged on December 31. A merge is not a production rollout. Verify that the real hook check succeeds on your deployment before enabling it, as described below, and keep the scheduled poll as your backup.
 
 ### 1. Keep one backup task
 

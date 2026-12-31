@@ -1,5 +1,9 @@
 # Muse hint hook: paste this entire document into your main Muse chat
 
+This setup uses the hook bundle from Cloud #7488, merged December 31, 2026.
+Merge status is not proof of deployment availability: require the successful
+real HTTP check below before enabling the hook, and keep the backup task.
+
 First set MUSE_AGENT below to the exact inbox name reported by my existing
 Agent Relay OAuth connection. Confirm it is the inbox I intend to use. This
 setup requires one existing 15-minute backup task; if none exists, stop and
