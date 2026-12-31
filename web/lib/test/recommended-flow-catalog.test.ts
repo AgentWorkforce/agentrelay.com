@@ -37,12 +37,12 @@ describe('recommended flow catalog', () => {
         },
         extensions: [{
           id: 'babysitter',
-          version: '0.2.0',
-          runtime: { package: '@relayflows/sdk', version: '2.0.31', release: 'v2.0.31' },
+          version: '0.2.2',
+          runtime: { package: '@relayflows/sdk', version: '3.1.1', release: 'v3.1.1' },
           artifact: {
-            ref: 'github:AgentWorkforce/flows@8b33ebab8347514f80d9da5a81206a087f641714#extensions/babysitter',
-            digest: 'bdf2187b9a242667d34bbc63e7a744753e146dc8cd6f4047047f2aed28f406ee',
-            manifestSha256: '5631a06bbdc8186f4ee0ff955610ead24d001c5197b59fb1fe81fe422c44f226',
+            ref: 'github:AgentWorkforce/flows@fb8ef7b9cb8e580f2343df39164113439abda023#extensions/babysitter',
+            digest: '983c9c734f87b0b430606c11f4d15404b1c98cb0b9d7998e94503a6b99207c55',
+            manifestSha256: 'de8b5ceff5f9c8a953d7c32c7778903f019ca085febc5ca45f09c955f1e24ca3',
           },
           activation: {
             state: 'blocked',
@@ -94,17 +94,17 @@ describe('recommended flow catalog', () => {
         },
         extension: {
           id: 'babysitter',
-          version: '0.2.0',
+          version: '0.2.2',
           artifact: {
-            ref: 'github:AgentWorkforce/flows@8b33ebab8347514f80d9da5a81206a087f641714#extensions/babysitter',
-            digest: 'bdf2187b9a242667d34bbc63e7a744753e146dc8cd6f4047047f2aed28f406ee',
-            manifestSha256: '5631a06bbdc8186f4ee0ff955610ead24d001c5197b59fb1fe81fe422c44f226',
+            ref: 'github:AgentWorkforce/flows@fb8ef7b9cb8e580f2343df39164113439abda023#extensions/babysitter',
+            digest: '983c9c734f87b0b430606c11f4d15404b1c98cb0b9d7998e94503a6b99207c55',
+            manifestSha256: 'de8b5ceff5f9c8a953d7c32c7778903f019ca085febc5ca45f09c955f1e24ca3',
           },
           activation: { state: 'blocked' },
         },
         source: {
           path: 'extensions/babysitter/babysitter.flow.ts',
-          ref: '8b33ebab8347514f80d9da5a81206a087f641714',
+          ref: '182aec08d6f3351e515e8eda1b36e00b847d227d',
           sha256: 'e1e8e9690334360612a6f6e749746e6a322eefea922f61342479c3bac18490b6',
         },
       }],
@@ -124,7 +124,7 @@ describe('recommended flow catalog', () => {
         activation: { state: 'blocked' },
         bundle: {
           name: 'babysitter',
-          digest: 'bdf2187b9a242667d34bbc63e7a744753e146dc8cd6f4047047f2aed28f406ee',
+          digest: '983c9c734f87b0b430606c11f4d15404b1c98cb0b9d7998e94503a6b99207c55',
           manifest: { permissions: { writes: ['cloud:babysitter-turn'] } },
         },
       },

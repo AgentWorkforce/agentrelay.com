@@ -1,18 +1,18 @@
 {
   "name": "babysitter",
-  "version": "0.2.0",
-  "ref": "github:AgentWorkforce/flows@8b33ebab8347514f80d9da5a81206a087f641714#extensions/babysitter",
-  "digest": "bdf2187b9a242667d34bbc63e7a744753e146dc8cd6f4047047f2aed28f406ee",
-  "manifestSha256": "5631a06bbdc8186f4ee0ff955610ead24d001c5197b59fb1fe81fe422c44f226",
+  "version": "0.2.2",
+  "ref": "github:AgentWorkforce/flows@fb8ef7b9cb8e580f2343df39164113439abda023#extensions/babysitter",
+  "digest": "983c9c734f87b0b430606c11f4d15404b1c98cb0b9d7998e94503a6b99207c55",
+  "manifestSha256": "de8b5ceff5f9c8a953d7c32c7778903f019ca085febc5ca45f09c955f1e24ca3",
   "manifest": {
     "schema": 2,
     "kind": "flow-extension",
     "name": "babysitter",
-    "version": "0.2.0",
+    "version": "0.2.2",
     "description": "Native Babysitter for Software Factory: turns a verified PR delivery into one cloud:babysitter-turn request. Cloud rechecks the live babysit label, head, and bound session; this extension holds no GitHub write authority.",
     "compat": {
-      "surface": "^2.0.26",
-      "sdk": "^2.0.26",
+      "surface": "^3.0.0",
+      "sdk": "^3.0.0",
       "base": [
         {
           "name": "software-factory",
@@ -86,10 +86,10 @@
   "files": [
     {
       "path": "README.md",
-      "sha256": "70b2b79c8f2d9837b3bf373bae3588a4809c7376c6c66fda3587ef6eaa8f1467",
-      "bytes": 2369,
+      "sha256": "74065b335a393c0b83ecf23fe0f733b8c619c899007cfbb2224f59a275f5eedb",
+      "bytes": 2390,
       "encoding": "utf8",
-      "content": "# Native Babysitter (flow extension)\n\nA schema-2 extension on `software-factory`. Each of its eleven GitHub\nsubscriptions takes Cloud's normalized delivery descriptor and makes one\n`cloud:babysitter-turn` queue request:\n\n```jsonc\n// in: Cloud's normalized descriptor, never a raw webhook\n{ \"event\": { \"provider\": \"github\", \"eventType\": \"pull_request.labeled\", \"deliveryId\": \"…\" },\n  \"pullRequest\": { \"host\": \"github\", \"owner\": \"…\", \"repo\": \"…\", \"number\": 1, \"headSha\": \"<40 hex, optional>\" } }\n// out: f.capabilities.cloud.babysitterTurn.queue(request)\n{ \"delivery\": { \"deliveryId\": \"…\", \"provider\": \"github\", \"eventType\": \"pull_request.labeled\",\n                \"pullRequest\": { \"owner\": \"…\", \"repository\": \"…\", \"number\": 1 } } }\n```\n\nThe delivery is an envelope, not authority. The handler never sends findings,\nprose, a head, label, session, lineage, relay agent, config, merge flag, or\nroute; Cloud builds the prompt from the live head and the trusted binding. Cloud's\ncapability adapter checks the envelope against the host-verified dispatch,\nloads the persisted activation, rereads the live PR (open, exact `babysit`\nlabel, head), and resolves the one bound Codex session. It answers\n`{ receiptId, status: queued | duplicate }` and the run completes `success`;\nCloud dedupes by lineage and live head, so `deliveryId` is provenance, not the\nidempotency key. Every policy refusal and in-doubt transport failure rejects,\nand the run fails once with no retry or fallback. Any other input or receipt,\nor a runtime without the capability, fails the run.\n\n## What this does not do\n\n- Hosted execution is still refused. The SDK rejects every matched extension\n  handler with `plugin_unsupported` until manifest permissions are enforced\n  (#549, gate 8 / #442). This package does not change that.\n- The SDK context has no `capabilities.cloud.babysitterTurn`, and Cloud's\n  adapter is not merged. Both must land before a turn can happen.\n- It is not the legacy `examples/babysitter` (Claude review lenses, GitHub\n  comments, merge-gate hook). It holds no GitHub write authority.\n- `compat` needs a surface release after 2.0.25: the published 2.0.25 event\n  registry cannot route `labeled`, `unlabeled`, or `ready_for_review`.\n\nCatalog export follows `docs/BABYSITTER-CATALOG-HANDOFF.md`, with\n`#extensions/babysitter` as the path, after human review and merge.\n"
+      "content": "# Native Babysitter (flow extension)\n\nA schema-2 extension on `software-factory`. Each of its eleven GitHub\nsubscriptions takes Cloud's normalized delivery descriptor and makes one\n`cloud:babysitter-turn` queue request:\n\n```jsonc\n// in: Cloud's normalized descriptor, never a raw webhook\n{ \"event\": { \"provider\": \"github\", \"eventType\": \"pull_request.labeled\", \"deliveryId\": \"…\" },\n  \"pullRequest\": { \"host\": \"github\", \"owner\": \"…\", \"repo\": \"…\", \"number\": 1, \"headSha\": \"<40 hex, optional>\" } }\n// out: f.capabilities.cloud.babysitterTurn.queue(request)\n{ \"delivery\": { \"deliveryId\": \"…\", \"provider\": \"github\", \"eventType\": \"pull_request.labeled\",\n                \"pullRequest\": { \"owner\": \"…\", \"repository\": \"…\", \"number\": 1 } } }\n```\n\nThe delivery is an envelope, not authority. The handler never sends findings,\nprose, a head, label, session, lineage, relay agent, config, merge flag, or\nroute; Cloud builds the prompt from the live head and the trusted binding. Cloud's\ncapability adapter checks the envelope against the host-verified dispatch,\nloads the persisted activation, rereads the live PR (open, exact `babysit`\nlabel, head), and resolves the one bound Codex session. It answers\n`{ receiptId, status: queued | duplicate }` and the run completes `success`;\nCloud dedupes by lineage and live head, so `deliveryId` is provenance, not the\nidempotency key. Every policy refusal and in-doubt transport failure rejects,\nand the run fails once with no retry or fallback. Any other input or receipt,\nor a runtime without the capability, fails the run.\n\n## What this does not do\n\n- Hosted execution is still refused. The SDK rejects every matched extension\n  handler with `plugin_unsupported` until manifest permissions are enforced\n  (#549, gate 8 / #442). This package does not change that.\n- The SDK context has no `capabilities.cloud.babysitterTurn`, and Cloud's\n  adapter is not merged. Both must land before a turn can happen.\n- It is not the legacy `examples/babysitter` (Claude review lenses, GitHub\n  comments, merge-gate hook). It holds no GitHub write authority.\n- `compat` allows every 3.x SDK and Surface. The hosted runner separately pins\n  one reviewed build by digest, so a new version runs there only after that pin\n  moves.\n\nCatalog export follows `docs/BABYSITTER-CATALOG-HANDOFF.md`, with\n`#extensions/babysitter` as the path, after human review and merge.\n"
     },
     {
       "path": "babysitter.flow.ts",
@@ -100,10 +100,10 @@
     },
     {
       "path": "flows-plugin.json",
-      "sha256": "5631a06bbdc8186f4ee0ff955610ead24d001c5197b59fb1fe81fe422c44f226",
-      "bytes": 1223,
+      "sha256": "de8b5ceff5f9c8a953d7c32c7778903f019ca085febc5ca45f09c955f1e24ca3",
+      "bytes": 1221,
       "encoding": "utf8",
-      "content": "{\n  \"schema\": 2,\n  \"kind\": \"flow-extension\",\n  \"name\": \"babysitter\",\n  \"version\": \"0.2.0\",\n  \"description\": \"Native Babysitter for Software Factory: turns a verified PR delivery into one cloud:babysitter-turn request. Cloud rechecks the live babysit label, head, and bound session; this extension holds no GitHub write authority.\",\n  \"compat\": {\n    \"surface\": \"^2.0.26\",\n    \"sdk\": \"^2.0.26\",\n    \"base\": [{ \"name\": \"software-factory\", \"version\": \"*\" }]\n  },\n  \"entry\": \"babysitter.flow.ts\",\n  \"extends\": { \"handlers\": true, \"hooks\": [] },\n  \"triggers\": [\n    { \"provider\": \"github\", \"event\": \"pull_request\", \"actions\": [\"opened\", \"synchronize\", \"reopened\", \"ready_for_review\", \"closed\", \"labeled\", \"unlabeled\"] },\n    { \"provider\": \"github\", \"event\": \"pull_request_review\", \"actions\": [\"submitted\", \"dismissed\"] },\n    { \"provider\": \"github\", \"event\": \"check_run\", \"actions\": [\"completed\"] },\n    { \"provider\": \"github\", \"event\": \"issue_comment\", \"actions\": [\"created\"] }\n  ],\n  \"permissions\": {\n    \"integrations\": [\"github\"],\n    \"harnesses\": [\"codex\"],\n    \"mcp\": [],\n    \"writes\": [\"cloud:babysitter-turn\"],\n    \"budget\": { \"dollars\": 1, \"wallclock\": \"5m\" }\n  },\n  \"preflight\": { \"credentials\": [], \"servers\": [] }\n}\n"
+      "content": "{\n  \"schema\": 2,\n  \"kind\": \"flow-extension\",\n  \"name\": \"babysitter\",\n  \"version\": \"0.2.2\",\n  \"description\": \"Native Babysitter for Software Factory: turns a verified PR delivery into one cloud:babysitter-turn request. Cloud rechecks the live babysit label, head, and bound session; this extension holds no GitHub write authority.\",\n  \"compat\": {\n    \"surface\": \"^3.0.0\",\n    \"sdk\": \"^3.0.0\",\n    \"base\": [{ \"name\": \"software-factory\", \"version\": \"*\" }]\n  },\n  \"entry\": \"babysitter.flow.ts\",\n  \"extends\": { \"handlers\": true, \"hooks\": [] },\n  \"triggers\": [\n    { \"provider\": \"github\", \"event\": \"pull_request\", \"actions\": [\"opened\", \"synchronize\", \"reopened\", \"ready_for_review\", \"closed\", \"labeled\", \"unlabeled\"] },\n    { \"provider\": \"github\", \"event\": \"pull_request_review\", \"actions\": [\"submitted\", \"dismissed\"] },\n    { \"provider\": \"github\", \"event\": \"check_run\", \"actions\": [\"completed\"] },\n    { \"provider\": \"github\", \"event\": \"issue_comment\", \"actions\": [\"created\"] }\n  ],\n  \"permissions\": {\n    \"integrations\": [\"github\"],\n    \"harnesses\": [\"codex\"],\n    \"mcp\": [],\n    \"writes\": [\"cloud:babysitter-turn\"],\n    \"budget\": { \"dollars\": 1, \"wallclock\": \"5m\" }\n  },\n  \"preflight\": { \"credentials\": [], \"servers\": [] }\n}\n"
     },
     {
       "path": "turn.ts",

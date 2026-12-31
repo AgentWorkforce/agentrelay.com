@@ -294,9 +294,9 @@ if (!manifestFile || JSON.stringify(JSON.parse(manifestFile.content)) !== JSON.s
 }
 
 if (plugin.runtime.package !== '@relayflows/sdk'
-  || plugin.runtime.version !== '2.0.31'
-  || plugin.runtime.release !== 'v2.0.31') {
-  fail('Babysitter runtime must identify published @relayflows/sdk v2.0.31');
+  || plugin.runtime.version !== '3.1.1'
+  || plugin.runtime.release !== 'v3.1.1') {
+  fail('Babysitter runtime must identify published @relayflows/sdk v3.1.1');
 }
 
 // Shape checks alone are not deployment proof. Only ready entries need live receipts.
