@@ -1,8 +1,7 @@
 # Fast path: run the PR checks (recommended-flow pins, setup-skill drift,
-# tests, typecheck, lint, build) on Blacksmith runners, outside the shared
-# GitHub-hosted queue, and optionally deploy. Anyone with write access (people
-# or agents) may start it; nothing runs until Khaliq approves the fast-path
-# environment.
+# tests, typecheck, lint, build) on GitHub-hosted runners, and optionally
+# deploy. Anyone with write access may start the workflow. The first job
+# requires Khaliq's approval through the fast-path environment.
 # Deploys run only for a commit already on main:
 # - `deploy` mirrors deploy.yml's web deploy (OpenNext build, populateCache,
 #   wrangler deploy). The best-effort IndexNow ping and its snapshot commit to
@@ -45,7 +44,7 @@ jobs:
   check:
     name: Checks
     environment: fast-path
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
       sha: ${{ steps.sha.outputs.sha }}
@@ -96,7 +95,7 @@ jobs:
     name: Deploy web production
     needs: check
     if: ${{ inputs.deploy }}
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     concurrency:
       group: deploy-web-production
       cancel-in-progress: false
@@ -163,7 +162,7 @@ jobs:
     name: Deploy router
     needs: [check, deploy-web]
     if: ${{ inputs.deploy && inputs.deploy_router }}
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     concurrency:
       group: deploy-router-production
       cancel-in-progress: false
