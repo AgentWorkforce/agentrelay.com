@@ -63,3 +63,14 @@ test("IAM: reads only kit parameters and product sessions token", async () => {
   assert.deepEqual(roleReads, expected);
   assert.deepEqual(boundaryReads, expected);
 });
+
+test("both relays: production messaging stays off until explicitly lifted (lift-required is set explicitly)", () => {
+  // Regression for #387: removing or omitting productionMessaging must fail here, even though the kit's
+  // default for a both-relays host is also lift-required. The explicit setting is the reviewed policy.
+  assert.equal(agent.input.relaySessions?.profile, "staging");
+  assert.equal(agent.input.relaySessions?.alsoProduction, true);
+  assert.equal(agent.input.relaySessions?.productionMessaging, "lift-required");
+  assert.match(agent.envFile, /^RELAY_ALSO_PRODUCTION=1$/m);
+  assert.match(agent.envFile, /^RELAY_PRODUCTION_MESSAGING=lift-required$/m);
+  assert.doesNotMatch(agent.envFile, /^RELAY_PRODUCTION_MESSAGING=(?!lift-required$).*/m);
+});

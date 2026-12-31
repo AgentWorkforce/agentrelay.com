@@ -27,7 +27,8 @@ export default defineLayeredAgent({
   workers: { maxConcurrent: 3 },
   relayDescription: "product layered lead: product alignment, overlap detection and cross-repo product coordination (EC2, Fable)",
   names: { platformPrefix: `/relaycast-agent-host/${stage}` },
-  relaySessions: { tokenParam: `/relaycast-agent-host/${stage}/relay-sessions-token-product`, profile: "staging" },
+  // Both relays (Khaliq, 2026-12-15): kjgrok on staging, grokbot-will-washburn on production only.
+  relaySessions: { tokenParam: `/relaycast-agent-host/${stage}/relay-sessions-token-product`, profile: "staging", alsoProduction: true, productionMessaging: "lift-required" },
   card: {
     description:
       "layered-product is AgentWorkforce's long-running product alignment and overlap-detection lead on Fable. It ingests product notes, specs and shared-session outputs from teammates' agents, mirrors positions back, surfaces overlaps and disagreements across people and repos, and stewards AgentWorkforce/agentrelay.com.",
