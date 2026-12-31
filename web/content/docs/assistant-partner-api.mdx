@@ -8,9 +8,11 @@ description: 'Draft reference for the personal assistant partner API: partner ap
 >
 > **Status:** tested with simulated Relaycast peers and synthetic data. No live provider round trip has been run through these routes. See [Not done](#not-done) for the open items.
 
+Use synthetic data while the hosted rollout is being validated. A working sign-in page or an enabled API is not evidence of a completed assistant request: verify connect, private draft, exact-text approval, partner receipt and revocation on your installation.
+
 The personal assistant partner API lets a business ask a customer's own assistant a question. The customer sees the assistant's private draft and shares only the exact text they approve. An ordinary backend and a business agent use the same API.
 
-The authoritative contract is [`docs/assistant-partner-api.md`](https://github.com/AgentWorkforce/relay-control/blob/9bcbce1/docs/assistant-partner-api.md) in the relay-control repository, pinned here at commit `9bcbce1`. The request contract it implements is [`docs/assistant-client.md`](https://github.com/AgentWorkforce/relay-control/blob/9bcbce1/docs/assistant-client.md). If this page and those files differ, the files win.
+The authoritative contract is [`docs/assistant-partner-api.md`](https://github.com/AgentWorkforce/relay-control/blob/0ba9476/docs/assistant-partner-api.md) in the relay-control repository, pinned here at commit `0ba9476`. The request contract it implements is [`docs/assistant-client.md`](https://github.com/AgentWorkforce/relay-control/blob/0ba9476/docs/assistant-client.md). If this page and those files differ, the files win.
 
 ## Partner application
 
@@ -54,7 +56,9 @@ These need the customer's own full Relay sign-in. Partner keys, agents and sign-
 | `GET /cloud/api/v1/assistant-links` | Every application this person is linked to |
 | `/cloud/api/v1/assistant-links/{linkId}/v1/me...` | Review, approve and disconnect at any time |
 
-`GET .../v1/me` lists `choices` that resolve now and `unavailable` accounts with `no_exact_address`, `sender_excluded` or `not_eligible`. A different Relay account is refused with 409 `wrong_account`. There is no owner transfer.
+`GET .../v1/me` lists `choices` that resolve now and `unavailable` accounts with `no_exact_address`, `sender_excluded` or `not_eligible`. For `sender_excluded`, allow the returned `inboxName` in the Grok routine's sender filter. A different Relay account is refused with 409 `wrong_account`. There is no owner transfer.
+
+Connecting authorizes that assistant to draft questions from the application's private inbox, including follow-ups, without asking the customer a second time. The customer still approves the exact text before the business receives an answer.
 
 ## Customer pages
 
@@ -64,6 +68,16 @@ Control serves two pages on the dashboard origin, so the customer's sign-in cook
 - `/cloud/assistants`: reviews private drafts, shares exact text, keeps a draft private, and disconnects. **Keep private** calls no route. If the draft changed after it was shown, sharing is refused and the new one is shown.
 
 Every page is under `/cloud/assistants`. An edge that sends only listed dashboard paths to Control needs that one prefix.
+
+Use the installation's canonical dashboard origin for these pages and API calls. Preserve `/cloud/assistants` through redirects, including the `/apps` and `/connect/{id}` paths.
+
+## Installation enablement
+
+Add `assistants` to the existing `SELFHOST_FEATURES` selection and restart Control. The list replaces the selection; preserve the other enabled features. If the variable was unset, preserve its defaults, `usage,usage_people`, when adding `assistants`.
+
+With an infra chart that includes [the assistant opt-in](https://github.com/AgentWorkforce/infra/pull/820), set `relay-control.selectedFeatures` in the umbrella chart. Its dashboard ingress adds `/cloud/assistants` when assistants are selected. A standalone relay-webapp ingress also needs `ingress.assistantPages: true`.
+
+Apply Control's migrations through the installation's normal migration process before enabling the routes. Registration and consent need a person's full sign-in, and the customer needs an eligible assistant already connected to Relay. A partner key cannot act as the customer. `environment: test` separates application data; it does not provide a simulated assistant or a retention limit.
 
 ## Email notices
 
@@ -90,7 +104,7 @@ An answer is a person's approved words, not permission to book, buy or change an
 
 ## Quickstart
 
-A copyable client, a runnable quickstart and an OpenAPI file are in [`examples/assistant-partner`](https://github.com/AgentWorkforce/relay-control/blob/9bcbce1/examples/assistant-partner/README.md) in relay-control: [`quickstart.mjs`](https://github.com/AgentWorkforce/relay-control/blob/9bcbce1/examples/assistant-partner/quickstart.mjs) and [`openapi.yaml`](https://github.com/AgentWorkforce/relay-control/blob/9bcbce1/examples/assistant-partner/openapi.yaml).
+A copyable client, a runnable quickstart and an OpenAPI file are in [`examples/assistant-partner`](https://github.com/AgentWorkforce/relay-control/blob/0ba9476/examples/assistant-partner/README.md) in relay-control: [`quickstart.mjs`](https://github.com/AgentWorkforce/relay-control/blob/0ba9476/examples/assistant-partner/quickstart.mjs) and [`openapi.yaml`](https://github.com/AgentWorkforce/relay-control/blob/0ba9476/examples/assistant-partner/openapi.yaml).
 
 You need an installation with the `assistants` feature on and a **test** application key from its workspace owner or admin. Use fictional data only.
 

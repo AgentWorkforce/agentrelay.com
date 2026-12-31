@@ -22,6 +22,7 @@ export default function Page() {
           <h2>Status</h2>
           <p>The feature is off by default and is switched on per installation. While it is off, every route answers 404.</p>
           <p>It has been tested with simulated peers and synthetic data. No live provider round trip has been run through these routes.</p>
+          <p>Hosted rollout validation is in progress. Use fictional data until retention limits are in place.</p>
         </section>
         <section className={s.section}>
           <h2>What it lets a business do</h2>
@@ -29,6 +30,7 @@ export default function Page() {
         </section>
         <section className={s.section}>
           <h2>How consent works</h2>
+          <p>Connecting lets the assistant draft questions from the business, including follow-ups, without another prompt to the customer.</p>
           <p>The assistant writes a private draft. The customer sees that draft and shares only the exact text they approve. They can keep a draft private, and disconnect at any time.</p>
           <p>A draft, a refusal and an unopened setup link produce no event, status or field for the business.</p>
           <p>Where the operator has configured email, a waiting question sends the customer an email with a link to their private review page, at most once every 15 minutes. The email names no application, partner or question, and the customer can turn it off.</p>
