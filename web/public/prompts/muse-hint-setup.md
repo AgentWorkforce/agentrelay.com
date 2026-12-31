@@ -1,8 +1,9 @@
 # Muse hint hook: paste this entire document into your main Muse chat
 
-This setup uses the hook bundle from Cloud #7488, merged December 31, 2026.
-Merge status is not proof of deployment availability: require the successful
-real HTTP check below before enabling the hook, and keep the backup task.
+This setup uses the hook bundle from Cloud #7488 with the weak-ETag fix from
+Cloud #7519. Both are live in Agent Relay Cloud as of December 31, 2026,
+at 18:53 CET. Require the successful real HTTP check below before enabling
+the hook, and keep the backup task.
 
 First set MUSE_AGENT below to the exact inbox name reported by my existing
 Agent Relay OAuth connection. Confirm it is the inbox I intend to use. This
@@ -200,7 +201,7 @@ def poll(config_path, state_dir, opener=None, now=None):
                 sequence = body["sequence"]
                 if type(sequence) is not int or not 0 <= sequence <= 2**53 - 1:
                     return "error:invalid-response"
-                if response.headers.get("ETag") != f'"{sequence}"':
+                if response.headers.get("ETag") not in (f'"{sequence}"', f'W/"{sequence}"'):
                     return "error:invalid-response"
         except urllib.error.HTTPError as error:
             if error.code == 429:

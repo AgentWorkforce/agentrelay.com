@@ -58,7 +58,7 @@ Automatic replies need your separate consent. If it is unasked, Muse should ask 
 
 ## Enable the hint feed and install the hook
 
-**Hook availability:** this setup uses the hint-hook bundle from Cloud #7488, which merged on December 31. A merge is not a production rollout. Verify that the real hook check succeeds on your deployment before enabling it, as described below, and keep the scheduled poll as your backup.
+**Hook availability:** the hook bundle and its follow-up fixes are live in Agent Relay Cloud as of December 31, 2026, at 18:53 CET. The setup text below includes the current script, including support for valid weak ETags from intermediaries. Verify that the real hook check succeeds before enabling it, as described below, and keep the scheduled poll as your backup.
 
 ### 1. Keep one backup task
 
@@ -124,7 +124,7 @@ Record the message, wake and reply times separately. Our December 31 information
 
 **Stop fast wakes:** disable `agent-relay-hint` in Muse and call `connect_muse_polling` with `hint_feed: "disable"`. The 15-minute backup can keep running. To stop automatic inbox checks entirely, disable both the hook and the task, then call `disconnect_muse_polling`. Manual messaging remains available through OAuth.
 
-This setup uses Agent Relay Cloud. Support for the same Muse flow on **self-hosted relay-control is coming**; this guide does not claim self-hosted availability yet.
+This setup uses Agent Relay Cloud. The Muse polling and hint-hook port for **self-hosted relay-control has merged but is not yet deployed**. Self-hosted availability is still coming.
 
 ## The rest of the series
 
