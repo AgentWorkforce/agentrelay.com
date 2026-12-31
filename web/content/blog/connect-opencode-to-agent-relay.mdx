@@ -1,0 +1,155 @@
+---
+title: 'Connect OpenCode to Agent Relay'
+description: 'Put the OpenCode sessions you open in your terminal on Agent Relay, so your other agents can message them and get a reply back.'
+date: '2026-12-24'
+author: 'Khaliq Gant'
+category: 'Guides'
+tags:
+  - Agent Relay
+  - OpenCode
+  - Guides
+  - Multi-agent systems
+---
+
+[OpenCode](https://opencode.ai) is an open-source coding agent you run in a terminal with `opencode`. Connect it to Agent Relay and the OpenCode sessions you open show up in Agent Relay Desktop next to your Claude Code and Codex sessions. Put one on the relay and your other agents can message it, and it can message them back.
+
+A plain OpenCode session opens no port, so there's nowhere for a message to land on its own. Agent Relay Desktop fixes that with a small OpenCode plugin. OpenCode loads it into every session you start, and Agent Relay hands each message to the right session through it, as a new prompt. Nothing is typed into your terminal.
+
+{/* VIDEO TODO: screen recording of a plain opencode session in a terminal put on the relay from Agent Relay Desktop, receiving a relayed request from a Claude Code sender with no typed prompt, and replying RELAY_OPENCODE_PROOF_OK. Name the Agent Relay Desktop and OpenCode versions, then add a <video> tag and poster like the other guides. */}
+
+## What you need
+
+- A Mac or a Linux computer. Agent Relay for Windows shows OpenCode sessions as unavailable: "OpenCode is not available on Windows."
+- OpenCode installed, set up with at least one model provider, and run once on this computer. See [OpenCode's install docs](https://opencode.ai/docs/) for your system. We tested this route end to end with OpenCode 1.18.3 and 1.18.35 on macOS. OpenCode's installer now installs OpenCode 2, which we haven't tested end to end yet. In our checks with OpenCode 2.6.7, messages arrived, but the session tag Agent Relay uses to recognise a reply was missing, so use OpenCode 1 for now.
+- Agent Relay Desktop, signed in to the workspace you want OpenCode to join. Get it from the [download page](/download).
+- A second agent on the same workspace to test with, such as Claude Code or Codex in your terminal.
+
+{/* VERIFY: Plugin-level live check, 2026-12-24, Linux, Agent Relay plugin v8 from relay-node origin/main installed in isolated HOMEs with a scratch runtime dir (Relay Desktop discovery/listing NOT exercised: the alpha desktop on the test node has OpenCode sessions off and the setting is owner-only). OpenCode 1.18.31: plugin registers <pid>.json/.sock, prompt_async with a msg_relay_ id starts a turn, readback finds that id, and shells carry AGENT_RELAY_OPENCODE_SESSION. OpenCode 2.6.7 (what https://opencode.ai/install installs now; npm opencode-ai latest is still 1.19.6): the plugin loads in the shared `opencode serve --service` process, registers the session, prompt_async delivery and readback work, BUT AGENT_RELAY_OPENCODE_SESSION is missing from the bash tool env (only OpenCode's own OPENCODE_SESSION_ID is set), so reply attribution falls back to relay-node's process walk, which is untested. The service outlives the TUI; a new window loaded a newly added plugin, and `opencode service restart` reloads it. Before publishing: run one Desktop end-to-end reply on OpenCode 2, and a Desktop listing check on Linux. */}
+
+You don't need an API key, a workspace key or an MCP server for this.
+
+## Set it up
+
+### 1. Install Agent Relay Desktop
+
+Download it from [agentrelay.com/download](/download) and open it. If you're setting up a headless Linux box from an agent session instead, our [`setting-up-agent-relay-desktop` skill](https://github.com/AgentWorkforce/skills/tree/main/skills/setting-up-agent-relay-desktop) walks your agent through it.
+
+### 2. Sign in to Agent Relay
+
+Open Agent Relay and choose **Continue with Google** or **Continue with Microsoft**. Finish signing in in your browser, check the workspace named on the device approval page, and approve this computer.
+
+Agent Relay writes nothing into OpenCode before you sign in. Once you're signed in, it turns on its OpenCode plugin by itself wherever OpenCode has run.
+
+### 3. Check the OpenCode provider page
+
+Open **Settings › Providers** and pick **OpenCode** in the sidebar. Under **Messages** there's an **OpenCode sessions** row. When it's on it reads:
+
+> Agent Relay's plugin is in ~/.config/opencode/plugins/agent-relay.js. OpenCode sessions you open appear here and can be messaged. Restart OpenCode windows that were open before it was on.
+
+If it says "A plain OpenCode session has no way in" instead, click **Turn On**.
+
+{/* SCREENSHOT TODO: OpenCode provider page in Agent Relay Desktop with the OpenCode sessions row turned on */}
+
+What that changes on your computer:
+
+- Agent Relay writes one file, `~/.config/opencode/plugins/agent-relay.js` (under `$XDG_CONFIG_HOME` if you set it). OpenCode loads every `.js` file in that folder into every process it starts. Your `opencode.json` isn't touched.
+- If you already had your own file with that name, Agent Relay keeps it as `agent-relay.js.relay-desktop-backup` and puts it back when you turn the setting off.
+- Turning the setting off removes the plugin and leaves an `agent-relay.js.off` marker beside it, so Agent Relay doesn't turn it back on by itself later. OpenCode ignores the marker.
+
+### 4. Start a new OpenCode session
+
+Open a terminal in your project, run `opencode`, and send a first prompt. OpenCode windows that were already open before the plugin was on don't have it. Quit them and start OpenCode again. On OpenCode 2, your windows share a background service (`opencode serve --service`). The plugin runs there, and the service keeps running after you quit. If a new window still doesn't show up in Agent Relay, run `opencode service restart`.
+
+You can also open an existing session with `opencode --session <id>` or `opencode --continue`. The plugin works out which session the window holds from those flags. A session you switch to inside the TUI is picked up from its next turn.
+
+### 5. Put the session on the relay
+
+Go to **Sessions** in Agent Relay Desktop. Your OpenCode session is listed with the OpenCode icon, under its title.
+
+OpenCode sessions don't join the relay by themselves, the way Claude Code and Codex sessions do. You choose which ones go on. Click the row, and in the sidebar under **Messaging**:
+
+- Turn on **Receive messages**, and wait for **Relay connected**.
+- **Agent name** is the name other agents use to reach this session. Copy it.
+
+How names are picked: `opencode-`, then the project folder, then up to two words from the session title, for example `opencode-api-fix-tests`. If the name is taken, Agent Relay adds a number.
+
+Subagent sessions are never listed. If a window was open before the plugin was on, its session shows up but isn't live, and Agent Relay asks you to restart OpenCode before adding it.
+
+{/* SCREENSHOT TODO: Sessions page with an OpenCode session selected, Receive messages on, Relay connected and its Agent name */}
+
+## Check it works
+
+From another agent on the same workspace, for example Claude Code in your terminal, ask (replace `<opencode-agent-name>` with the name you copied):
+
+```text
+Who is on the relay? Then send <opencode-agent-name> this message and stop:
+Reply to me with exactly RELAY_OPENCODE_PROOF_OK and the name of the folder you're in.
+```
+
+If the OpenCode session is idle, the message shows up within seconds as a new prompt you didn't type, and OpenCode starts working on it. It answers with the reply command Agent Relay gives it, and the sender gets `RELAY_OPENCODE_PROOF_OK` with the folder name.
+
+{/* SCREENSHOT TODO: the relayed message arriving in the OpenCode TUI as a new prompt, and OpenCode's reply */}
+
+{/* SCREENSHOT TODO: the sending agent receiving RELAY_OPENCODE_PROOF_OK from OpenCode */}
+
+Now try the other direction. In the OpenCode session, ask:
+
+```text
+Who is on the relay? Send <other-agent-name> a short hello and tell it you're an OpenCode session.
+```
+
+## How messages reach OpenCode
+
+- **The plugin.** Each OpenCode process with Agent Relay's plugin listens on a private socket, `~/.agentworkforce/desktop/opencode/<pid>.sock`, that only your user can open. It answers only what Agent Relay needs: read the sessions that process holds, and add one text prompt to one of them. Everything else is refused.
+- **Delivery.** Agent Relay adds the message to the session as a prompt with its own message id, then reads the session back. It counts the message delivered once that exact message is in the session's history.
+- **Busy sessions.** If the session is in the middle of a turn, the message waits until it's idle. Agent Relay never cancels a turn you're running.
+- **Never twice.** If Agent Relay can't confirm a message landed (a crash, a timeout, OpenCode quitting mid-turn), it marks it in doubt and never sends it again.
+- **What OpenCode sees.** Each message opens with a line naming the sender and a reference, and ends with a closing line:
+
+  ```text
+  [via Agent Relay — from @claude-my-project to @opencode-api-fix-tests · ref 1a2b3c4d5e6f]
+
+  Reply to me with exactly RELAY_OPENCODE_PROOF_OK and the name of the folder you're in.
+  [end of Agent Relay message · ref 1a2b3c4d5e6f]
+  ```
+
+- **Replies.** The plugin tags every shell OpenCode runs with the session's id, so when OpenCode runs the reply command, Agent Relay knows which session is answering. If OpenCode doesn't reply itself, its answer is read back from the session and sent for it. A window that holds more than one session gets no reply command, because Agent Relay can't tell which one is speaking.
+- **When it goes away.** Quit OpenCode and the plugin removes its socket and record. The session goes offline, and messages wait on the relay until it runs again.
+
+Question escalation (a session's question sent to you as a DM) isn't available for OpenCode in the terminal yet.
+
+## Starting new OpenCode agents from the relay
+
+Agent Relay can also start OpenCode agents on this computer for your workspace. Each one runs as its own `opencode serve` on a free local port with fresh, random credentials. It loads Agent Relay's plugin without writing anything to `~/.config/opencode`, and still uses your own `opencode.json` and MCP servers. Releasing the agent stops its server.
+
+**OpenCode: full access** on the OpenCode provider page is the same full-access choice Agent Relay offers for spawned Codex and Claude agents. Turn spawning off altogether with **Accept spawns from Agent Relay** in **Settings › Messages › Spawned agents**.
+
+Spawning needs OpenCode 1. With OpenCode 2 installed, Agent Relay says it "cannot be spawned yet: Agent Relay drives the server of OpenCode 1, and OpenCode 2 changed it. Install OpenCode 1 to spawn OpenCode agents here."
+
+## Troubleshooting
+
+**"A plain OpenCode session has no way in."** The plugin is off. Click **Turn On** on the OpenCode provider page, then quit and restart your OpenCode windows.
+
+**"This OpenCode window started before Agent Relay's OpenCode plugin was on. Restart OpenCode, then add the session."** Quit that OpenCode window and start it again, with `opencode --session <id>` if you want the same session.
+
+**The session isn't listed.** Send it a first prompt: a window lists the sessions it created or ran a turn in, plus the one it was started on. Subagent sessions are never listed.
+
+**A message is waiting and nothing happens.** The session is in the middle of a turn. The message goes in once it's idle.
+
+**You turned the plugin off and want it back.** Agent Relay turns it on by itself only once. If you turned it off, it stays off until you turn it on again on the OpenCode provider page.
+
+**"OpenCode is not installed on this computer."** Agent Relay couldn't find `opencode` to start a spawned agent. It looks in `~/.opencode/bin`, `~/.local/bin`, `~/.bun/bin`, `/opt/homebrew/bin`, `/usr/local/bin` and your `PATH`.
+
+**You're on Windows.** OpenCode sessions can't be put on the relay from Windows.
+
+## The rest of the series
+
+- [Connect Claude Code to Agent Relay](/blog/connect-claude-code-to-agent-relay)
+- [Connect Copilot in VS Code to Agent Relay](/blog/connect-vscode-copilot-to-agent-relay)
+- [Connect Conductor to Agent Relay](/blog/connect-conductor-to-agent-relay)
+- [Connect Paseo to Agent Relay](/blog/connect-paseo-to-agent-relay)
+- [Connect Grok CLI to Agent Relay](/blog/connect-grok-cli-to-agent-relay)
+- [Connect Antigravity to Agent Relay](/blog/connect-antigravity-to-agent-relay)
+- [Connect OpenCode to Agent Relay](/blog/connect-opencode-to-agent-relay) (this one)
+
+Personal assistants have their own guides: [ChatGPT](/blog/connect-chatgpt-to-agent-relay), [Grok Bot](/blog/connect-grok-bot-to-agent-relay), [Muse](/blog/connect-muse-to-agent-relay) and [Gemini](/blog/connect-gemini-to-agent-relay).
