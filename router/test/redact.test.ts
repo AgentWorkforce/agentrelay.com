@@ -3,6 +3,24 @@ import { describe, expect, it } from "vitest";
 import { redactBody, redactHeaders, shouldRecord } from "../src/redact.js";
 
 describe("router redaction", () => {
+  it("keeps mobile registration and verification out of the corpus, including malformed bodies", () => {
+    for (const path of [
+      "/cloud/api/v1/workspaces/ws/mobile/push-device",
+      "/cloud/api/v1/workspaces/ws/mobile/%2570ush-device",
+      "/cloud/api/v1/workspaces/ws/mobile/x%2F..%2Fpush-device",
+      "/cloud/api/v1/workspaces/ws/mobile%5Cpush-device",
+      "/api/v1/workspaces/ws/mobile/push-device/",
+      "/cloud/api/v1/workspaces/ws/mobile//push-device",
+      "/cloud/api/v1/workspaces/ws/mobile/push%2Ddevice",
+      "/cloud/api/v1/workspaces/%XX/mobile/push-device",
+    ]) {
+      expect(shouldRecord(path)).toBe(false);
+      expect(redactBody(path, "invalid-json", "application/json")).toBe("[REDACTED:12]");
+      expect(redactBody(path, "private", "text/plain")).toBe("[REDACTED:7]");
+    }
+    expect(shouldRecord("/cloud/api/v1/workspaces/ws/mobile/push-device-info")).toBe(true);
+  });
+
   it("redacts deny-listed and sensitive headers", () => {
     const headers = redactHeaders({
       authorization: "Bearer secret-token",

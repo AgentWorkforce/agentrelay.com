@@ -1,4 +1,5 @@
 import { maybeRecord, type RecorderEnv } from "./src/recorder.js";
+import { shouldRecord } from "./src/redact.js";
 import { recordGuideFetched, type AnalyticsEnv } from "./src/analytics.js";
 import { startEdgeTiming, type EdgeTiming } from "./src/edge-timing.js";
 import { compareFacadeShadow, facadeOriginLabel, fetchFacade, isSafeShadowRequest, readFacadeRoute } from "./src/cloud-facade.js";
@@ -938,6 +939,7 @@ const router = {
     // every response, so they stay out too, however they were reached. So does
     // Cloud's private self-hosting runbook API.
     const recorderRequestClone = recorderEnv
+      && shouldRecord(url.pathname)
       && !relayAgentRoute
       && !isAgentPageRequestPath(url.pathname)
       && !isSelfhostRunbookApiPath(url.pathname)
