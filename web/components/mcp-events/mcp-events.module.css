@@ -1,0 +1,544 @@
+/* /mcp-events: a navy hero with one example inbox, then ruled sections on the
+   darker band, in the same layout as /open-source. */
+
+.main code {
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Hero ---- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 72px;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 136px 40px 112px;
+}
+
+.hero h1 {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-heading), sans-serif;
+  font-size: clamp(2.7rem, 5.2vw, 4.4rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.03;
+}
+
+.lead {
+  max-width: 48ch;
+  margin: 24px 0 0;
+  color: var(--fg-muted);
+  font-size: 1.2rem;
+  line-height: 1.55;
+}
+
+.lead + .lead {
+  margin-top: 16px;
+}
+
+.lead strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+/* ---- Example inbox ---- */
+
+.inbox {
+  min-width: 0;
+  margin: 0;
+}
+
+.inboxHead,
+.inbox ul {
+  border: 1px solid rgba(116, 184, 226, 0.22);
+  background: #0b1c2a;
+}
+
+.inboxHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 16px 22px;
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  color: var(--fg-muted);
+  font-size: 0.86rem;
+}
+
+.inboxName {
+  color: #fff;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.95rem;
+}
+
+.inbox ul {
+  margin: 0;
+  padding: 0;
+  border-radius: 0 0 14px 14px;
+  list-style: none;
+}
+
+.inbox li {
+  padding: 18px 22px;
+}
+
+.inbox li + li {
+  border-top: 1px solid rgba(116, 184, 226, 0.14);
+}
+
+.inboxMeta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  color: var(--fg-muted);
+  font-size: 0.82rem;
+}
+
+.inboxMeta span:first-child {
+  color: #74b8e2;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.inbox li p {
+  margin: 6px 0 0;
+  color: var(--fg);
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+.inbox li .inboxReply {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(116, 184, 226, 0.12);
+}
+
+.inboxReply span {
+  display: block;
+  color: var(--fg-muted);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.8rem;
+}
+
+.inbox figcaption {
+  margin-top: 12px;
+  color: var(--fg-muted);
+  font-size: 0.82rem;
+}
+
+/* ---- Sections ---- */
+
+.body {
+  position: relative;
+  isolation: isolate;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 40px 96px;
+}
+
+.body::before {
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background: #0b1c2a;
+  border-top: 1px solid rgba(116, 184, 226, 0.1);
+  content: '';
+}
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 72px;
+  padding: 72px 0;
+}
+
+.section + .section {
+  border-top: 1px solid rgba(116, 184, 226, 0.14);
+}
+
+.section > h2 {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-heading), sans-serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.content {
+  min-width: 0;
+  max-width: 720px;
+  color: var(--fg-muted);
+  font-size: 1.04rem;
+  line-height: 1.65;
+}
+
+.content p {
+  margin: 0 0 20px;
+}
+
+.content > p:last-child {
+  margin: 28px 0 0;
+}
+
+.content .statement,
+.content > .statement:last-child {
+  margin: 0;
+  color: var(--fg);
+  font-size: 1.3rem;
+  line-height: 1.55;
+}
+
+.content a {
+  color: #74b8e2;
+  text-decoration: underline;
+  text-decoration-color: rgba(116, 184, 226, 0.4);
+  text-underline-offset: 3px;
+}
+
+.content a:hover {
+  text-decoration-color: currentColor;
+}
+
+.content h3 {
+  margin: 0;
+  color: var(--fg);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.content code,
+.content strong {
+  color: var(--fg);
+}
+
+.content strong {
+  font-weight: 600;
+}
+
+/* ---- Relaycast facts ---- */
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 40px;
+  margin: 40px 0 0;
+}
+
+.facts dt {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 6px 0 0;
+  font-size: 0.97rem;
+  line-height: 1.6;
+}
+
+/* ---- Setup ---- */
+
+.steps {
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+.steps > li {
+  position: relative;
+  padding-left: 52px;
+  counter-increment: step;
+}
+
+.steps > li + li {
+  margin-top: 44px;
+}
+
+.steps > li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: #74b8e2;
+  font-family: var(--font-heading), sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+  content: counter(step);
+}
+
+.steps p {
+  margin: 8px 0 0;
+}
+
+.steps .prompt + p {
+  margin-top: 16px;
+}
+
+.prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 12px 12px 12px 18px;
+  border: 1px solid rgba(116, 184, 226, 0.2);
+  border-radius: 10px;
+  background: #08141f;
+}
+
+.prompt code {
+  min-width: 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.copy {
+  flex-shrink: 0;
+  min-width: 76px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid rgba(116, 184, 226, 0.3);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.copy:hover {
+  border-color: #74b8e2;
+}
+
+/* ---- Events ---- */
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  padding: 24px 0;
+  border-bottom: 1px solid rgba(116, 184, 226, 0.14);
+}
+
+.rows li:first-child {
+  padding-top: 0;
+}
+
+.rowHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.rows p {
+  margin: 8px 0 0;
+}
+
+.live {
+  color: #8fd6ae;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.filters {
+  font-size: 0.94rem;
+}
+
+.filters span {
+  color: var(--fg);
+}
+
+.content .soonTitle {
+  margin-top: 36px;
+}
+
+.soon {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 40px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- Hosts ---- */
+
+.hosts {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.hosts th,
+.hosts td {
+  padding: 20px 0;
+  border-bottom: 1px solid rgba(116, 184, 226, 0.14);
+  vertical-align: top;
+}
+
+.hosts thead th {
+  padding-top: 0;
+  color: var(--fg-muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.hosts tbody th {
+  padding-right: 32px;
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.hosts tbody th span {
+  display: block;
+  margin-top: 4px;
+  color: var(--fg-muted);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.hosts td {
+  width: 180px;
+  color: var(--fg);
+}
+
+/* ---- Delivery ---- */
+
+.flow,
+.notes {
+  margin: 0 0 40px;
+  padding-left: 22px;
+}
+
+.flow li,
+.notes li {
+  padding-left: 6px;
+}
+
+.flow li + li {
+  margin-top: 12px;
+}
+
+.flow li::marker {
+  color: #74b8e2;
+  font-weight: 600;
+}
+
+.flow {
+  list-style: decimal;
+}
+
+.notes {
+  margin: 16px 0 0;
+  list-style: disc;
+}
+
+.notes li + li {
+  margin-top: 16px;
+}
+
+/* ---- Questions ---- */
+
+.faq {
+  border-bottom: 1px solid rgba(116, 184, 226, 0.14);
+}
+
+.faq summary {
+  padding: 18px 0;
+  color: var(--fg);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.faq:first-child summary {
+  padding-top: 0;
+}
+
+.faq p {
+  margin: 0 0 22px;
+}
+
+/* ---- Closing ---- */
+
+.closing {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 128px 40px 120px;
+  text-align: center;
+}
+
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+    padding-bottom: 96px;
+  }
+
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 56px 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero {
+    padding: 104px 16px 80px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .body {
+    padding: 16px 16px 64px;
+  }
+
+  .facts,
+  .soon {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .steps > li {
+    padding-left: 36px;
+  }
+
+  .prompt {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+  }
+
+  .hosts tbody th {
+    padding-right: 20px;
+  }
+
+  .hosts td {
+    width: 104px;
+  }
+
+  .closing {
+    padding: 96px 16px 88px;
+  }
+}
